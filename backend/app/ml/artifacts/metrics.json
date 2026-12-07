@@ -1,0 +1,28 @@
+{
+  "version": "1.0.0",
+  "trained_at": "2026-12-07T15:07:02.550663+00:00",
+  "best_model": "random_forest",
+  "dataset": {
+    "rows": 3000,
+    "train_rows": 2400,
+    "test_rows": 600,
+    "seed": 42,
+    "noise_rate": 0.1,
+    "split": "80/20 stratified"
+  },
+  "synthetic_data_note": "Metrics are evaluated on a 20% stratified holdout of 3,000 seeded synthetic tasks with 10% label noise, not real-world user outcomes.",
+  "models": {
+    "rules_baseline": {
+      "accuracy": 0.89,
+      "macro_f1": 0.8815
+    },
+    "logistic_regression": {
+      "accuracy": 0.705,
+      "macro_f1": 0.7014
+    },
+    "random_forest": {
+      "accuracy": 0.765,
+      "macro_f1": 0.7575
+    }
+  }
+}
