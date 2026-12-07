@@ -1,5 +1,4 @@
 import { Link as RouterLink, useRouterState } from "@tanstack/react-router"
-import type { LucideIcon } from "lucide-react"
 
 import {
   SidebarGroup,
@@ -9,15 +8,10 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar"
-
-export type Item = {
-  icon: LucideIcon
-  title: string
-  path: string
-}
+import type { NavItem } from "./navItems"
 
 interface MainProps {
-  items: Item[]
+  items: NavItem[]
 }
 
 export function Main({ items }: MainProps) {
@@ -32,11 +26,13 @@ export function Main({ items }: MainProps) {
   }
 
   return (
-    <SidebarGroup>
+    <SidebarGroup className="p-0">
       <SidebarGroupContent>
-        <SidebarMenu>
+        <SidebarMenu className="gap-1">
           {items.map((item) => {
-            const isActive = currentPath === item.path
+            const isActive =
+              currentPath === item.path ||
+              currentPath.startsWith(`${item.path}/`)
 
             return (
               <SidebarMenuItem key={item.title}>
@@ -44,9 +40,10 @@ export function Main({ items }: MainProps) {
                   tooltip={item.title}
                   isActive={isActive}
                   asChild
+                  className="h-9 rounded-[8px] px-3 text-sm font-medium transition-colors duration-150 data-[active=true]:bg-accent-soft data-[active=true]:text-primary"
                 >
                   <RouterLink to={item.path} onClick={handleMenuClick}>
-                    <item.icon />
+                    <item.icon className="size-4" strokeWidth={1.5} />
                     <span>{item.title}</span>
                   </RouterLink>
                 </SidebarMenuButton>

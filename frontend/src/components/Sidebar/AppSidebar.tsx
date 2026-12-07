@@ -1,6 +1,3 @@
-import { Briefcase, Home, Users } from "lucide-react"
-
-import { SidebarAppearance } from "@/components/Common/Appearance"
 import { Logo } from "@/components/Common/Logo"
 import {
   Sidebar,
@@ -9,31 +6,22 @@ import {
   SidebarHeader,
 } from "@/components/ui/sidebar"
 import useAuth from "@/hooks/useAuth"
-import { type Item, Main } from "./Main"
+import { Main } from "./Main"
+import { CADENCE_NAV_ITEMS } from "./navItems"
 import { User } from "./User"
-
-const baseItems: Item[] = [
-  { icon: Home, title: "Dashboard", path: "/" },
-  { icon: Briefcase, title: "Items", path: "/items" },
-]
 
 export function AppSidebar() {
   const { user: currentUser } = useAuth()
 
-  const items = currentUser?.is_superuser
-    ? [...baseItems, { icon: Users, title: "Admin", path: "/admin" }]
-    : baseItems
-
   return (
-    <Sidebar collapsible="icon">
-      <SidebarHeader className="px-4 py-6 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:items-center">
+    <Sidebar collapsible="icon" className="border-r border-border bg-card">
+      <SidebarHeader className="px-4 py-5 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:items-center">
         <Logo variant="responsive" />
       </SidebarHeader>
-      <SidebarContent>
-        <Main items={items} />
+      <SidebarContent className="px-2">
+        <Main items={CADENCE_NAV_ITEMS} />
       </SidebarContent>
-      <SidebarFooter>
-        <SidebarAppearance />
+      <SidebarFooter className="border-t border-border p-2">
         <User user={currentUser} />
       </SidebarFooter>
     </Sidebar>

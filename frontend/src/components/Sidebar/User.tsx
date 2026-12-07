@@ -27,20 +27,26 @@ interface UserInfoProps {
 function UserInfo({ fullName, email }: UserInfoProps) {
   return (
     <div className="flex items-center gap-2.5 w-full min-w-0">
-      <Avatar className="size-8">
-        <AvatarFallback className="bg-zinc-600 text-white">
-          {getInitials(fullName || "User")}
+      <Avatar className="size-8 border border-border">
+        <AvatarFallback className="bg-accent-soft text-primary text-xs font-medium">
+          {getInitials(fullName || email || "User")}
         </AvatarFallback>
       </Avatar>
       <div className="flex flex-col items-start min-w-0">
-        <p className="text-sm font-medium truncate w-full">{fullName}</p>
+        <p className="text-sm font-medium truncate w-full text-foreground">
+          {fullName || "Account"}
+        </p>
         <p className="text-xs text-muted-foreground truncate w-full">{email}</p>
       </div>
     </div>
   )
 }
 
-export function User({ user }: { user: any }) {
+export function User({
+  user,
+}: {
+  user?: { full_name?: string | null; email?: string } | null
+}) {
   const { logout } = useAuth()
   const { isMobile, setOpenMobile } = useSidebar()
 
@@ -62,32 +68,44 @@ export function User({ user }: { user: any }) {
           <DropdownMenuTrigger asChild>
             <SidebarMenuButton
               size="lg"
-              className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+              className="rounded-[8px] data-[state=open]:bg-accent-soft data-[state=open]:text-primary"
               data-testid="user-menu"
             >
-              <UserInfo fullName={user?.full_name} email={user?.email} />
-              <ChevronsUpDown className="ml-auto size-4 text-muted-foreground" />
+              <UserInfo
+                fullName={user.full_name ?? undefined}
+                email={user.email}
+              />
+              <ChevronsUpDown
+                className="ml-auto size-4 text-muted-foreground"
+                strokeWidth={1.5}
+              />
             </SidebarMenuButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent
-            className="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg"
+            className="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-[12px] border border-border bg-card shadow-sm"
             side={isMobile ? "bottom" : "right"}
             align="end"
             sideOffset={4}
           >
-            <DropdownMenuLabel className="p-0 font-normal">
-              <UserInfo fullName={user?.full_name} email={user?.email} />
+            <DropdownMenuLabel className="p-2 font-normal">
+              <UserInfo
+                fullName={user.full_name ?? undefined}
+                email={user.email}
+              />
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <RouterLink to="/settings" onClick={handleMenuClick}>
-              <DropdownMenuItem>
-                <Settings />
-                User Settings
+              <DropdownMenuItem className="rounded-[8px]">
+                <Settings className="size-4" strokeWidth={1.5} />
+                Settings
               </DropdownMenuItem>
             </RouterLink>
-            <DropdownMenuItem onClick={handleLogout}>
-              <LogOut />
-              Log Out
+            <DropdownMenuItem
+              onClick={handleLogout}
+              className="rounded-[8px] text-priority-high focus:text-priority-high"
+            >
+              <LogOut className="size-4" strokeWidth={1.5} />
+              Log out
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
