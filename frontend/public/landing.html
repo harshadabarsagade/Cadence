@@ -523,16 +523,17 @@ function formatCounterNumber(counterValue, counterDecimals, counterFormatType) {
   const errEl = document.getElementById("cadence-gf-err");
   let selectedRole = "developer";
 
-  // Switch all Log in buttons/links to Dashboard once personalized
-  if (localStorage.getItem("access_token")) {
+  // Switch all Log in AND Get familiar buttons/links to Dashboard once personalized
+  var hasSession = Boolean(localStorage.getItem("access_token"));
+  if (hasSession) {
     document.querySelectorAll("a").forEach(function(a){
       var label = a.querySelector(".control_group div");
-      if (label && label.textContent.trim() === "Log in") {
-        label.textContent = "Dashboard";
+      var txt = (label ? label.textContent : a.textContent).trim();
+      if (txt === "Log in" || txt === "Get familiar") {
+        if (label) label.textContent = "Dashboard";
+        else a.textContent = "Dashboard";
         a.setAttribute("href", "/dashboard");
-      } else if (a.textContent.trim() === "Log in") {
-        a.textContent = "Dashboard";
-        a.setAttribute("href", "/dashboard");
+        a.removeAttribute("data-cadence-get-familiar");
       }
     });
   }
