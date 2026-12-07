@@ -45,74 +45,6 @@ export type HTTPValidationError = {
 };
 
 /**
- * ItemCreate
- */
-export type ItemCreate = {
-    /**
-     * Title
-     */
-    title: string;
-    /**
-     * Description
-     */
-    description?: string | null;
-};
-
-/**
- * ItemPublic
- */
-export type ItemPublic = {
-    /**
-     * Title
-     */
-    title: string;
-    /**
-     * Description
-     */
-    description?: string | null;
-    /**
-     * Id
-     */
-    id: string;
-    /**
-     * Owner Id
-     */
-    owner_id: string;
-    /**
-     * Created At
-     */
-    created_at?: string | null;
-};
-
-/**
- * ItemUpdate
- */
-export type ItemUpdate = {
-    /**
-     * Title
-     */
-    title?: string | null;
-    /**
-     * Description
-     */
-    description?: string | null;
-};
-
-/**
- * ItemsPublic
- */
-export type ItemsPublic = {
-    /**
-     * Data
-     */
-    data: Array<ItemPublic>;
-    /**
-     * Count
-     */
-    count: number;
-};
-
-/**
  * Message
  */
 export type Message = {
@@ -156,6 +88,252 @@ export type PrivateUserCreate = {
      * Is Verified
      */
     is_verified?: boolean;
+};
+
+/**
+ * ProjectCreate
+ */
+export type ProjectCreate = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Description
+     */
+    description?: string | null;
+    /**
+     * Color
+     */
+    color?: string;
+    /**
+     * Archived
+     */
+    archived?: boolean;
+};
+
+/**
+ * ProjectPublic
+ */
+export type ProjectPublic = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Description
+     */
+    description?: string | null;
+    /**
+     * Color
+     */
+    color?: string;
+    /**
+     * Archived
+     */
+    archived?: boolean;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Owner Id
+     */
+    owner_id: string;
+    /**
+     * Created At
+     */
+    created_at?: string | null;
+    /**
+     * Updated At
+     */
+    updated_at?: string | null;
+};
+
+/**
+ * ProjectUpdate
+ */
+export type ProjectUpdate = {
+    /**
+     * Name
+     */
+    name?: string | null;
+    /**
+     * Description
+     */
+    description?: string | null;
+    /**
+     * Color
+     */
+    color?: string | null;
+    /**
+     * Archived
+     */
+    archived?: boolean | null;
+};
+
+/**
+ * ProjectsPublic
+ */
+export type ProjectsPublic = {
+    /**
+     * Data
+     */
+    data: Array<ProjectPublic>;
+    /**
+     * Count
+     */
+    count: number;
+};
+
+/**
+ * TaskCreate
+ */
+export type TaskCreate = {
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Description
+     */
+    description?: string | null;
+    /**
+     * Status
+     */
+    status?: 'todo' | 'in_progress' | 'done';
+    /**
+     * Priority
+     */
+    priority?: 'low' | 'medium' | 'high' | 'urgent';
+    /**
+     * Estimated Minutes
+     */
+    estimated_minutes?: number | null;
+    /**
+     * Due Date
+     */
+    due_date?: string | null;
+    /**
+     * Project Id
+     */
+    project_id?: string | null;
+};
+
+/**
+ * TaskPriorityUpdate
+ */
+export type TaskPriorityUpdate = {
+    /**
+     * Priority
+     */
+    priority: 'low' | 'medium' | 'high' | 'urgent';
+};
+
+/**
+ * TaskPublic
+ */
+export type TaskPublic = {
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Description
+     */
+    description?: string | null;
+    /**
+     * Status
+     */
+    status?: string;
+    /**
+     * Priority
+     */
+    priority?: string;
+    /**
+     * Estimated Minutes
+     */
+    estimated_minutes?: number | null;
+    /**
+     * Due Date
+     */
+    due_date?: string | null;
+    /**
+     * Project Id
+     */
+    project_id?: string | null;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Owner Id
+     */
+    owner_id: string;
+    /**
+     * Started At
+     */
+    started_at?: string | null;
+    /**
+     * Completed At
+     */
+    completed_at?: string | null;
+    /**
+     * Created At
+     */
+    created_at?: string | null;
+    /**
+     * Updated At
+     */
+    updated_at?: string | null;
+};
+
+/**
+ * TaskUpdate
+ */
+export type TaskUpdate = {
+    /**
+     * Title
+     */
+    title?: string | null;
+    /**
+     * Description
+     */
+    description?: string | null;
+    /**
+     * Status
+     */
+    status?: 'todo' | 'in_progress' | 'done' | null;
+    /**
+     * Priority
+     */
+    priority?: 'low' | 'medium' | 'high' | 'urgent' | null;
+    /**
+     * Estimated Minutes
+     */
+    estimated_minutes?: number | null;
+    /**
+     * Due Date
+     */
+    due_date?: string | null;
+    /**
+     * Project Id
+     */
+    project_id?: string | null;
+};
+
+/**
+ * TasksPublic
+ */
+export type TasksPublic = {
+    /**
+     * Data
+     */
+    data: Array<TaskPublic>;
+    /**
+     * Count
+     */
+    count: number;
 };
 
 /**
@@ -207,6 +385,10 @@ export type UserCreate = {
      */
     full_name?: string | null;
     /**
+     * Onboarding Completed
+     */
+    onboarding_completed?: boolean;
+    /**
      * Password
      */
     password: string;
@@ -232,6 +414,10 @@ export type UserPublic = {
      * Full Name
      */
     full_name?: string | null;
+    /**
+     * Onboarding Completed
+     */
+    onboarding_completed?: boolean;
     /**
      * Id
      */
@@ -281,6 +467,10 @@ export type UserUpdate = {
      */
     full_name?: string | null;
     /**
+     * Onboarding Completed
+     */
+    onboarding_completed?: boolean | null;
+    /**
      * Password
      */
     password?: string | null;
@@ -298,6 +488,10 @@ export type UserUpdateMe = {
      * Email
      */
     email?: string | null;
+    /**
+     * Onboarding Completed
+     */
+    onboarding_completed?: boolean | null;
 };
 
 /**
@@ -772,66 +966,74 @@ export type utilsHealthCheckResponses = {
 
 export type utilsHealthCheckResponse = utilsHealthCheckResponses[keyof utilsHealthCheckResponses];
 
-export type itemsReadItemsData = {
+export type projectsReadProjectsData = {
     body?: never;
     path?: never;
     query?: {
         /**
-         * Skip
+         * Archived
          */
-        skip?: number;
+        archived?: boolean | null;
         /**
-         * Limit
+         * Q
          */
-        limit?: number;
+        q?: string | null;
+        /**
+         * Page
+         */
+        page?: number;
+        /**
+         * Page Size
+         */
+        page_size?: number;
     };
-    url: '/api/v1/items/';
+    url: '/api/v1/projects/';
 };
 
-export type itemsReadItemsErrors = {
+export type projectsReadProjectsErrors = {
     /**
      * Validation Error
      */
     422: HTTPValidationError;
 };
 
-export type itemsReadItemsError = itemsReadItemsErrors[keyof itemsReadItemsErrors];
+export type projectsReadProjectsError = projectsReadProjectsErrors[keyof projectsReadProjectsErrors];
 
-export type itemsReadItemsResponses = {
+export type projectsReadProjectsResponses = {
     /**
      * Successful Response
      */
-    200: ItemsPublic;
+    200: ProjectsPublic;
 };
 
-export type itemsReadItemsResponse = itemsReadItemsResponses[keyof itemsReadItemsResponses];
+export type projectsReadProjectsResponse = projectsReadProjectsResponses[keyof projectsReadProjectsResponses];
 
-export type itemsCreateItemData = {
-    body: ItemCreate;
+export type projectsCreateProjectData = {
+    body: ProjectCreate;
     path?: never;
     query?: never;
-    url: '/api/v1/items/';
+    url: '/api/v1/projects/';
 };
 
-export type itemsCreateItemErrors = {
+export type projectsCreateProjectErrors = {
     /**
      * Validation Error
      */
     422: HTTPValidationError;
 };
 
-export type itemsCreateItemError = itemsCreateItemErrors[keyof itemsCreateItemErrors];
+export type projectsCreateProjectError = projectsCreateProjectErrors[keyof projectsCreateProjectErrors];
 
-export type itemsCreateItemResponses = {
+export type projectsCreateProjectResponses = {
     /**
      * Successful Response
      */
-    200: ItemPublic;
+    201: ProjectPublic;
 };
 
-export type itemsCreateItemResponse = itemsCreateItemResponses[keyof itemsCreateItemResponses];
+export type projectsCreateProjectResponse = projectsCreateProjectResponses[keyof projectsCreateProjectResponses];
 
-export type itemsDeleteItemData = {
+export type projectsDeleteProjectData = {
     body?: never;
     path: {
         /**
@@ -840,28 +1042,28 @@ export type itemsDeleteItemData = {
         id: string;
     };
     query?: never;
-    url: '/api/v1/items/{id}';
+    url: '/api/v1/projects/{id}';
 };
 
-export type itemsDeleteItemErrors = {
+export type projectsDeleteProjectErrors = {
     /**
      * Validation Error
      */
     422: HTTPValidationError;
 };
 
-export type itemsDeleteItemError = itemsDeleteItemErrors[keyof itemsDeleteItemErrors];
+export type projectsDeleteProjectError = projectsDeleteProjectErrors[keyof projectsDeleteProjectErrors];
 
-export type itemsDeleteItemResponses = {
+export type projectsDeleteProjectResponses = {
     /**
      * Successful Response
      */
     200: Message;
 };
 
-export type itemsDeleteItemResponse = itemsDeleteItemResponses[keyof itemsDeleteItemResponses];
+export type projectsDeleteProjectResponse = projectsDeleteProjectResponses[keyof projectsDeleteProjectResponses];
 
-export type itemsReadItemData = {
+export type projectsReadProjectData = {
     body?: never;
     path: {
         /**
@@ -870,29 +1072,29 @@ export type itemsReadItemData = {
         id: string;
     };
     query?: never;
-    url: '/api/v1/items/{id}';
+    url: '/api/v1/projects/{id}';
 };
 
-export type itemsReadItemErrors = {
+export type projectsReadProjectErrors = {
     /**
      * Validation Error
      */
     422: HTTPValidationError;
 };
 
-export type itemsReadItemError = itemsReadItemErrors[keyof itemsReadItemErrors];
+export type projectsReadProjectError = projectsReadProjectErrors[keyof projectsReadProjectErrors];
 
-export type itemsReadItemResponses = {
+export type projectsReadProjectResponses = {
     /**
      * Successful Response
      */
-    200: ItemPublic;
+    200: ProjectPublic;
 };
 
-export type itemsReadItemResponse = itemsReadItemResponses[keyof itemsReadItemResponses];
+export type projectsReadProjectResponse = projectsReadProjectResponses[keyof projectsReadProjectResponses];
 
-export type itemsUpdateItemData = {
-    body: ItemUpdate;
+export type projectsUpdateProjectData = {
+    body: ProjectUpdate;
     path: {
         /**
          * Id
@@ -900,26 +1102,281 @@ export type itemsUpdateItemData = {
         id: string;
     };
     query?: never;
-    url: '/api/v1/items/{id}';
+    url: '/api/v1/projects/{id}';
 };
 
-export type itemsUpdateItemErrors = {
+export type projectsUpdateProjectErrors = {
     /**
      * Validation Error
      */
     422: HTTPValidationError;
 };
 
-export type itemsUpdateItemError = itemsUpdateItemErrors[keyof itemsUpdateItemErrors];
+export type projectsUpdateProjectError = projectsUpdateProjectErrors[keyof projectsUpdateProjectErrors];
 
-export type itemsUpdateItemResponses = {
+export type projectsUpdateProjectResponses = {
     /**
      * Successful Response
      */
-    200: ItemPublic;
+    200: ProjectPublic;
 };
 
-export type itemsUpdateItemResponse = itemsUpdateItemResponses[keyof itemsUpdateItemResponses];
+export type projectsUpdateProjectResponse = projectsUpdateProjectResponses[keyof projectsUpdateProjectResponses];
+
+export type tasksReadTasksData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Status
+         */
+        status?: 'todo' | 'in_progress' | 'done' | null;
+        /**
+         * Project Id
+         */
+        project_id?: string | null;
+        /**
+         * Priority
+         */
+        priority?: 'low' | 'medium' | 'high' | 'urgent' | null;
+        /**
+         * Q
+         */
+        q?: string | null;
+        /**
+         * Page
+         */
+        page?: number;
+        /**
+         * Page Size
+         */
+        page_size?: number;
+    };
+    url: '/api/v1/tasks/';
+};
+
+export type tasksReadTasksErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type tasksReadTasksError = tasksReadTasksErrors[keyof tasksReadTasksErrors];
+
+export type tasksReadTasksResponses = {
+    /**
+     * Successful Response
+     */
+    200: TasksPublic;
+};
+
+export type tasksReadTasksResponse = tasksReadTasksResponses[keyof tasksReadTasksResponses];
+
+export type tasksCreateTaskData = {
+    body: TaskCreate;
+    path?: never;
+    query?: never;
+    url: '/api/v1/tasks/';
+};
+
+export type tasksCreateTaskErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type tasksCreateTaskError = tasksCreateTaskErrors[keyof tasksCreateTaskErrors];
+
+export type tasksCreateTaskResponses = {
+    /**
+     * Successful Response
+     */
+    201: TaskPublic;
+};
+
+export type tasksCreateTaskResponse = tasksCreateTaskResponses[keyof tasksCreateTaskResponses];
+
+export type tasksDeleteTaskData = {
+    body?: never;
+    path: {
+        /**
+         * Id
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/tasks/{id}';
+};
+
+export type tasksDeleteTaskErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type tasksDeleteTaskError = tasksDeleteTaskErrors[keyof tasksDeleteTaskErrors];
+
+export type tasksDeleteTaskResponses = {
+    /**
+     * Successful Response
+     */
+    200: Message;
+};
+
+export type tasksDeleteTaskResponse = tasksDeleteTaskResponses[keyof tasksDeleteTaskResponses];
+
+export type tasksReadTaskData = {
+    body?: never;
+    path: {
+        /**
+         * Id
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/tasks/{id}';
+};
+
+export type tasksReadTaskErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type tasksReadTaskError = tasksReadTaskErrors[keyof tasksReadTaskErrors];
+
+export type tasksReadTaskResponses = {
+    /**
+     * Successful Response
+     */
+    200: TaskPublic;
+};
+
+export type tasksReadTaskResponse = tasksReadTaskResponses[keyof tasksReadTaskResponses];
+
+export type tasksUpdateTaskData = {
+    body: TaskUpdate;
+    path: {
+        /**
+         * Id
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/tasks/{id}';
+};
+
+export type tasksUpdateTaskErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type tasksUpdateTaskError = tasksUpdateTaskErrors[keyof tasksUpdateTaskErrors];
+
+export type tasksUpdateTaskResponses = {
+    /**
+     * Successful Response
+     */
+    200: TaskPublic;
+};
+
+export type tasksUpdateTaskResponse = tasksUpdateTaskResponses[keyof tasksUpdateTaskResponses];
+
+export type tasksStartTaskData = {
+    body?: never;
+    path: {
+        /**
+         * Id
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/tasks/{id}/start';
+};
+
+export type tasksStartTaskErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type tasksStartTaskError = tasksStartTaskErrors[keyof tasksStartTaskErrors];
+
+export type tasksStartTaskResponses = {
+    /**
+     * Successful Response
+     */
+    200: TaskPublic;
+};
+
+export type tasksStartTaskResponse = tasksStartTaskResponses[keyof tasksStartTaskResponses];
+
+export type tasksCompleteTaskData = {
+    body?: never;
+    path: {
+        /**
+         * Id
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/tasks/{id}/complete';
+};
+
+export type tasksCompleteTaskErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type tasksCompleteTaskError = tasksCompleteTaskErrors[keyof tasksCompleteTaskErrors];
+
+export type tasksCompleteTaskResponses = {
+    /**
+     * Successful Response
+     */
+    200: TaskPublic;
+};
+
+export type tasksCompleteTaskResponse = tasksCompleteTaskResponses[keyof tasksCompleteTaskResponses];
+
+export type tasksUpdateTaskPriorityData = {
+    body: TaskPriorityUpdate;
+    path: {
+        /**
+         * Id
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/tasks/{id}/priority';
+};
+
+export type tasksUpdateTaskPriorityErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type tasksUpdateTaskPriorityError = tasksUpdateTaskPriorityErrors[keyof tasksUpdateTaskPriorityErrors];
+
+export type tasksUpdateTaskPriorityResponses = {
+    /**
+     * Successful Response
+     */
+    200: TaskPublic;
+};
+
+export type tasksUpdateTaskPriorityResponse = tasksUpdateTaskPriorityResponses[keyof tasksUpdateTaskPriorityResponses];
 
 export type privateCreateUserData = {
     body: PrivateUserCreate;
