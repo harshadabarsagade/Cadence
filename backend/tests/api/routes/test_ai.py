@@ -128,3 +128,46 @@ def test_sarvam_provider_success_and_fallback(monkeypatch: object) -> None:
     assert fallback_parsed.source == "rules"
     assert fallback_parsed.estimated_minutes == 25
     assert fallback_parsed.priority == "urgent"
+
+
+def test_voice_command_create_start_complete(
+    client: TestClient, normal_user_token_headers: dict[str, str]
+) -> None:
+    ai_rate_limiter.clear()
+
+    # 1. Create a task via voice command
+    create_resp = client.post(
+        f"{settings.API_V1_STR}/ai/voice-command",
+        headers=normal_user_token_headers,
+        json={"transcript": "Prepare Q3 roadmap 45m urgent", "lang": "en-IN"},
+    )
+    assert create_resp.status_code == 200
+    create_data = create_resp.json()
+    assert create_data["source"] in ("ai", "rules")
+    assert len(create_data["created_tasks"]) == 1
+    created_task = create_data["created_tasks"][0]
+    assert "Prepare Q3 roadmap" in created_task["title"]
+    assert created_task["estimated_minutes"] == 45
+    assert created_task["priority"] == "urgent"
+
+    # 2. Start the task via voice command
+    start_resp = client.post(
+        f"{settings.API_V1_STR}/ai/voice-command",
+        headers=normal_user_token_headers,
+        json={"transcript": "Start roadmap", "lang": "en-IN"},
+    )
+    assert start_resp.status_code == 200
+    start_data = start_resp.json()
+    assert len(start_data["updated_tasks"]) == 1
+    assert start_data["updated_tasks"][0]["status"] == "in_progress"
+
+    # 3. Complete the task via voice command
+    complete_resp = client.post(
+        f"{settings.API_V1_STR}/ai/voice-command",
+        headers=normal_user_token_headers,
+        json={"transcript": "Complete roadmap", "lang": "en-IN"},
+    )
+    assert complete_resp.status_code == 200
+    complete_data = complete_resp.json()
+    assert len(complete_data["updated_tasks"]) == 1
+    assert complete_data["updated_tasks"][0]["status"] == "done"

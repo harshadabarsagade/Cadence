@@ -1,11 +1,11 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Literal, Protocol
+from typing import Any, Literal, Protocol
 
 from sqlmodel import SQLModel
 
-from app.models import Profile, Task, TaskPriority
+from app.models import Profile, Task, TaskPriority, TaskPublic
 
 AiSource = Literal["ai", "rules"]
 SummaryPeriod = Literal["day", "week"]
@@ -48,6 +48,19 @@ class TaskParseResponse(SQLModel):
     source: AiSource
 
 
+class VoiceCommandRequest(SQLModel):
+    transcript: str
+    lang: str = "en-IN"
+
+
+class VoiceCommandResponse(SQLModel):
+    reply_text: str
+    source: AiSource
+    actions: list[dict[str, Any]] = []
+    created_tasks: list[TaskPublic] = []
+    updated_tasks: list[TaskPublic] = []
+
+
 class LLMProvider(Protocol):
     def generate_suggestions(
         self, *, profile: Profile, tasks: list[Task]
@@ -58,6 +71,10 @@ class LLMProvider(Protocol):
     ) -> SummaryResponse | None: ...
 
     def parse_task(self, *, text: str) -> TaskParseResponse | None: ...
+
+    def parse_voice_command(
+        self, *, profile: Profile, tasks: list[Task], transcript: str, lang: str
+    ) -> dict[str, Any] | None: ...
 
 
 def get_llm_provider() -> LLMProvider:

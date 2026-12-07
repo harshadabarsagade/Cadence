@@ -213,3 +213,90 @@ class RulesProvider:
             due_date=due_date,
             source="rules",
         )
+
+    def parse_voice_command(
+        self,
+        *,
+        profile: Profile,
+        tasks: list[Task],
+        transcript: str,
+        lang: str,
+    ) -> dict[str, object]:
+        del profile
+        raw = transcript.strip()
+        lowered = raw.lower()
+        is_hi = lang.startswith("hi")
+        active = [t for t in tasks if t.status != "done"]
+
+        def _match_task(candidates: list[Task]) -> Task | None:
+            for t in candidates:
+                words = [w for w in re.findall(r"[a-z0-9]+", t.title.lower()) if len(w) > 2]
+                if any(w in lowered for w in words):
+                    return t
+            return candidates[0] if candidates else None
+
+        if any(k in lowered for k in ("complete", "done", "finish", "mark done", "पूरा", "खत्म", "हो गया")):
+            target = _match_task(active)
+            if target is not None:
+                reply = (
+                    f"'{target.title}' पूरा कर दिया गया है।"
+                    if is_hi
+                    else f"Marked '{target.title}' as complete."
+                )
+                return {
+                    "reply_text": reply,
+                    "source": "rules",
+                    "actions": [{"type": "complete_task", "task_id": str(target.id), "title_match": target.title}],
+                }
+            return {
+                "reply_text": "कोई सक्रिय कार्य नहीं मिला।" if is_hi else "No active task found to complete.",
+                "source": "rules",
+                "actions": [],
+            }
+
+        if any(k in lowered for k in ("start", "begin", "resume", "शुरू")):
+            todo_tasks = [t for t in active if t.status == "todo"] or active
+            target = _match_task(todo_tasks)
+            if target is not None:
+                reply = (
+                    f"'{target.title}' शुरू कर दिया गया है।"
+                    if is_hi
+                    else f"Started '{target.title}'."
+                )
+                return {
+                    "reply_text": reply,
+                    "source": "rules",
+                    "actions": [{"type": "start_task", "task_id": str(target.id), "title_match": target.title}],
+                }
+            return {
+                "reply_text": "शुरू करने के लिए कोई कार्य नहीं मिला।" if is_hi else "No task found to start.",
+                "source": "rules",
+                "actions": [],
+            }
+
+        if any(k in lowered for k in ("replan", "reschedule", "प्लान")):
+            return {
+                "reply_text": "आपका आज का प्लान अपडेट कर दिया गया है।" if is_hi else "Updated your plan for today.",
+                "source": "rules",
+                "actions": [{"type": "replan"}],
+            }
+
+        parsed = self.parse_task(text=raw)
+        reply = (
+            f"नया कार्य जोड़ा गया: '{parsed.title}'।"
+            if is_hi
+            else f"Added task '{parsed.title}'."
+        )
+        return {
+            "reply_text": reply,
+            "source": "rules",
+            "actions": [
+                {
+                    "type": "create_task",
+                    "title": parsed.title,
+                    "priority": parsed.priority,
+                    "estimated_minutes": parsed.estimated_minutes,
+                    "due_date": parsed.due_date.isoformat() if parsed.due_date else None,
+                }
+            ],
+        }

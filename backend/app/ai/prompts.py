@@ -52,3 +52,34 @@ def build_parse_task_prompt(*, text: str) -> str:
         "- priority (one of: low, medium, high, urgent)\n"
         "- due_date (ISO 8601 UTC datetime string or null)"
     )
+
+
+def build_voice_command_prompt(
+    *, profile: Profile, tasks: list[Task], transcript: str, lang: str
+) -> str:
+    active_tasks = [t for t in tasks if t.status != "done"][:15]
+    task_lines = "\n".join(
+        f"- id={t.id} | title={t.title!r} | status={t.status} | priority={t.priority}"
+        for t in active_tasks
+    )
+    if not task_lines:
+        task_lines = "(no active tasks)"
+    reply_lang = "Hindi (hi-IN)" if lang.startswith("hi") else "English (en-IN)"
+    return (
+        "You are Cadence, a concise voice-to-dashboard productivity assistant.\n"
+        f"User role: {profile.role or 'Knowledge worker'}, "
+        f"goals: {profile.goals or []}.\n"
+        f"Active tasks:\n{task_lines}\n\n"
+        f"User voice transcript ({lang}): {transcript!r}\n\n"
+        "Return ONLY valid JSON with this exact schema:\n"
+        "{\n"
+        f'  "reply_text": "1-2 short natural sentences in {reply_lang}",\n'
+        '  "actions": [\n'
+        '    {"type": "create_task", "title": "...", "priority": "low|medium|high|urgent", "estimated_minutes": 30},\n'
+        '    {"type": "start_task", "task_id": "<uuid>", "title_match": "..."},\n'
+        '    {"type": "complete_task", "task_id": "<uuid>", "title_match": "..."},\n'
+        '    {"type": "replan"}\n'
+        "  ]\n"
+        "}\n"
+        "Include only the actions that match the user's intent."
+    )

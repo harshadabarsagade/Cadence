@@ -16,6 +16,7 @@ import { useMemo, useState } from "react"
 import { toast } from "sonner"
 
 import type { ProjectPublic, TaskPublic } from "@/client"
+import { VoiceAgentBar } from "@/components/Assistant/VoiceAgentBar"
 import {
   formatDueDate,
   formatEstimate,
@@ -316,6 +317,8 @@ function TodayPage() {
           <span>New task</span>
         </Button>
       </header>
+
+      <VoiceAgentBar />
 
       <form
         onSubmit={handleQuickAdd}

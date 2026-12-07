@@ -12,6 +12,7 @@ from app.ai.prompts import (
     build_parse_task_prompt,
     build_suggestions_prompt,
     build_summary_prompt,
+    build_voice_command_prompt,
 )
 from app.ai.provider import (
     SuggestedTaskItem,
@@ -188,3 +189,28 @@ class SarvamProvider:
             except (ValidationError, TypeError, ValueError):
                 pass
         return self._fallback.parse_task(text=text)
+
+    def parse_voice_command(
+        self,
+        *,
+        profile: Profile,
+        tasks: list[Task],
+        transcript: str,
+        lang: str,
+    ) -> dict[str, Any]:
+        parsed = self._call_json(
+            build_voice_command_prompt(
+                profile=profile, tasks=tasks, transcript=transcript, lang=lang
+            )
+        )
+        if parsed and isinstance(parsed.get("reply_text"), str):
+            actions = parsed.get("actions")
+            if isinstance(actions, list):
+                return {
+                    "reply_text": parsed["reply_text"].strip(),
+                    "source": "ai",
+                    "actions": [a for a in actions if isinstance(a, dict)],
+                }
+        return self._fallback.parse_voice_command(
+            profile=profile, tasks=tasks, transcript=transcript, lang=lang
+        )

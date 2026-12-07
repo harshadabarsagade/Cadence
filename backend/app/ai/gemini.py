@@ -10,6 +10,7 @@ from app.ai.prompts import (
     build_parse_task_prompt,
     build_suggestions_prompt,
     build_summary_prompt,
+    build_voice_command_prompt,
 )
 from app.ai.provider import (
     SuggestedTaskItem,
@@ -131,3 +132,26 @@ class GeminiProvider:
             due_date=due_dt,
             source="ai",
         )
+
+    def parse_voice_command(
+        self,
+        *,
+        profile: Profile,
+        tasks: list[Task],
+        transcript: str,
+        lang: str,
+    ) -> dict[str, Any] | None:
+        parsed = self._call_json(
+            build_voice_command_prompt(
+                profile=profile, tasks=tasks, transcript=transcript, lang=lang
+            )
+        )
+        if parsed and isinstance(parsed.get("reply_text"), str):
+            actions = parsed.get("actions")
+            if isinstance(actions, list):
+                return {
+                    "reply_text": parsed["reply_text"].strip(),
+                    "source": "ai",
+                    "actions": [a for a in actions if isinstance(a, dict)],
+                }
+        return None
