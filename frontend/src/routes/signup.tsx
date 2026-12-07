@@ -19,6 +19,7 @@ import { Input } from "@/components/ui/input"
 import { LoadingButton } from "@/components/ui/loading-button"
 import { PasswordInput } from "@/components/ui/password-input"
 import useAuth, { isLoggedIn } from "@/hooks/useAuth"
+import { loadOnboardingDraft } from "@/hooks/useProfile"
 
 const formSchema = z
   .object({
@@ -51,7 +52,7 @@ export const Route = createFileRoute("/signup")({
   head: () => ({
     meta: [
       {
-        title: "Sign Up - FastAPI Template",
+        title: "Sign Up - Cadence",
       },
     ],
   }),
@@ -59,13 +60,14 @@ export const Route = createFileRoute("/signup")({
 
 function SignUp() {
   const { signUpMutation } = useAuth()
+  const draft = loadOnboardingDraft()
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     mode: "onBlur",
     criteriaMode: "all",
     defaultValues: {
       email: "",
-      full_name: "",
+      full_name: draft?.name ?? "",
       password: "",
       confirm_password: "",
     },
@@ -86,8 +88,13 @@ function SignUp() {
           onSubmit={form.handleSubmit(onSubmit)}
           className="flex flex-col gap-6"
         >
-          <div className="flex flex-col items-center gap-2 text-center">
-            <h1 className="text-2xl font-bold">Create an account</h1>
+          <div className="flex flex-col gap-1.5 text-left">
+            <h1 className="font-serif text-3xl text-foreground">
+              Create your account
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              Start planning realistic days with Cadence.
+            </p>
           </div>
 
           <div className="grid gap-4">
