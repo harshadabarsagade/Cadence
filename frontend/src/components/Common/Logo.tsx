@@ -1,11 +1,6 @@
 import { Link } from "@tanstack/react-router"
 
-import { useTheme } from "@/components/theme-provider"
 import { cn } from "@/lib/utils"
-import icon from "/assets/images/fastapi-icon.svg"
-import iconLight from "/assets/images/fastapi-icon-light.svg"
-import logo from "/assets/images/fastapi-logo.svg"
-import logoLight from "/assets/images/fastapi-logo-light.svg"
 
 interface LogoProps {
   variant?: "full" | "icon" | "responsive"
@@ -18,43 +13,57 @@ export function Logo({
   className,
   asLink = true,
 }: LogoProps) {
-  const { resolvedTheme } = useTheme()
-  const isDark = resolvedTheme === "dark"
+  const iconMark = (
+    <span
+      aria-hidden="true"
+      className="inline-flex size-6 shrink-0 items-center justify-center rounded-[8px] bg-primary text-primary-foreground"
+    >
+      <svg
+        viewBox="0 0 16 16"
+        fill="none"
+        className="size-3.5"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        aria-hidden="true"
+      >
+        <path d="M3 5.5h10M3 8.5h7M3 11.5h4.5" />
+      </svg>
+    </span>
+  )
 
-  const fullLogo = isDark ? logoLight : logo
-  const iconLogo = isDark ? iconLight : icon
+  const wordmark = (
+    <span className="font-serif text-[22px] leading-none tracking-tight text-foreground">
+      Cadence
+    </span>
+  )
 
   const content =
     variant === "responsive" ? (
-      <>
-        <img
-          src={fullLogo}
-          alt="FastAPI"
-          className={cn(
-            "h-6 w-auto group-data-[collapsible=icon]:hidden",
-            className,
-          )}
-        />
-        <img
-          src={iconLogo}
-          alt="FastAPI"
-          className={cn(
-            "size-5 hidden group-data-[collapsible=icon]:block",
-            className,
-          )}
-        />
-      </>
+      <span className={cn("inline-flex items-center gap-2.5", className)}>
+        {iconMark}
+        <span className="font-serif text-[22px] leading-none tracking-tight text-foreground group-data-[collapsible=icon]:hidden">
+          Cadence
+        </span>
+      </span>
+    ) : variant === "icon" ? (
+      <span className={cn("inline-flex items-center", className)}>
+        {iconMark}
+      </span>
     ) : (
-      <img
-        src={variant === "full" ? fullLogo : iconLogo}
-        alt="FastAPI"
-        className={cn(variant === "full" ? "h-6 w-auto" : "size-5", className)}
-      />
+      <span className={cn("inline-flex items-center gap-2.5", className)}>
+        {iconMark}
+        {wordmark}
+      </span>
     )
 
   if (!asLink) {
     return content
   }
 
-  return <Link to="/">{content}</Link>
+  return (
+    <Link to="/today" className="inline-flex items-center">
+      {content}
+    </Link>
+  )
 }
