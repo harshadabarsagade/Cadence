@@ -211,13 +211,13 @@ export function GetFamiliarModal({
 
             <div className="flex flex-col sm:flex-row gap-2 pt-1">
               <Button asChild className="flex-1 rounded-[8px] gap-1.5">
-                <Link to="/signup">
+                <Link to="/today">
                   Continue to Sign up
                   <ArrowRight className="size-4" />
                 </Link>
               </Button>
               <Button asChild variant="outline" className="rounded-[8px]">
-                <Link to="/login">Log in</Link>
+                <Link to="/today">Dashboard</Link>
               </Button>
             </div>
           </div>

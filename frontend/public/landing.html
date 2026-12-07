@@ -523,12 +523,17 @@ function formatCounterNumber(counterValue, counterDecimals, counterFormatType) {
   const errEl = document.getElementById("cadence-gf-err");
   let selectedRole = "developer";
 
-  // Switch header button to Dashboard if already onboarded
+  // Switch all Log in buttons/links to Dashboard once personalized
   if (localStorage.getItem("access_token")) {
-    document.querySelectorAll(".header .button_primary").forEach(function(btn){
-      var label = btn.querySelector(".control_group div");
-      if (label) label.textContent = "Dashboard";
-      btn.setAttribute("href", "/today");
+    document.querySelectorAll("a").forEach(function(a){
+      var label = a.querySelector(".control_group div");
+      if (label && label.textContent.trim() === "Log in") {
+        label.textContent = "Dashboard";
+        a.setAttribute("href", "/today");
+      } else if (a.textContent.trim() === "Log in") {
+        a.textContent = "Dashboard";
+        a.setAttribute("href", "/today");
+      }
     });
   }
 
@@ -594,23 +599,27 @@ function formatCounterNumber(counterValue, counterDecimals, counterFormatType) {
       // 2. Ensure instant per-user token (no signup wall)
       if (!localStorage.getItem("access_token")) {
         var uid = Math.random().toString(36).slice(2, 10);
-        var email = "user_" + uid + "@cadence.local";
+        var email = "user_" + uid + "@cadence.app";
         var pwd = "Cadence@" + uid + "99";
-        await fetch("/api/v1/users/signup", {
+        var suRes = await fetch("/api/v1/users/signup", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ email: email, password: pwd, full_name: name })
         });
+        if (!suRes.ok) {
+          throw new Error("Signup failed: " + suRes.status);
+        }
         var body = new URLSearchParams({ username: email, password: pwd });
         var tokRes = await fetch("/api/v1/login/access-token", {
           method: "POST",
           headers: { "Content-Type": "application/x-www-form-urlencoded" },
           body: body.toString()
         });
-        if (tokRes.ok) {
-          var tok = await tokRes.json();
-          localStorage.setItem("access_token", tok.access_token);
+        if (!tokRes.ok) {
+          throw new Error("Session failed: " + tokRes.status);
         }
+        var tok = await tokRes.json();
+        localStorage.setItem("access_token", tok.access_token);
       }
 
       // 3. Save profile directly & mark onboarding complete
@@ -628,6 +637,24 @@ function formatCounterNumber(counterValue, counterDecimals, counterFormatType) {
             onboarding_completed: true
           })
         });
+        // Seed initial personalized tasks via Sarvam AI / Rules voice-command so dashboard is populated
+        try {
+          await fetch("/api/v1/ai/voice-command", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+            body: JSON.stringify({
+              transcript: "Create 2 starter tasks for today based on: " + work,
+              lang: langEl.value || "en-IN"
+            })
+          });
+        } catch(_) {}
+      }
+      if ("speechSynthesis" in window) {
+        try {
+          var u = new SpeechSynthesisUtterance("Welcome " + name + ". Your personalized Cadence dashboard is ready.");
+          u.lang = langEl.value || "en-IN";
+          window.speechSynthesis.speak(u);
+        } catch(_) {}
       }
       window.location.href = "/today";
     } catch (e) {

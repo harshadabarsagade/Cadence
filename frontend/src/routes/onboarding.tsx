@@ -1,4 +1,4 @@
-import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router"
+import { createFileRoute, useNavigate } from "@tanstack/react-router"
 import { Check, ChevronLeft, ChevronRight, Sparkles } from "lucide-react"
 import { useEffect, useState } from "react"
 import { toast } from "sonner"
@@ -27,7 +27,7 @@ import {
 export const Route = createFileRoute("/onboarding")({
   beforeLoad: () => {
     if (!isLoggedIn()) {
-      throw redirect({ to: "/login" })
+      window.location.replace("/")
     }
   },
   component: OnboardingPage,

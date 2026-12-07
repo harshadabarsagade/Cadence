@@ -54,7 +54,7 @@ export const Route = createFileRoute("/reset-password")({
       throw redirect({ to: "/" })
     }
     if (!search.token) {
-      throw redirect({ to: "/login" })
+      throw redirect({ to: "/" })
     }
   },
   head: () => ({
@@ -87,7 +87,7 @@ function ResetPassword() {
     onSuccess: () => {
       showSuccessToast("Password updated successfully")
       form.reset()
-      navigate({ to: "/login" })
+      navigate({ to: "/" })
     },
     onError: handleError.bind(showErrorToast),
   })
@@ -155,7 +155,7 @@ function ResetPassword() {
 
           <div className="text-center text-sm">
             Remember your password?{" "}
-            <RouterLink to="/login" className="underline underline-offset-4">
+            <RouterLink to="/" className="underline underline-offset-4">
               Log in
             </RouterLink>
           </div>
