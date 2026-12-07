@@ -15,6 +15,7 @@ import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as RecoverPasswordRouteImport } from './routes/recover-password'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as LayoutAssistantRouteImport } from './routes/_layout/assistant'
+import { Route as LayoutDashboardRouteImport } from './routes/_layout/dashboard'
 import { Route as LayoutInsightsRouteImport } from './routes/_layout/insights'
 import { Route as LayoutSettingsRouteImport } from './routes/_layout/settings'
 import { Route as LayoutTasksRouteImport } from './routes/_layout/tasks'
@@ -49,6 +50,11 @@ const LayoutAssistantRoute = LayoutAssistantRouteImport.update({
   path: '/assistant',
   getParentRoute: () => LayoutRoute,
 } as any)
+const LayoutDashboardRoute = LayoutDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => LayoutRoute,
+} as any)
 const LayoutInsightsRoute = LayoutInsightsRouteImport.update({
   id: '/insights',
   path: '/insights',
@@ -76,6 +82,7 @@ export interface FileRoutesByFullPath {
   '/recover-password': typeof RecoverPasswordRoute
   '/reset-password': typeof ResetPasswordRoute
   '/assistant': typeof LayoutAssistantRoute
+  '/dashboard': typeof LayoutDashboardRoute
   '/insights': typeof LayoutInsightsRoute
   '/settings': typeof LayoutSettingsRoute
   '/tasks': typeof LayoutTasksRoute
@@ -87,6 +94,7 @@ export interface FileRoutesByTo {
   '/recover-password': typeof RecoverPasswordRoute
   '/reset-password': typeof ResetPasswordRoute
   '/assistant': typeof LayoutAssistantRoute
+  '/dashboard': typeof LayoutDashboardRoute
   '/insights': typeof LayoutInsightsRoute
   '/settings': typeof LayoutSettingsRoute
   '/tasks': typeof LayoutTasksRoute
@@ -100,6 +108,7 @@ export interface FileRoutesById {
   '/recover-password': typeof RecoverPasswordRoute
   '/reset-password': typeof ResetPasswordRoute
   '/_layout/assistant': typeof LayoutAssistantRoute
+  '/_layout/dashboard': typeof LayoutDashboardRoute
   '/_layout/insights': typeof LayoutInsightsRoute
   '/_layout/settings': typeof LayoutSettingsRoute
   '/_layout/tasks': typeof LayoutTasksRoute
@@ -113,6 +122,7 @@ export interface FileRouteTypes {
     | '/recover-password'
     | '/reset-password'
     | '/assistant'
+    | '/dashboard'
     | '/insights'
     | '/settings'
     | '/tasks'
@@ -124,6 +134,7 @@ export interface FileRouteTypes {
     | '/recover-password'
     | '/reset-password'
     | '/assistant'
+    | '/dashboard'
     | '/insights'
     | '/settings'
     | '/tasks'
@@ -136,6 +147,7 @@ export interface FileRouteTypes {
     | '/recover-password'
     | '/reset-password'
     | '/_layout/assistant'
+    | '/_layout/dashboard'
     | '/_layout/insights'
     | '/_layout/settings'
     | '/_layout/tasks'
@@ -194,6 +206,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutAssistantRouteImport
       parentRoute: typeof LayoutRoute
     }
+    '/_layout/dashboard': {
+      id: '/_layout/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof LayoutDashboardRouteImport
+      parentRoute: typeof LayoutRoute
+    }
     '/_layout/insights': {
       id: '/_layout/insights'
       path: '/insights'
@@ -227,6 +246,7 @@ declare module '@tanstack/react-router' {
 
 interface LayoutRouteChildren {
   LayoutAssistantRoute: typeof LayoutAssistantRoute
+  LayoutDashboardRoute: typeof LayoutDashboardRoute
   LayoutInsightsRoute: typeof LayoutInsightsRoute
   LayoutSettingsRoute: typeof LayoutSettingsRoute
   LayoutTasksRoute: typeof LayoutTasksRoute
@@ -235,6 +255,7 @@ interface LayoutRouteChildren {
 
 const LayoutRouteChildren: LayoutRouteChildren = {
   LayoutAssistantRoute: LayoutAssistantRoute,
+  LayoutDashboardRoute: LayoutDashboardRoute,
   LayoutInsightsRoute: LayoutInsightsRoute,
   LayoutSettingsRoute: LayoutSettingsRoute,
   LayoutTasksRoute: LayoutTasksRoute,

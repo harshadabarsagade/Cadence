@@ -529,10 +529,10 @@ function formatCounterNumber(counterValue, counterDecimals, counterFormatType) {
       var label = a.querySelector(".control_group div");
       if (label && label.textContent.trim() === "Log in") {
         label.textContent = "Dashboard";
-        a.setAttribute("href", "/today");
+        a.setAttribute("href", "/dashboard");
       } else if (a.textContent.trim() === "Log in") {
         a.textContent = "Dashboard";
-        a.setAttribute("href", "/today");
+        a.setAttribute("href", "/dashboard");
       }
     });
   }
@@ -656,7 +656,7 @@ function formatCounterNumber(counterValue, counterDecimals, counterFormatType) {
           window.speechSynthesis.speak(u);
         } catch(_) {}
       }
-      window.location.href = "/today";
+      window.location.href = "/dashboard";
     } catch (e) {
       errEl.textContent = "Could not connect to server. Please try again.";
       errEl.style.display = "block";
