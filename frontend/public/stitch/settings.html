@@ -1,0 +1,352 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cadence — Settings</title>
+  <link rel="icon" type="image/png" href="../../uploads/image-d05b24.png">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            "violet-accent": "#3B6DFF",
+            "violet-soft": "#DCE8FF",
+            "success": "#16803C",
+            "success-container": "#E3F6E6",
+            "on-success-container": "#14532D",
+            "warning": "#B45309",
+            "warning-container": "#FCF3D5",
+            "on-warning-container": "#78350F",
+            "primary": "#2854E0",
+            "on-primary": "#FFFFFF",
+            "primary-container": "#E6EEFF",
+            "on-primary-container": "#163599",
+            "secondary": "#5E8BFF",
+            "on-secondary": "#0B0B0B",
+            "secondary-container": "#EEF4FF",
+            "on-secondary-container": "#163599",
+            "error": "#DE1F35",
+            "on-error": "#FFFFFF",
+            "error-container": "#FFDDE1",
+            "on-error-container": "#930016",
+            "background": "#F2F6FF",
+            "on-background": "#161F3D",
+            "surface": "#F2F6FF",
+            "on-surface": "#161F3D",
+            "surface-container-lowest": "#FFFFFF",
+            "surface-container-low": "#F4F7FF",
+            "surface-container": "#EBF1FF",
+            "surface-container-high": "#E1E9FA",
+            "surface-container-highest": "#D3DFF7",
+            "on-surface-variant": "#435075",
+            "outline": "#7484AD",
+            "outline-variant": "#DCE5F8"
+          },
+          fontFamily: {
+            display: ["Figtree", "sans-serif"],
+            headline: ["Figtree", "sans-serif"],
+            title: ["Figtree", "sans-serif"],
+            body: ["Figtree", "sans-serif"],
+            label: ["Figtree", "sans-serif"]
+          },
+          fontSize: {
+            "display-lg": ["36px", { lineHeight: "44px", letterSpacing: "-0.75px", fontWeight: "700" }],
+            "display-lg-mobile": ["28px", { lineHeight: "36px", letterSpacing: "-0.5px", fontWeight: "700" }],
+            "headline-lg": ["22px", { lineHeight: "28px", letterSpacing: "-0.3px", fontWeight: "600" }],
+            "headline-md": ["18px", { lineHeight: "24px", letterSpacing: "-0.2px", fontWeight: "600" }],
+            "title-lg": ["16px", { lineHeight: "22px", letterSpacing: "-0.1px", fontWeight: "600" }],
+            "title-md": ["15px", { lineHeight: "20px", letterSpacing: "0px", fontWeight: "600" }],
+            "title-sm": ["14px", { lineHeight: "20px", letterSpacing: "0px", fontWeight: "600" }],
+            "body-lg": ["15px", { lineHeight: "22px", letterSpacing: "0px", fontWeight: "400" }],
+            "body-md": ["14px", { lineHeight: "20px", letterSpacing: "0px", fontWeight: "400" }],
+            "body-sm": ["12px", { lineHeight: "16px", letterSpacing: "0.1px", fontWeight: "400" }],
+            "label-lg": ["14px", { lineHeight: "20px", letterSpacing: "0px", fontWeight: "500" }],
+            "label-md": ["12px", { lineHeight: "16px", letterSpacing: "0.1px", fontWeight: "500" }],
+            "label-sm": ["12px", { lineHeight: "16px", letterSpacing: "0.2px", fontWeight: "600" }]
+          },
+          spacing: {
+            xs: "4px",
+            sm: "8px",
+            md: "12px",
+            lg: "16px",
+            xl: "20px",
+            "2xl": "24px",
+            "3xl": "32px"
+          },
+          borderRadius: {
+            sm: "8px",
+            DEFAULT: "12px",
+            md: "16px",
+            lg: "20px",
+            xl: "24px",
+            full: "9999px"
+          }
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .cadence-canvas-bg {
+      background:
+        radial-gradient(circle at 16% 10%, rgba(59, 109, 255, 0.12) 0%, rgba(242, 246, 255, 0) 44%),
+        radial-gradient(circle at 84% 88%, rgba(126, 168, 255, 0.14) 0%, rgba(242, 246, 255, 0) 48%),
+        linear-gradient(180deg, #F6F9FF 0%, #EEF3FF 100%);
+    }
+    .cadence-card-shadow {
+      box-shadow:
+        0 12px 32px -8px rgba(40, 84, 224, 0.10),
+        0 2px 8px -2px rgba(22, 31, 61, 0.04),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+    .cadence-orb {
+      background:
+        radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.52) 22%, rgba(255, 255, 255, 0) 48%),
+        radial-gradient(circle at 72% 76%, #2854E0 0%, rgba(59, 109, 255, 0) 60%),
+        linear-gradient(145deg, #E8F0FF 0%, #99BAFF 42%, #4B7BFF 74%, #2854E0 100%);
+      box-shadow:
+        0 10px 22px -4px rgba(59, 109, 255, 0.42),
+        inset 0 -4px 10px rgba(22, 53, 153, 0.28),
+        inset 0 2px 6px rgba(255, 255, 255, 0.85);
+    }
+  </style>
+</head>
+<body class="cadence-canvas-bg text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <div class="min-h-[1024px] flex w-full" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Left Navigation Rail -->
+    <aside aria-label="Primary navigation" class="min-h-[1024px] w-20 shrink-0 bg-surface-container-lowest border-r border-outline-variant flex flex-col items-center justify-between py-2xl px-sm z-20" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col items-center gap-2xl w-full">
+        <a href="../cadence-dashboard-dev/CadenceDashboardDev.html" aria-label="Cadence Home" class="w-11 h-11 rounded-md flex items-center justify-center">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDWZgvqrKZAb3eouiRbclcgW15H_7rPD-1kNVBaIPQ8XvnxAxKRqK72nylGegEyGTC9bh8U54PhW7OhJ8WN1gmkzjGozoJQiUgYgfGwA9Q0MDPdATEze45lGjY-Gvb9dm-g7ZVpLjCipSnlwa9Bk70m0mW_eIWgA_8uF_7PSwXLnvqoKchrJV0TFPJ2YBG-2-Z3e61ClgFM8pKs73-5oFWnTs01b_vj_rHco5PoII49JHBWePgIGE79JdHw" alt="Cadence" class="w-11 h-11 object-contain">
+        </a>
+
+        <nav class="flex flex-col items-center gap-md w-full">
+          <a href="../cadence-dashboard-dev/CadenceDashboardDev.html" class="group relative w-12 h-12 rounded-md text-on-surface-variant hover:bg-surface-container-low hover:text-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">home</span>
+            <span class="pointer-events-none opacity-0 group-hover:opacity-100 absolute left-14 px-md py-xs rounded-full bg-on-surface text-surface-container-lowest font-label text-label-md whitespace-nowrap shadow-md z-30">Home</span>
+          </a>
+          <a href="../cadence-tasks/CadenceTasks.html" class="group relative w-12 h-12 rounded-md text-on-surface-variant hover:bg-surface-container-low hover:text-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">check_circle</span>
+            <span class="pointer-events-none opacity-0 group-hover:opacity-100 absolute left-14 px-md py-xs rounded-full bg-on-surface text-surface-container-lowest font-label text-label-md whitespace-nowrap shadow-md z-30">Tasks</span>
+          </a>
+          <a href="../cadence-planner/CadencePlanner.html" class="group relative w-12 h-12 rounded-md text-on-surface-variant hover:bg-surface-container-low hover:text-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">calendar_month</span>
+            <span class="pointer-events-none opacity-0 group-hover:opacity-100 absolute left-14 px-md py-xs rounded-full bg-on-surface text-surface-container-lowest font-label text-label-md whitespace-nowrap shadow-md z-30">Planner</span>
+          </a>
+          <a href="../cadence-insights/CadenceInsights.html" class="group relative w-12 h-12 rounded-md text-on-surface-variant hover:bg-surface-container-low hover:text-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">bar_chart</span>
+            <span class="pointer-events-none opacity-0 group-hover:opacity-100 absolute left-14 px-md py-xs rounded-full bg-on-surface text-surface-container-lowest font-label text-label-md whitespace-nowrap shadow-md z-30">Insights</span>
+          </a>
+          <a href="../cadence-assistant/CadenceAssistant.html" class="group relative w-12 h-12 rounded-md text-on-surface-variant hover:bg-surface-container-low hover:text-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">auto_awesome</span>
+            <span class="pointer-events-none opacity-0 group-hover:opacity-100 absolute left-14 px-md py-xs rounded-full bg-on-surface text-surface-container-lowest font-label text-label-md whitespace-nowrap shadow-md z-30">Assistant</span>
+          </a>
+          <a href="#settings" aria-current="page" class="group relative w-12 h-12 rounded-md bg-primary-container text-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">settings</span>
+            <span class="pointer-events-none opacity-0 group-hover:opacity-100 absolute left-14 px-md py-xs rounded-full bg-on-surface text-surface-container-lowest font-label text-label-md whitespace-nowrap shadow-md z-30">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <button type="button" aria-label="Toggle Cadence Assistant" class="w-11 h-11 rounded-full cadence-orb hover:scale-105 transition-transform"></button>
+    </aside>
+
+    <!-- Center Workspace -->
+    <main class="flex-1 min-w-0 px-3xl py-2xl flex flex-col gap-2xl">
+
+      <header class="flex flex-col gap-lg">
+        <div class="flex items-center justify-between gap-lg">
+          <div class="flex items-center gap-md">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDd7zoz-JMfaamGAksNEfUfUEmEPPeBM3LFHAL6vxBE-6zKvRVqf-sHFXtrAx6XmHOnOXdFi2Ci_Bcv7XX0GU0TNClqnQQrm3RZ6OpUdVOvvHT-H9Z4HNFABMZSVXqHfLoiCx-tLs10fFmZnkIRCvOJisDkJzRToW1WX44iSkfNNPVsu8Ue4__sa42qGI_CzEncOA-2U_uW4cFUbA5WftSFFbALyRgi-1_U-2-7cFShyNaWztM" alt="Priya" class="w-10 h-10 rounded-full object-cover border border-outline-variant shadow-sm">
+            <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Good morning, Priya</span>
+          </div>
+          <button type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-primary-container hover:text-primary">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            <span class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-violet-accent" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <div class="flex flex-col gap-xs">
+          <h1 class="font-display text-display-lg text-on-surface text-balance" data-design-text-token="display-lg">
+            Workspace <span class="text-primary">settings.</span>
+          </h1>
+          <p class="font-body text-body-lg text-on-surface-variant" data-design-text-token="body-lg">
+            Manage your profile, notification cadence, integrations, and visual theme.
+          </p>
+        </div>
+      </header>
+
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-xl items-start">
+        <!-- Left Column: Profile & Application Theme -->
+        <div class="lg:col-span-6 flex flex-col gap-xl">
+          <!-- Profile Details -->
+          <article class="bg-surface-container-lowest rounded-xl p-2xl border border-outline-variant cadence-card-shadow flex flex-col gap-lg">
+            <header class="flex items-center justify-between gap-md">
+              <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Profile details</h2>
+              <span class="px-md py-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">Pro Plan</span>
+            </header>
+
+            <div class="flex items-center gap-lg">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDd7zoz-JMfaamGAksNEfUfUEmEPPeBM3LFHAL6vxBE-6zKvRVqf-sHFXtrAx6XmHOnOXdFi2Ci_Bcv7XX0GU0TNClqnQQrm3RZ6OpUdVOvvHT-H9Z4HNFABMZSVXqHfLoiCx-tLs10fFmZnkIRCvOJisDkJzRToW1WX44iSkfNNPVsu8Ue4__sa42qGI_CzEncOA-2U_uW4cFUbA5WftSFFbALyRgi-1_U-2-7cFShyNaWztM" alt="Priya Nair" class="w-16 h-16 rounded-full object-cover border border-outline-variant shadow-sm">
+              <div class="flex flex-col gap-xs">
+                <span class="font-headline text-headline-md text-on-surface">Priya Nair</span>
+                <span class="font-body text-body-sm text-on-surface-variant">Staff Software Engineer · San Francisco, PST</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
+              <label class="flex flex-col gap-xs">
+                <span class="font-label text-label-sm text-on-surface-variant">Display name</span>
+                <input type="text" value="Priya Nair" class="rounded-md bg-surface-container-low border border-outline-variant px-md py-sm font-body text-body-md text-on-surface focus:border-violet-accent focus:ring-0">
+              </label>
+              <label class="flex flex-col gap-xs">
+                <span class="font-label text-label-sm text-on-surface-variant">Work email</span>
+                <input type="email" value="priya.nair@cadence.app" class="rounded-md bg-surface-container-low border border-outline-variant px-md py-sm font-body text-body-md text-on-surface focus:border-violet-accent focus:ring-0">
+              </label>
+            </div>
+
+            <div class="flex justify-end">
+              <button type="button" class="px-xl py-sm rounded-full bg-primary text-on-primary font-label text-label-lg hover:bg-violet-accent transition-colors">Save profile</button>
+            </div>
+          </article>
+
+          <!-- Application Themes -->
+          <article class="bg-surface-container-lowest rounded-xl p-2xl border border-outline-variant cadence-card-shadow flex flex-col gap-lg">
+            <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Application theme</h2>
+
+            <div class="grid grid-cols-3 gap-md">
+              <button type="button" class="theme-card p-md rounded-lg bg-primary-container border-2 border-violet-accent flex flex-col items-start gap-sm text-left">
+                <div class="flex items-center gap-xs">
+                  <span class="w-4 h-4 rounded-full bg-primary"></span>
+                  <span class="w-4 h-4 rounded-full bg-violet-accent"></span>
+                </div>
+                <span class="font-title text-title-sm text-on-primary-container">Luminous Blue</span>
+                <span class="font-body text-body-sm text-primary">Active</span>
+              </button>
+
+              <button type="button" class="theme-card p-md rounded-lg bg-surface-container-low border border-outline-variant hover:border-violet-accent flex flex-col items-start gap-sm text-left">
+                <div class="flex items-center gap-xs">
+                  <span class="w-4 h-4 rounded-full bg-surface-container-highest"></span>
+                  <span class="w-4 h-4 rounded-full bg-secondary"></span>
+                </div>
+                <span class="font-title text-title-sm text-on-surface">Frosted Ice</span>
+                <span class="font-body text-body-sm text-on-surface-variant">Light</span>
+              </button>
+
+              <button type="button" class="theme-card p-md rounded-lg bg-surface-container-low border border-outline-variant hover:border-violet-accent flex flex-col items-start gap-sm text-left">
+                <div class="flex items-center gap-xs">
+                  <span class="w-4 h-4 rounded-full bg-on-surface"></span>
+                  <span class="w-4 h-4 rounded-full bg-outline"></span>
+                </div>
+                <span class="font-title text-title-sm text-on-surface">Calm Slate</span>
+                <span class="font-body text-body-sm text-on-surface-variant">Neutral</span>
+              </button>
+            </div>
+          </article>
+        </div>
+
+        <!-- Right Column: Notification Preferences & System Integrations -->
+        <div class="lg:col-span-6 flex flex-col gap-xl">
+          <!-- Notification Preferences -->
+          <article class="bg-surface-container-lowest rounded-xl p-2xl border border-outline-variant cadence-card-shadow flex flex-col gap-md">
+            <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Notification preferences</h2>
+
+            <ul class="flex flex-col gap-sm">
+              <li class="flex items-center justify-between gap-md p-md rounded-md bg-surface-container-low">
+                <div class="flex flex-col">
+                  <span class="font-title text-title-sm text-on-surface">Daily morning briefing</span>
+                  <span class="font-body text-body-sm text-on-surface-variant">Delivered at 8:30 AM PST</span>
+                </div>
+                <button type="button" data-toggle="true" class="toggle-pill w-12 h-7 rounded-full bg-primary p-xs flex items-center justify-end transition-colors" aria-pressed="true">
+                  <span class="w-5 h-5 rounded-full bg-on-primary shadow-sm"></span>
+                </button>
+              </li>
+              <li class="flex items-center justify-between gap-md p-md rounded-md bg-surface-container-low">
+                <div class="flex flex-col">
+                  <span class="font-title text-title-sm text-on-surface">Focus timer alerts</span>
+                  <span class="font-body text-body-sm text-on-surface-variant">Gentle chime when deep work ends</span>
+                </div>
+                <button type="button" data-toggle="true" class="toggle-pill w-12 h-7 rounded-full bg-primary p-xs flex items-center justify-end transition-colors" aria-pressed="true">
+                  <span class="w-5 h-5 rounded-full bg-on-primary shadow-sm"></span>
+                </button>
+              </li>
+              <li class="flex items-center justify-between gap-md p-md rounded-md bg-surface-container-low">
+                <div class="flex flex-col">
+                  <span class="font-title text-title-sm text-on-surface">Quiet hours</span>
+                  <span class="font-body text-body-sm text-on-surface-variant">Mute non-urgent nudges after 6:30 PM</span>
+                </div>
+                <button type="button" data-toggle="false" class="toggle-pill w-12 h-7 rounded-full bg-surface-container-highest p-xs flex items-center justify-start transition-colors" aria-pressed="false">
+                  <span class="w-5 h-5 rounded-full bg-surface-container-lowest shadow-sm"></span>
+                </button>
+              </li>
+            </ul>
+          </article>
+
+          <!-- System Integrations -->
+          <article class="bg-surface-container-lowest rounded-xl p-2xl border border-outline-variant cadence-card-shadow flex flex-col gap-md">
+            <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">System integrations</h2>
+
+            <ul class="flex flex-col gap-sm">
+              <li class="flex items-center justify-between gap-md p-md rounded-md bg-surface-container-low">
+                <div class="flex flex-col">
+                  <span class="font-title text-title-sm text-on-surface">Google Calendar</span>
+                  <span class="font-body text-body-sm text-on-surface-variant">Two-way event &amp; buffer sync</span>
+                </div>
+                <span class="px-md py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm">Connected</span>
+              </li>
+              <li class="flex items-center justify-between gap-md p-md rounded-md bg-surface-container-low">
+                <div class="flex flex-col">
+                  <span class="font-title text-title-sm text-on-surface">Slack</span>
+                  <span class="font-body text-body-sm text-on-surface-variant">Auto DND status during focus</span>
+                </div>
+                <span class="px-md py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm">Connected</span>
+              </li>
+              <li class="flex items-center justify-between gap-md p-md rounded-md bg-surface-container-low">
+                <div class="flex flex-col">
+                  <span class="font-title text-title-sm text-on-surface">Linear</span>
+                  <span class="font-body text-body-sm text-on-surface-variant">Import assigned sprint issues</span>
+                </div>
+                <button type="button" class="px-md py-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm hover:bg-violet-soft">Configure</button>
+              </li>
+            </ul>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      document.querySelectorAll('.toggle-pill').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var active = btn.getAttribute('data-toggle') === 'true';
+          var next = !active;
+          btn.setAttribute('data-toggle', next ? 'true' : 'false');
+          btn.setAttribute('aria-pressed', next ? 'true' : 'false');
+          btn.className = next
+            ? 'toggle-pill w-12 h-7 rounded-full bg-primary p-xs flex items-center justify-end transition-colors'
+            : 'toggle-pill w-12 h-7 rounded-full bg-surface-container-highest p-xs flex items-center justify-start transition-colors';
+          btn.querySelector('span').className = next
+            ? 'w-5 h-5 rounded-full bg-on-primary shadow-sm'
+            : 'w-5 h-5 rounded-full bg-surface-container-lowest shadow-sm';
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

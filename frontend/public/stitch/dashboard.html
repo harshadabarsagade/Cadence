@@ -1,0 +1,1144 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cadence — Developer Workflow Dashboard</title>
+  <link rel="icon" type="image/png" href="../../uploads/image-d05b24.png">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            "violet-accent": "#3B6DFF",
+            "violet-soft": "#DCE8FF",
+            "success": "#16803C",
+            "success-container": "#E3F6E6",
+            "on-success-container": "#14532D",
+            "warning": "#B45309",
+            "warning-container": "#FCF3D5",
+            "on-warning-container": "#78350F",
+            "primary": "#2854E0",
+            "on-primary": "#FFFFFF",
+            "primary-container": "#E6EEFF",
+            "on-primary-container": "#163599",
+            "secondary": "#5E8BFF",
+            "on-secondary": "#0B0B0B",
+            "secondary-container": "#EEF4FF",
+            "on-secondary-container": "#163599",
+            "error": "#DE1F35",
+            "on-error": "#FFFFFF",
+            "error-container": "#FFDDE1",
+            "on-error-container": "#930016",
+            "background": "#F2F6FF",
+            "on-background": "#161F3D",
+            "surface": "#F2F6FF",
+            "on-surface": "#161F3D",
+            "surface-container-lowest": "#FFFFFF",
+            "surface-container-low": "#F4F7FF",
+            "surface-container": "#EBF1FF",
+            "surface-container-high": "#E1E9FA",
+            "surface-container-highest": "#D3DFF7",
+            "on-surface-variant": "#435075",
+            "outline": "#7484AD",
+            "outline-variant": "#DCE5F8"
+          },
+          fontFamily: {
+            display: ["Figtree", "sans-serif"],
+            headline: ["Figtree", "sans-serif"],
+            title: ["Figtree", "sans-serif"],
+            body: ["Figtree", "sans-serif"],
+            label: ["Figtree", "sans-serif"],
+            handwritten: ["Caveat", "cursive"]
+          },
+          fontSize: {
+            "display-lg": ["36px", { lineHeight: "44px", letterSpacing: "-0.75px", fontWeight: "700" }],
+            "display-lg-mobile": ["28px", { lineHeight: "36px", letterSpacing: "-0.5px", fontWeight: "700" }],
+            "headline-lg": ["22px", { lineHeight: "28px", letterSpacing: "-0.3px", fontWeight: "600" }],
+            "headline-md": ["18px", { lineHeight: "24px", letterSpacing: "-0.2px", fontWeight: "600" }],
+            "title-lg": ["16px", { lineHeight: "22px", letterSpacing: "-0.1px", fontWeight: "600" }],
+            "title-md": ["15px", { lineHeight: "20px", letterSpacing: "0px", fontWeight: "600" }],
+            "title-sm": ["14px", { lineHeight: "20px", letterSpacing: "0px", fontWeight: "600" }],
+            "body-lg": ["15px", { lineHeight: "22px", letterSpacing: "0px", fontWeight: "400" }],
+            "body-md": ["14px", { lineHeight: "20px", letterSpacing: "0px", fontWeight: "400" }],
+            "body-sm": ["12px", { lineHeight: "16px", letterSpacing: "0.1px", fontWeight: "400" }],
+            "label-lg": ["14px", { lineHeight: "20px", letterSpacing: "0px", fontWeight: "500" }],
+            "label-md": ["12px", { lineHeight: "16px", letterSpacing: "0.1px", fontWeight: "500" }],
+            "label-sm": ["12px", { lineHeight: "16px", letterSpacing: "0.2px", fontWeight: "600" }]
+          },
+          spacing: {
+            xs: "4px",
+            sm: "8px",
+            md: "12px",
+            lg: "16px",
+            xl: "20px",
+            "2xl": "24px",
+            "3xl": "32px"
+          },
+          borderRadius: {
+            sm: "8px",
+            DEFAULT: "12px",
+            md: "16px",
+            lg: "20px",
+            xl: "24px",
+            full: "9999px"
+          },
+          transitionDuration: {
+            "state-change": "150ms",
+            "surface-enter": "240ms",
+            "surface-exit": "180ms"
+          },
+          transitionTimingFunction: {
+            "state-change": "ease-out",
+            "surface-enter": "cubic-bezier(0.2, 0, 0, 1)",
+            "surface-exit": "cubic-bezier(0.3, 0, 1, 1)"
+          }
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .cadence-canvas-bg {
+      background:
+        radial-gradient(circle at 16% 10%, rgba(59, 109, 255, 0.12) 0%, rgba(242, 246, 255, 0) 44%),
+        radial-gradient(circle at 84% 88%, rgba(126, 168, 255, 0.14) 0%, rgba(242, 246, 255, 0) 48%),
+        linear-gradient(180deg, #F6F9FF 0%, #EEF3FF 100%);
+    }
+    .cadence-card-shadow {
+      box-shadow:
+        0 12px 32px -8px rgba(40, 84, 224, 0.10),
+        0 2px 8px -2px rgba(22, 31, 61, 0.04),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+    .cadence-hero-gradient {
+      background:
+        radial-gradient(circle at 88% 28%, rgba(59, 109, 255, 0.20) 0%, rgba(220, 232, 255, 0.55) 42%, rgba(255, 255, 255, 0.98) 100%),
+        #FFFFFF;
+    }
+    .cadence-orb {
+      background:
+        radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.52) 22%, rgba(255, 255, 255, 0) 48%),
+        radial-gradient(circle at 72% 76%, #2854E0 0%, rgba(59, 109, 255, 0) 60%),
+        linear-gradient(145deg, #E8F0FF 0%, #99BAFF 42%, #4B7BFF 74%, #2854E0 100%);
+      box-shadow:
+        0 10px 22px -4px rgba(59, 109, 255, 0.42),
+        inset 0 -4px 10px rgba(22, 53, 153, 0.28),
+        inset 0 2px 6px rgba(255, 255, 255, 0.85);
+    }
+  </style>
+</head>
+<body class="cadence-canvas-bg text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <div class="min-h-[1024px] flex w-full" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Left Navigation Rail -->
+    <aside aria-label="Primary navigation" class="min-h-[1024px] w-20 shrink-0 bg-surface-container-lowest border-r border-outline-variant flex flex-col items-center justify-between py-2xl px-sm z-20" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col items-center gap-2xl w-full">
+        <!-- Brand Mark -->
+        <a href="#home" aria-label="Cadence Home" class="w-11 h-11 rounded-md flex items-center justify-center hover:opacity-95 transition-opacity duration-state-change ease-state-change">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDWZgvqrKZAb3eouiRbclcgW15H_7rPD-1kNVBaIPQ8XvnxAxKRqK72nylGegEyGTC9bh8U54PhW7OhJ8WN1gmkzjGozoJQiUgYgfGwA9Q0MDPdATEze45lGjY-Gvb9dm-g7ZVpLjCipSnlwa9Bk70m0mW_eIWgA_8uF_7PSwXLnvqoKchrJV0TFPJ2YBG-2-Z3e61ClgFM8pKs73-5oFWnTs01b_vj_rHco5PoII49JHBWePgIGE79JdHw" alt="Cadence" class="w-11 h-11 object-contain">
+        </a>
+
+        <!-- Navigation Icons with Hover Labels -->
+        <nav class="flex flex-col items-center gap-md w-full">
+          <a href="#home" aria-current="page" class="group relative w-12 h-12 rounded-md bg-primary-container text-primary flex items-center justify-center transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-accent">
+            <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">home</span>
+            <span class="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-state-change ease-state-change absolute left-14 px-md py-xs rounded-full bg-on-surface text-surface-container-lowest font-label text-label-md whitespace-nowrap shadow-md z-30">Home</span>
+          </a>
+
+          <a href="#tasks" class="group relative w-12 h-12 rounded-md text-on-surface-variant hover:bg-surface-container-low hover:text-primary flex items-center justify-center transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-accent">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">check_circle</span>
+            <span class="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-state-change ease-state-change absolute left-14 px-md py-xs rounded-full bg-on-surface text-surface-container-lowest font-label text-label-md whitespace-nowrap shadow-md z-30">Tasks</span>
+          </a>
+
+          <a href="#planner" class="group relative w-12 h-12 rounded-md text-on-surface-variant hover:bg-surface-container-low hover:text-primary flex items-center justify-center transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-accent">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">calendar_month</span>
+            <span class="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-state-change ease-state-change absolute left-14 px-md py-xs rounded-full bg-on-surface text-surface-container-lowest font-label text-label-md whitespace-nowrap shadow-md z-30">Planner</span>
+          </a>
+
+          <a href="#insights" class="group relative w-12 h-12 rounded-md text-on-surface-variant hover:bg-surface-container-low hover:text-primary flex items-center justify-center transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-accent">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">bar_chart</span>
+            <span class="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-state-change ease-state-change absolute left-14 px-md py-xs rounded-full bg-on-surface text-surface-container-lowest font-label text-label-md whitespace-nowrap shadow-md z-30">Insights</span>
+          </a>
+
+          <button type="button" id="rail-assistant-btn" class="group relative w-12 h-12 rounded-md text-on-surface-variant hover:bg-surface-container-low hover:text-primary flex items-center justify-center transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-accent" aria-label="Assistant">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">auto_awesome</span>
+            <span class="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-state-change ease-state-change absolute left-14 px-md py-xs rounded-full bg-on-surface text-surface-container-lowest font-label text-label-md whitespace-nowrap shadow-md z-30">Assistant</span>
+          </button>
+
+          <a href="#settings" class="group relative w-12 h-12 rounded-md text-on-surface-variant hover:bg-surface-container-low hover:text-primary flex items-center justify-center transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-accent">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">settings</span>
+            <span class="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-state-change ease-state-change absolute left-14 px-md py-xs rounded-full bg-on-surface text-surface-container-lowest font-label text-label-md whitespace-nowrap shadow-md z-30">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Bottom Orb Avatar Button -->
+      <div class="group relative flex items-center justify-center">
+        <button type="button" id="rail-orb-toggle" aria-label="Toggle Cadence Assistant" aria-expanded="true" class="w-11 h-11 rounded-full cadence-orb transition-transform duration-state-change ease-state-change hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-accent focus-visible:ring-offset-2"></button>
+        <span class="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-state-change ease-state-change absolute left-14 px-md py-xs rounded-full bg-on-surface text-surface-container-lowest font-label text-label-md whitespace-nowrap shadow-md z-30">Open Assistant</span>
+      </div>
+    </aside>
+
+    <!-- Center Workspace -->
+    <main class="flex-1 min-w-0 px-3xl py-2xl flex flex-col gap-2xl">
+
+      <!-- Top Bar & Hero Headline -->
+      <header class="flex flex-col gap-lg">
+        <div class="flex items-center justify-between gap-lg">
+          <!-- Prominent Greeting -->
+          <div class="flex items-center gap-md">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDd7zoz-JMfaamGAksNEfUfUEmEPPeBM3LFHAL6vxBE-6zKvRVqf-sHFXtrAx6XmHOnOXdFi2Ci_Bcv7XX0GU0TNClqnQQrm3RZ6OpUdVOvvHT-H9Z4HNFABMZSVXqHfLoiCx-tLs10fFmZnkIRCvOJisDkJzRToW1WX44iSkfNNPVsu8Ue4__sa42qGI_CzEncOA-2U_uW4cFUbA5WftSFFbALyRgi-1_U-2-7cFShyNaWztM" alt="Priya" class="w-10 h-10 rounded-full object-cover border border-outline-variant shadow-sm">
+            <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Good morning, Priya</span>
+          </div>
+
+          <!-- Top Right Controls -->
+          <div class="flex items-center gap-sm">
+            <button type="button" id="toggle-edit-btn" aria-pressed="false" class="inline-flex items-center gap-xs px-lg py-sm rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface font-label text-label-md hover:bg-primary-container hover:text-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-accent transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">tune</span>
+              <span id="toggle-edit-label" data-design-text-token="label-md">Customize</span>
+            </button>
+            <button type="button" id="open-assistant-pill" class="hidden items-center gap-sm px-lg py-sm rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface font-label text-label-md hover:bg-primary-container hover:text-on-primary-container transition-colors duration-state-change ease-state-change">
+              <span class="w-4 h-4 rounded-full cadence-orb inline-block" aria-hidden="true"></span>
+              <span data-design-text-token="label-md">Ask Cadence</span>
+            </button>
+            <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-primary-container hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-accent transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+              <span class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-violet-accent" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Large Headline -->
+        <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface text-balance">
+          Your day, <span class="text-primary">already prepped.</span>
+        </h1>
+
+        <!-- Wide Rounded Command Bar -->
+        <form id="command-form" class="w-full">
+          <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex items-center gap-md w-full rounded-full bg-surface-container-lowest border border-outline-variant pl-xl pr-sm py-sm cadence-card-shadow focus-within:border-violet-accent focus-within:ring-2 focus-within:ring-primary-container transition-colors duration-state-change ease-state-change">
+            <span class="w-7 h-7 rounded-full cadence-orb shrink-0" aria-hidden="true"></span>
+            <input id="command-input" type="text" placeholder="Ask Cadence anything..." aria-label="Ask Cadence anything" class="w-full border-0 bg-transparent p-0 font-body text-body-lg text-on-surface placeholder:text-on-surface-variant focus:ring-0 focus:outline-none">
+            <div class="flex items-center gap-xs shrink-0">
+              <button type="button" aria-label="Voice input" class="inline-flex items-center justify-center w-10 h-10 rounded-full text-on-surface-variant hover:bg-surface-container-low hover:text-primary transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">mic</span>
+              </button>
+              <button type="submit" aria-label="Send command" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-primary text-on-primary hover:bg-violet-accent transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_upward</span>
+              </button>
+            </div>
+          </label>
+        </form>
+      </header>
+
+      <!-- Edit Mode Widget Tray (shown when Customize is active) -->
+      <div id="edit-tray" class="hidden rounded-xl bg-surface-container-lowest border border-violet-accent p-lg cadence-card-shadow flex flex-col gap-md">
+        <div class="flex items-center justify-between gap-md flex-wrap">
+          <div class="flex items-center gap-sm">
+            <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">dashboard_customize</span>
+            <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Customize developer grid</span>
+            <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Toggle widgets, reorder, or resize any card below.</span>
+          </div>
+          <button type="button" id="reset-layout-btn" class="px-md py-xs rounded-full bg-surface-container-low text-primary font-label text-label-md hover:bg-primary-container transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-md">Reset default</span>
+          </button>
+        </div>
+        <div id="widget-toggles" class="flex flex-wrap items-center gap-sm">
+          <button type="button" data-toggle-widget="up-next" class="widget-toggle-chip inline-flex items-center gap-xs px-md py-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-md transition-colors duration-state-change ease-state-change" aria-pressed="true">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
+            <span data-design-text-token="label-md">Up next</span>
+          </button>
+          <button type="button" data-toggle-widget="monthly-progress" class="widget-toggle-chip inline-flex items-center gap-xs px-md py-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-md transition-colors duration-state-change ease-state-change" aria-pressed="true">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
+            <span data-design-text-token="label-md">Monthly progress</span>
+          </button>
+          <button type="button" data-toggle-widget="priority-tasks" class="widget-toggle-chip inline-flex items-center gap-xs px-md py-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-md transition-colors duration-state-change ease-state-change" aria-pressed="true">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
+            <span data-design-text-token="label-md">Priority tasks</span>
+          </button>
+          <button type="button" data-toggle-widget="focus-timer" class="widget-toggle-chip inline-flex items-center gap-xs px-md py-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-md transition-colors duration-state-change ease-state-change" aria-pressed="true">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
+            <span data-design-text-token="label-md">Focus timer</span>
+          </button>
+          <button type="button" data-toggle-widget="quick-notes" class="widget-toggle-chip inline-flex items-center gap-xs px-md py-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-md transition-colors duration-state-change ease-state-change" aria-pressed="true">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
+            <span data-design-text-token="label-md">Quick notes</span>
+          </button>
+          <button type="button" data-toggle-widget="daily-habits" class="widget-toggle-chip inline-flex items-center gap-xs px-md py-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-md transition-colors duration-state-change ease-state-change" aria-pressed="true">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
+            <span data-design-text-token="label-md">Daily habits</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Developer Bento Grid -->
+      <section id="bento-grid" aria-label="Developer planning overview" class="grid grid-cols-1 lg:grid-cols-12 gap-xl items-stretch">
+
+        <!-- 1. Up Next Hero Card (Wide) -->
+        <article data-widget-id="up-next" data-span="7" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bento-widget relative lg:col-span-7 cadence-hero-gradient rounded-xl p-2xl border border-outline-variant cadence-card-shadow flex items-center justify-between gap-xl overflow-hidden">
+          <div class="widget-edit-bar hidden absolute top-3 right-3 z-10 items-center gap-xs bg-surface-container-lowest/95 border border-outline-variant rounded-full px-sm py-xs shadow-sm">
+            <button type="button" data-action="move-prev" aria-label="Move widget earlier" class="w-7 h-7 rounded-full hover:bg-primary-container text-on-surface-variant hover:text-primary flex items-center justify-center"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span></button>
+            <button type="button" data-action="move-next" aria-label="Move widget later" class="w-7 h-7 rounded-full hover:bg-primary-container text-on-surface-variant hover:text-primary flex items-center justify-center"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span></button>
+            <button type="button" data-action="resize" aria-label="Toggle widget width" class="px-sm h-7 rounded-full hover:bg-primary-container font-label text-label-sm text-primary flex items-center justify-center"><span data-design-text-token="label-sm">Wide</span></button>
+            <button type="button" data-action="hide" aria-label="Hide widget" class="w-7 h-7 rounded-full hover:bg-error-container text-on-surface-variant hover:text-on-error-container flex items-center justify-center"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span></button>
+          </div>
+
+          <div class="flex flex-col justify-between gap-lg flex-1 min-w-0">
+            <div class="flex flex-col gap-sm">
+              <div class="flex items-center gap-sm flex-wrap">
+                <span class="inline-flex items-center px-md py-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">Up next</span>
+                <span class="font-label text-label-md text-on-surface-variant tabular-nums" data-design-text-token="label-md">10:00 AM – 11:30 AM</span>
+              </div>
+              <h2 class="font-headline text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">
+                API Gateway Refactor
+              </h2>
+              <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+                Why now: 2 approvals landed on main and the branch is ready for merge.
+              </p>
+            </div>
+
+            <footer class="flex items-center gap-md flex-wrap">
+              <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-sm px-xl py-sm rounded-full bg-primary text-on-primary font-label text-label-lg hover:bg-violet-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-accent transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">play_arrow</span>
+                <span data-design-text-token="label-lg">Start</span>
+              </button>
+              <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-sm px-xl py-sm rounded-full bg-surface-container-lowest text-on-surface border border-outline-variant font-label text-label-lg hover:bg-primary-container hover:text-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-accent transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">terminal</span>
+                <span data-design-text-token="label-lg">Preparation</span>
+              </button>
+            </footer>
+          </div>
+
+          <!-- Friendly Mascot Blob on the Right -->
+          <div class="shrink-0 hidden sm:flex items-center justify-center w-32 h-32" aria-hidden="true">
+            <svg viewBox="0 0 160 160" class="w-full h-full drop-shadow-sm">
+              <defs>
+                <radialGradient id="blobGrad" cx="35%" cy="30%" r="70%">
+                  <stop offset="0%" stop-color="#E6EEFF"></stop>
+                  <stop offset="45%" stop-color="#8CB0FF"></stop>
+                  <stop offset="100%" stop-color="#3B6DFF"></stop>
+                </radialGradient>
+                <radialGradient id="blobCheek" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.7"></stop>
+                  <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"></stop>
+                </radialGradient>
+              </defs>
+              <ellipse cx="80" cy="142" rx="44" ry="8" fill="#2854E0" fill-opacity="0.14"></ellipse>
+              <path d="M80 20C115 20 138 46 138 82C138 118 118 134 80 134C42 134 22 118 22 82C22 46 45 20 80 20Z" fill="url(#blobGrad)"></path>
+              <ellipse cx="56" cy="46" rx="18" ry="10" transform="rotate(-24 56 46)" fill="url(#blobCheek)"></ellipse>
+              <circle cx="64" cy="78" r="5" fill="#161F3D"></circle>
+              <circle cx="62.5" cy="76.2" r="1.6" fill="#FFFFFF"></circle>
+              <circle cx="96" cy="78" r="5" fill="#161F3D"></circle>
+              <circle cx="94.5" cy="76.2" r="1.6" fill="#FFFFFF"></circle>
+              <path d="M72 90C75 94 85 94 88 90" stroke="#161F3D" stroke-width="3" stroke-linecap="round" fill="none"></path>
+              <path d="M132 28L134.5 34L140.5 36.5L134.5 39L132 45L129.5 39L123.5 36.5L129.5 34L132 28Z" fill="#3B6DFF"></path>
+            </svg>
+          </div>
+        </article>
+
+        <!-- 2. Monthly Progress (Goals, Streaks & Completion Rates) -->
+        <!-- 2. Compact Focus Timer -->
+        <article data-widget-id="focus-timer" data-span="5" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bento-widget relative lg:col-span-5 bg-surface-container-lowest rounded-xl p-xl border border-outline-variant cadence-card-shadow flex flex-col justify-between gap-md">
+          <div class="widget-edit-bar hidden absolute top-3 right-3 z-10 items-center gap-xs bg-surface-container-lowest/95 border border-outline-variant rounded-full px-sm py-xs shadow-sm">
+            <button type="button" data-action="move-prev" aria-label="Move widget earlier" class="w-7 h-7 rounded-full hover:bg-primary-container text-on-surface-variant hover:text-primary flex items-center justify-center"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span></button>
+            <button type="button" data-action="move-next" aria-label="Move widget later" class="w-7 h-7 rounded-full hover:bg-primary-container text-on-surface-variant hover:text-primary flex items-center justify-center"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span></button>
+            <button type="button" data-action="resize" aria-label="Toggle widget width" class="px-sm h-7 rounded-full hover:bg-primary-container font-label text-label-sm text-primary flex items-center justify-center"><span data-design-text-token="label-sm">Compact</span></button>
+            <button type="button" data-action="hide" aria-label="Hide widget" class="w-7 h-7 rounded-full hover:bg-error-container text-on-surface-variant hover:text-on-error-container flex items-center justify-center"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span></button>
+          </div>
+
+          <header class="flex items-center justify-between gap-md">
+            <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Focus timer</h2>
+            <span class="px-md py-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm tabular-nums" data-design-text-token="label-sm">5-day streak</span>
+          </header>
+
+          <div class="flex items-center justify-between gap-md">
+            <div class="flex items-center gap-md">
+              <div class="relative w-14 h-14 shrink-0 flex items-center justify-center">
+                <svg class="w-14 h-14 -rotate-90" viewBox="0 0 96 96" aria-hidden="true">
+                  <circle cx="48" cy="48" r="38" fill="none" stroke="#E6EEFF" stroke-width="9"></circle>
+                  <circle id="timer-ring" cx="48" cy="48" r="38" fill="none" stroke="#3B6DFF" stroke-width="9" stroke-linecap="round" stroke-dasharray="238.76" stroke-dashoffset="59.69"></circle>
+                </svg>
+                <span id="timer-display" class="font-title text-title-sm text-on-surface tabular-nums absolute" data-design-text-token="title-sm">25:00</span>
+              </div>
+              <div class="flex flex-col">
+                <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Session 2 of 4</span>
+                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Deep work · 1h 45m today</span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-xs shrink-0">
+              <button type="button" id="timer-toggle-btn" class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-primary text-on-primary font-label text-label-md hover:bg-violet-accent transition-colors duration-state-change ease-state-change">
+                <span id="timer-toggle-icon" class="material-symbols-outlined text-[16px]" aria-hidden="true">play_arrow</span>
+                <span id="timer-toggle-text" data-design-text-token="label-md">Start</span>
+              </button>
+              <button type="button" id="timer-reset-btn" aria-label="Reset focus timer" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface-container-low text-on-surface-variant border border-outline-variant hover:bg-primary-container hover:text-primary transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">refresh</span>
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 3. Enlarged Monthly Progress (Goals, Streaks, Completion Rates & Key Achievements) -->
+        <article data-widget-id="monthly-progress" data-span="12" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bento-widget relative lg:col-span-12 bg-surface-container-lowest rounded-xl p-2xl border border-outline-variant cadence-card-shadow flex flex-col gap-lg">
+          <div class="widget-edit-bar hidden absolute top-3 right-3 z-10 items-center gap-xs bg-surface-container-lowest/95 border border-outline-variant rounded-full px-sm py-xs shadow-sm">
+            <button type="button" data-action="move-prev" aria-label="Move widget earlier" class="w-7 h-7 rounded-full hover:bg-primary-container text-on-surface-variant hover:text-primary flex items-center justify-center"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span></button>
+            <button type="button" data-action="move-next" aria-label="Move widget later" class="w-7 h-7 rounded-full hover:bg-primary-container text-on-surface-variant hover:text-primary flex items-center justify-center"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span></button>
+            <button type="button" data-action="resize" aria-label="Toggle widget width" class="px-sm h-7 rounded-full hover:bg-primary-container font-label text-label-sm text-primary flex items-center justify-center"><span data-design-text-token="label-sm">Full</span></button>
+            <button type="button" data-action="hide" aria-label="Hide widget" class="w-7 h-7 rounded-full hover:bg-error-container text-on-surface-variant hover:text-on-error-container flex items-center justify-center"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span></button>
+          </div>
+
+          <header class="flex items-center justify-between gap-md flex-wrap">
+            <div class="flex items-center gap-sm">
+              <h2 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Monthly progress</h2>
+              <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">December sprint cycle</span>
+            </div>
+            <span class="px-md py-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-lg tabular-nums" data-design-text-token="label-lg">84% complete</span>
+          </header>
+
+          <!-- Monthly Completion Bar -->
+          <div class="w-full h-2.5 rounded-full bg-surface-container-high overflow-hidden" role="progressbar" aria-valuenow="84" aria-valuemin="0" aria-valuemax="100" aria-label="Monthly completion rate 84%">
+            <div class="h-full rounded-full bg-violet-accent" style="width: 84%;"></div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-lg items-stretch">
+            <!-- Goals, Streaks & Deep Work Metrics -->
+            <div class="lg:col-span-6 grid grid-cols-3 gap-sm">
+              <div class="p-lg rounded-md bg-surface-container-low flex flex-col justify-between gap-xs">
+                <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Monthly goals</span>
+                <span class="font-display text-display-lg-mobile text-on-surface tabular-nums" data-design-text-token="display-lg-mobile">3 of 4</span>
+              </div>
+              <div class="p-lg rounded-md bg-surface-container-low flex flex-col justify-between gap-xs">
+                <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Best streak</span>
+                <span class="font-display text-display-lg-mobile text-primary tabular-nums" data-design-text-token="display-lg-mobile">12 days</span>
+              </div>
+              <div class="p-lg rounded-md bg-surface-container-low flex flex-col justify-between gap-xs">
+                <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Deep work</span>
+                <span class="font-display text-display-lg-mobile text-on-surface tabular-nums" data-design-text-token="display-lg-mobile">38.5 hrs</span>
+              </div>
+            </div>
+
+            <!-- Monthly Key Achievements Summary -->
+            <div class="lg:col-span-6 p-lg rounded-md bg-surface-container-low border border-outline-variant flex flex-col justify-center gap-xs">
+              <span class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Key achievements</span>
+              <p class="font-body text-body-lg text-on-surface-variant text-pretty leading-relaxed" data-design-text-token="body-lg">
+                Shipped the v2.14 auth middleware refactor ahead of schedule, cut API p95 latency by 28%, and maintained zero P1 regressions across three sprint releases.
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <!-- 3. Priority Tasks (Interactive Checkbox UI + Add Task) -->
+        <article data-widget-id="priority-tasks" data-span="7" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bento-widget relative lg:col-span-7 bg-surface-container-lowest rounded-xl p-2xl border border-outline-variant cadence-card-shadow flex flex-col justify-between gap-lg">
+          <div class="widget-edit-bar hidden absolute top-3 right-3 z-10 items-center gap-xs bg-surface-container-lowest/95 border border-outline-variant rounded-full px-sm py-xs shadow-sm">
+            <button type="button" data-action="move-prev" aria-label="Move widget earlier" class="w-7 h-7 rounded-full hover:bg-primary-container text-on-surface-variant hover:text-primary flex items-center justify-center"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span></button>
+            <button type="button" data-action="move-next" aria-label="Move widget later" class="w-7 h-7 rounded-full hover:bg-primary-container text-on-surface-variant hover:text-primary flex items-center justify-center"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span></button>
+            <button type="button" data-action="resize" aria-label="Toggle widget width" class="px-sm h-7 rounded-full hover:bg-primary-container font-label text-label-sm text-primary flex items-center justify-center"><span data-design-text-token="label-sm">Wide</span></button>
+            <button type="button" data-action="hide" aria-label="Hide widget" class="w-7 h-7 rounded-full hover:bg-error-container text-on-surface-variant hover:text-on-error-container flex items-center justify-center"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span></button>
+          </div>
+
+          <div class="flex flex-col gap-md">
+            <header class="flex items-center justify-between gap-md">
+              <div class="flex items-center gap-sm">
+                <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Priority tasks</h2>
+                <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">
+                  <span class="material-symbols-outlined text-[13px]" aria-hidden="true">bolt</span>
+                  Agentic
+                </span>
+              </div>
+              <span id="tasks-remaining-count" class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">3 remaining</span>
+            </header>
+
+            <ul id="priority-tasks-list" class="flex flex-col gap-sm">
+              <li class="task-row flex items-center justify-between gap-md p-md rounded-md bg-surface-container-low">
+                <button type="button" data-task-done="true" class="task-check-btn flex items-center gap-md min-w-0 flex-1 text-left">
+                  <span class="task-check-icon material-symbols-outlined text-[20px] text-primary shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_box</span>
+                  <span class="task-title font-title text-title-sm text-on-surface-variant line-through truncate" data-design-text-token="title-sm">Finalize auth middleware refactor</span>
+                </button>
+                <div class="flex items-center gap-sm shrink-0">
+                  <span class="px-md py-xs rounded-full bg-success-container text-on-success-container font-label text-label-md" data-design-text-token="label-md">Done</span>
+                </div>
+              </li>
+
+              <li class="task-row flex items-center justify-between gap-md p-md rounded-md bg-surface-container-low">
+                <button type="button" data-task-done="false" class="task-check-btn flex items-center gap-md min-w-0 flex-1 text-left">
+                  <span class="task-check-icon material-symbols-outlined text-[20px] text-on-surface-variant shrink-0" aria-hidden="true">check_box_outline_blank</span>
+                  <span class="task-title font-title text-title-sm text-on-surface truncate" data-design-text-token="title-sm">Write unit tests for token parser</span>
+                </button>
+                <div class="flex items-center gap-sm shrink-0">
+                  <button type="button" data-agent-prompt="Draft unit tests for the token parser" class="agent-action-btn inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface-container-lowest border border-outline-variant text-primary font-label text-label-sm hover:bg-primary-container transition-colors duration-state-change ease-state-change">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">auto_awesome</span>
+                    <span data-design-text-token="label-sm">Draft tests</span>
+                  </button>
+                  <span class="px-md py-xs rounded-full bg-error-container text-on-error-container font-label text-label-md" data-design-text-token="label-md">High</span>
+                </div>
+              </li>
+
+              <li class="task-row flex items-center justify-between gap-md p-md rounded-md bg-surface-container-low">
+                <button type="button" data-task-done="false" class="task-check-btn flex items-center gap-md min-w-0 flex-1 text-left">
+                  <span class="task-check-icon material-symbols-outlined text-[20px] text-on-surface-variant shrink-0" aria-hidden="true">check_box_outline_blank</span>
+                  <span class="task-title font-title text-title-sm text-on-surface truncate" data-design-text-token="title-sm">Review staging deployment checklist</span>
+                </button>
+                <div class="flex items-center gap-sm shrink-0">
+                  <button type="button" data-agent-prompt="Run pre-deploy staging checklist verification" class="agent-action-btn inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface-container-lowest border border-outline-variant text-primary font-label text-label-sm hover:bg-primary-container transition-colors duration-state-change ease-state-change">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">play_circle</span>
+                    <span data-design-text-token="label-sm">Run check</span>
+                  </button>
+                  <span class="px-md py-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-md" data-design-text-token="label-md">Medium</span>
+                </div>
+              </li>
+
+              <li class="task-row flex items-center justify-between gap-md p-md rounded-md bg-surface-container-low">
+                <button type="button" data-task-done="false" class="task-check-btn flex items-center gap-md min-w-0 flex-1 text-left">
+                  <span class="task-check-icon material-symbols-outlined text-[20px] text-on-surface-variant shrink-0" aria-hidden="true">check_box_outline_blank</span>
+                  <span class="task-title font-title text-title-sm text-on-surface truncate" data-design-text-token="title-sm">Clean up feature flag overrides</span>
+                </button>
+                <div class="flex items-center gap-sm shrink-0">
+                  <button type="button" data-agent-prompt="Schedule 20m slot to clean up feature flag overrides" class="agent-action-btn inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface-container-lowest border border-outline-variant text-primary font-label text-label-sm hover:bg-primary-container transition-colors duration-state-change ease-state-change">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">schedule</span>
+                    <span data-design-text-token="label-sm">Auto-slot</span>
+                  </button>
+                  <span class="px-md py-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">Low</span>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Add New Task Form -->
+          <form id="add-task-form" class="flex items-center gap-sm rounded-full bg-surface-container-low border border-outline-variant pl-lg pr-xs py-xs focus-within:border-violet-accent focus-within:ring-2 focus-within:ring-primary-container">
+            <span class="material-symbols-outlined text-[18px] text-primary shrink-0" aria-hidden="true">add_task</span>
+            <input id="new-task-input" type="text" placeholder="Add a daily task..." aria-label="Add a daily task" class="w-full border-0 bg-transparent p-0 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:ring-0 focus:outline-none">
+            <button type="submit" class="px-lg py-xs rounded-full bg-primary text-on-primary font-label text-label-md hover:bg-violet-accent shrink-0 transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-md">Add</span>
+            </button>
+          </form>
+        </article>
+
+        <!-- Right Column Stack: Daily Habits above Quick Notes -->
+        <div class="lg:col-span-5 flex flex-col gap-xl">
+          <!-- 5. Daily Habits / Consistency Tracker -->
+          <article data-widget-id="daily-habits" data-span="5" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bento-widget relative bg-surface-container-lowest rounded-xl p-2xl border border-outline-variant cadence-card-shadow flex flex-col justify-between gap-lg">
+          <div class="widget-edit-bar hidden absolute top-3 right-3 z-10 items-center gap-xs bg-surface-container-lowest/95 border border-outline-variant rounded-full px-sm py-xs shadow-sm">
+            <button type="button" data-action="move-prev" aria-label="Move widget earlier" class="w-7 h-7 rounded-full hover:bg-primary-container text-on-surface-variant hover:text-primary flex items-center justify-center"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span></button>
+            <button type="button" data-action="move-next" aria-label="Move widget later" class="w-7 h-7 rounded-full hover:bg-primary-container text-on-surface-variant hover:text-primary flex items-center justify-center"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span></button>
+            <button type="button" data-action="resize" aria-label="Toggle widget width" class="px-sm h-7 rounded-full hover:bg-primary-container font-label text-label-sm text-primary flex items-center justify-center"><span data-design-text-token="label-sm">Compact</span></button>
+            <button type="button" data-action="hide" aria-label="Hide widget" class="w-7 h-7 rounded-full hover:bg-error-container text-on-surface-variant hover:text-on-error-container flex items-center justify-center"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span></button>
+          </div>
+
+          <header class="flex items-center justify-between gap-sm">
+            <h2 class="font-title text-title-lg text-on-surface whitespace-nowrap" data-design-text-token="title-lg">Daily habits</h2>
+            <span id="habits-summary" class="px-md py-xs rounded-full bg-success-container text-on-success-container font-label text-label-md tabular-nums shrink-0" data-design-text-token="label-md">2 of 4 done</span>
+          </header>
+
+          <ul class="flex flex-col gap-sm">
+            <li class="flex items-center justify-between gap-sm p-sm rounded-md bg-surface-container-low">
+              <button type="button" data-habit-done="true" class="habit-btn flex items-center gap-sm min-w-0 flex-1 text-left">
+                <span class="habit-icon material-symbols-outlined text-[20px] text-primary shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+                <span class="habit-title font-title text-title-sm text-on-surface-variant line-through truncate" data-design-text-token="title-sm">Morning PR triage</span>
+              </button>
+              <span class="px-sm py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm shrink-0" data-design-text-token="label-sm">Done · 15m</span>
+            </li>
+            <li class="flex items-center justify-between gap-sm p-sm rounded-md bg-surface-container-low">
+              <button type="button" data-habit-done="true" class="habit-btn flex items-center gap-sm min-w-0 flex-1 text-left">
+                <span class="habit-icon material-symbols-outlined text-[20px] text-primary shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+                <span class="habit-title font-title text-title-sm text-on-surface-variant line-through truncate" data-design-text-token="title-sm">Posture &amp; eye breaks</span>
+              </button>
+              <span class="px-sm py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm shrink-0" data-design-text-token="label-sm">Done · 90m</span>
+            </li>
+            <li class="flex items-center justify-between gap-sm p-sm rounded-md bg-surface-container-low">
+              <button type="button" data-habit-done="false" class="habit-btn flex items-center gap-sm min-w-0 flex-1 text-left">
+                <span class="habit-icon material-symbols-outlined text-[20px] text-on-surface-variant shrink-0" aria-hidden="true">radio_button_unchecked</span>
+                <span class="habit-title font-title text-title-sm text-on-surface truncate" data-design-text-token="title-sm">Hydration · 6/8 cups</span>
+              </button>
+              <button type="button" data-agent-prompt="Log +1 cup of water and remind me at 3 PM" class="agent-action-btn inline-flex items-center gap-xs px-sm py-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm hover:bg-violet-soft shrink-0 transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">bolt</span>
+                <span data-design-text-token="label-sm">Log +1 cup</span>
+              </button>
+            </li>
+            <li class="flex items-center justify-between gap-sm p-sm rounded-md bg-surface-container-low">
+              <button type="button" data-habit-done="false" class="habit-btn flex items-center gap-sm min-w-0 flex-1 text-left">
+                <span class="habit-icon material-symbols-outlined text-[20px] text-on-surface-variant shrink-0" aria-hidden="true">radio_button_unchecked</span>
+                <span class="habit-title font-title text-title-sm text-on-surface truncate" data-design-text-token="title-sm">End-of-day commit log</span>
+              </button>
+              <button type="button" data-agent-prompt="Set a 5:30 PM nudge to summarize today&#39;s commit log" class="agent-action-btn inline-flex items-center gap-xs px-sm py-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm hover:bg-violet-soft shrink-0 transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">schedule_send</span>
+                <span data-design-text-token="label-sm">5:30 PM nudge</span>
+              </button>
+            </li>
+          </ul>
+        </article>
+
+        <!-- 6. Quick Notes / Code Snippets & To-Dos -->
+        <article data-widget-id="quick-notes" data-span="5" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bento-widget relative flex-1 bg-surface-container-lowest rounded-xl p-2xl border border-outline-variant cadence-card-shadow flex flex-col justify-between gap-lg">
+          <div class="widget-edit-bar hidden absolute top-3 right-3 z-10 items-center gap-xs bg-surface-container-lowest/95 border border-outline-variant rounded-full px-sm py-xs shadow-sm">
+            <button type="button" data-action="move-prev" aria-label="Move widget earlier" class="w-7 h-7 rounded-full hover:bg-primary-container text-on-surface-variant hover:text-primary flex items-center justify-center"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span></button>
+            <button type="button" data-action="move-next" aria-label="Move widget later" class="w-7 h-7 rounded-full hover:bg-primary-container text-on-surface-variant hover:text-primary flex items-center justify-center"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span></button>
+            <button type="button" data-action="resize" aria-label="Toggle widget width" class="px-sm h-7 rounded-full hover:bg-primary-container font-label text-label-sm text-primary flex items-center justify-center"><span data-design-text-token="label-sm">Compact</span></button>
+            <button type="button" data-action="hide" aria-label="Hide widget" class="w-7 h-7 rounded-full hover:bg-error-container text-on-surface-variant hover:text-on-error-container flex items-center justify-center"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span></button>
+          </div>
+
+          <header class="flex items-center justify-between gap-md">
+            <div class="flex items-center gap-sm">
+              <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Quick notes</h2>
+              <span class="px-md py-xs rounded-full bg-surface-container-low border border-outline-variant font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Snippets &amp; to-dos</span>
+            </div>
+            <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Saved</span>
+          </header>
+
+          <textarea id="quick-notes-input" aria-label="Quick notes scratchpad for code snippets and to-dos" rows="3" class="w-full rounded-md bg-surface-container-low border border-outline-variant p-lg font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-violet-accent focus:ring-2 focus:ring-primary-container focus:outline-none resize-none">// TODO: Memoize timeline selector before deploy
+git rebase -i origin/main --autosquash
+• Verify webhook retry backoff in staging logs</textarea>
+
+          <!-- Dynamic Context-Specific Agentic Suggestions -->
+          <div class="flex flex-col gap-xs pt-xs border-t border-outline-variant">
+            <div class="flex items-center text-primary">
+              <span class="font-label text-label-sm" data-design-text-token="label-sm">Suggested executions from your notes</span>
+            </div>
+            <div id="notes-suggestions" class="flex flex-wrap items-center gap-xs">
+              <button type="button" data-note-task="Memoize timeline selector before deploy" class="note-exec-btn inline-flex items-center gap-xs px-md py-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm hover:bg-violet-soft transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">add_task</span>
+                <span data-design-text-token="label-sm">Create task: Memoize selector</span>
+              </button>
+              <button type="button" data-agent-prompt="Run git rebase pre-check on origin/main" class="agent-action-btn inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface-container-low border border-outline-variant text-on-surface font-label text-label-sm hover:bg-primary-container hover:text-on-primary-container transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">terminal</span>
+                <span data-design-text-token="label-sm">Check rebase status</span>
+              </button>
+              <button type="button" data-agent-prompt="Inspect staging webhook retry backoff logs" class="agent-action-btn inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface-container-low border border-outline-variant text-on-surface font-label text-label-sm hover:bg-primary-container hover:text-on-primary-container transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">manage_search</span>
+                <span data-design-text-token="label-sm">Inspect staging logs</span>
+              </button>
+            </div>
+          </div>
+        </article>
+        </div>
+
+      </section>
+    </main>
+
+    <!-- Right Collapsible Assistant Panel (320px) -->
+    <aside id="assistant-panel" aria-label="Cadence AI Assistant" class="min-h-[1024px] w-[320px] shrink-0 bg-surface-container-lowest border-l border-outline-variant p-xl flex flex-col justify-between gap-lg transition-all duration-surface-enter ease-surface-enter" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <!-- Top Header & Greeting -->
+      <div class="flex flex-col gap-lg">
+        <div class="flex items-center justify-between">
+          <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Cadence Assistant</span>
+          <button type="button" id="collapse-assistant-btn" aria-label="Collapse assistant panel" class="inline-flex items-center justify-center w-8 h-8 rounded-full text-on-surface-variant hover:bg-surface-container-low hover:text-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dock_to_right</span>
+          </button>
+        </div>
+
+        <div class="flex flex-col items-center text-center gap-sm pt-xs">
+          <div class="relative flex items-center justify-center w-20 h-20" aria-hidden="true">
+            <span class="absolute inset-0 rounded-full bg-primary-container/80 animate-ping" style="animation-duration: 2.8s;"></span>
+            <span class="relative flex items-center justify-center w-16 h-16 rounded-full bg-primary-container border border-outline-variant shadow-sm">
+              <svg viewBox="0 0 80 80" class="w-14 h-14">
+                <defs>
+                  <radialGradient id="agentOrbGrad" cx="34%" cy="28%" r="72%">
+                    <stop offset="0%" stop-color="#E6EEFF"></stop>
+                    <stop offset="48%" stop-color="#8CB0FF"></stop>
+                    <stop offset="100%" stop-color="#2854E0"></stop>
+                  </radialGradient>
+                </defs>
+                <circle cx="40" cy="40" r="34" fill="url(#agentOrbGrad)"></circle>
+                <ellipse cx="30" cy="24" rx="11" ry="5" transform="rotate(-22 30 24)" fill="#FFFFFF" fill-opacity="0.55"></ellipse>
+                <circle cx="31" cy="39" r="3.4" fill="#161F3D"></circle>
+                <circle cx="30" cy="37.8" r="1.1" fill="#FFFFFF"></circle>
+                <circle cx="49" cy="39" r="3.4" fill="#161F3D"></circle>
+                <circle cx="48" cy="37.8" r="1.1" fill="#FFFFFF"></circle>
+                <path d="M34 48C36.5 51 43.5 51 46 48" stroke="#161F3D" stroke-width="2.4" stroke-linecap="round" fill="none"></path>
+              </svg>
+            </span>
+            <span class="absolute bottom-1 right-1 w-3.5 h-3.5 rounded-full bg-success border-2 border-surface-container-lowest"></span>
+          </div>
+          <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">
+            <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+            Proactive agent
+          </span>
+          <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Ready when you are, Priya.</h2>
+        </div>
+
+        <!-- Two Suggestion Cards -->
+        <div class="grid grid-cols-1 gap-sm">
+          <button type="button" data-suggestion="Prioritize my afternoon tasks" class="suggestion-btn text-left rounded-md bg-surface-container-low p-md border border-outline-variant hover:border-violet-accent hover:bg-primary-container transition-colors duration-state-change ease-state-change flex items-center justify-between gap-sm">
+            <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Prioritize my afternoon tasks</span>
+            <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">arrow_forward</span>
+          </button>
+          <button type="button" data-suggestion="Protect 2h deep work block" class="suggestion-btn text-left rounded-md bg-surface-container-low p-md border border-outline-variant hover:border-violet-accent hover:bg-primary-container transition-colors duration-state-change ease-state-change flex items-center justify-between gap-sm">
+            <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Protect 2h deep work block</span>
+            <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">arrow_forward</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Chat Thread -->
+      <div id="chat-thread" class="flex-1 flex flex-col justify-end gap-md overflow-y-auto py-sm">
+        <!-- User Bubble in Solid Violet -->
+        <div class="self-end max-w-[85%] rounded-lg rounded-br-sm bg-primary text-on-primary px-lg py-md">
+          <p class="font-body text-body-md" data-design-text-token="body-md">Move my 3 PM prep if my morning sync runs long.</p>
+        </div>
+
+        <!-- Assistant Reply Card with Source Chips -->
+        <div class="self-start w-full rounded-lg rounded-bl-sm bg-surface-container-low border border-outline-variant p-lg flex flex-col gap-md">
+          <p class="font-body text-body-md text-on-surface text-pretty" data-design-text-token="body-md">
+            Done. I held a 30-minute buffer after your 2:00 PM 1:1 so your prep shifts automatically if needed.
+          </p>
+          <div class="flex flex-wrap items-center gap-xs">
+            <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface-container-lowest border border-outline-variant font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">
+              <span class="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">calendar_today</span>
+              Calendar · 2:00 PM
+            </span>
+            <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface-container-lowest border border-outline-variant font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">
+              <span class="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">task_alt</span>
+              Priority tasks
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Proactive Voice Status + Focused Input Area -->
+      <div class="flex flex-col gap-sm">
+        <div class="flex items-center gap-xs px-xs text-primary">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">graphic_eq</span>
+          <span class="font-label text-label-md" data-design-text-token="label-md">Voice ready · Watching your schedule</span>
+        </div>
+
+        <form id="assistant-form" class="flex items-center gap-xs rounded-lg bg-surface-container-low border border-outline-variant pl-lg pr-sm py-sm cadence-card-shadow focus-within:border-violet-accent focus-within:ring-2 focus-within:ring-primary-container">
+          <input id="assistant-input" type="text" placeholder="Speak or ask Cadence..." aria-label="Speak or ask Cadence" class="w-full border-0 bg-transparent p-0 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:ring-0 focus:outline-none">
+          <button type="button" id="assistant-voice-btn" aria-label="Voice input" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-primary-container text-primary hover:bg-violet-soft shrink-0 transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">mic</span>
+          </button>
+          <button type="submit" aria-label="Send message" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-primary text-on-primary hover:bg-violet-accent shrink-0 transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_upward</span>
+          </button>
+        </form>
+      </div>
+    </aside>
+
+  </div>
+
+  <script>
+    (function () {
+      var panel = document.getElementById('assistant-panel');
+      var collapseBtn = document.getElementById('collapse-assistant-btn');
+      var orbToggle = document.getElementById('rail-orb-toggle');
+      var railAssistantBtn = document.getElementById('rail-assistant-btn');
+      var openPill = document.getElementById('open-assistant-pill');
+      var chatThread = document.getElementById('chat-thread');
+      var assistantForm = document.getElementById('assistant-form');
+      var assistantInput = document.getElementById('assistant-input');
+      var commandForm = document.getElementById('command-form');
+      var commandInput = document.getElementById('command-input');
+
+      function setPanelOpen(isOpen) {
+        if (!panel) return;
+        if (isOpen) {
+          panel.classList.remove('hidden');
+          if (openPill) {
+            openPill.classList.add('hidden');
+            openPill.classList.remove('inline-flex');
+          }
+          if (orbToggle) orbToggle.setAttribute('aria-expanded', 'true');
+        } else {
+          panel.classList.add('hidden');
+          if (openPill) {
+            openPill.classList.remove('hidden');
+            openPill.classList.add('inline-flex');
+          }
+          if (orbToggle) orbToggle.setAttribute('aria-expanded', 'false');
+        }
+      }
+
+      if (collapseBtn) {
+        collapseBtn.addEventListener('click', function () {
+          setPanelOpen(false);
+        });
+      }
+
+      if (orbToggle) {
+        orbToggle.addEventListener('click', function () {
+          var isHidden = panel.classList.contains('hidden');
+          setPanelOpen(isHidden);
+        });
+      }
+
+      if (railAssistantBtn) {
+        railAssistantBtn.addEventListener('click', function () {
+          setPanelOpen(true);
+          if (assistantInput) assistantInput.focus();
+        });
+      }
+
+      if (openPill) {
+        openPill.addEventListener('click', function () {
+          setPanelOpen(true);
+          if (assistantInput) assistantInput.focus();
+        });
+      }
+
+      function appendUserMessage(text) {
+        if (!text || !chatThread) return;
+        setPanelOpen(true);
+        var bubble = document.createElement('div');
+        bubble.className = 'self-end max-w-[85%] rounded-lg rounded-br-sm bg-primary text-on-primary px-lg py-md';
+        var p = document.createElement('p');
+        p.className = 'font-body text-body-md';
+        p.textContent = text;
+        bubble.appendChild(p);
+        chatThread.appendChild(bubble);
+        chatThread.scrollTop = chatThread.scrollHeight;
+      }
+
+      if (assistantForm) {
+        assistantForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var val = assistantInput.value.trim();
+          if (val) {
+            appendUserMessage(val);
+            assistantInput.value = '';
+          }
+        });
+      }
+
+      if (commandForm) {
+        commandForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var val = commandInput.value.trim();
+          if (val) {
+            appendUserMessage(val);
+            commandInput.value = '';
+          }
+        });
+      }
+
+      var suggestions = document.querySelectorAll('.suggestion-btn');
+      suggestions.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var text = btn.getAttribute('data-suggestion');
+          appendUserMessage(text);
+        });
+      });
+
+      // Editable Bento Grid Controls
+      var toggleEditBtn = document.getElementById('toggle-edit-btn');
+      var toggleEditLabel = document.getElementById('toggle-edit-label');
+      var editTray = document.getElementById('edit-tray');
+      var bentoGrid = document.getElementById('bento-grid');
+      var resetLayoutBtn = document.getElementById('reset-layout-btn');
+      var isEditMode = false;
+      var defaultOrder = ['up-next', 'monthly-progress', 'priority-tasks', 'focus-timer', 'quick-notes', 'daily-habits'];
+      var defaultSpans = { 'up-next': '7', 'monthly-progress': '5', 'priority-tasks': '7', 'focus-timer': '5', 'quick-notes': '7', 'daily-habits': '5' };
+
+      // Priority Tasks Interactive Checkboxes & Manual Addition
+      var tasksList = document.getElementById('priority-tasks-list');
+      var addTaskForm = document.getElementById('add-task-form');
+      var newTaskInput = document.getElementById('new-task-input');
+      var tasksRemainingEl = document.getElementById('tasks-remaining-count');
+
+      function updateTasksRemaining() {
+        if (!tasksList || !tasksRemainingEl) return;
+        var btns = tasksList.querySelectorAll('.task-check-btn');
+        var remaining = 0;
+        btns.forEach(function (b) {
+          if (b.getAttribute('data-task-done') !== 'true') remaining += 1;
+        });
+        tasksRemainingEl.textContent = remaining + ' remaining';
+      }
+
+      function addPriorityTask(text) {
+        if (!text || !tasksList) return;
+        var li = document.createElement('li');
+        li.className = 'task-row flex items-center justify-between gap-md p-md rounded-md bg-surface-container-low';
+        li.innerHTML =
+          '<button type="button" data-task-done="false" class="task-check-btn flex items-center gap-md min-w-0 flex-1 text-left">' +
+          '<span class="task-check-icon material-symbols-outlined text-[20px] text-on-surface-variant shrink-0" aria-hidden="true">check_box_outline_blank</span>' +
+          '<span class="task-title font-title text-title-sm text-on-surface truncate" data-design-text-token="title-sm"></span>' +
+          '</button>' +
+          '<div class="flex items-center gap-sm shrink-0">' +
+          '<span class="px-md py-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">Today</span>' +
+          '</div>';
+        li.querySelector('.task-title').textContent = text;
+        tasksList.appendChild(li);
+        updateTasksRemaining();
+      }
+
+      if (tasksList) {
+        tasksList.addEventListener('click', function (e) {
+          var btn = e.target.closest('.task-check-btn');
+          if (!btn) return;
+          var done = btn.getAttribute('data-task-done') === 'true';
+          var next = !done;
+          btn.setAttribute('data-task-done', next ? 'true' : 'false');
+          var icon = btn.querySelector('.task-check-icon');
+          var title = btn.querySelector('.task-title');
+          if (icon) {
+            icon.textContent = next ? 'check_box' : 'check_box_outline_blank';
+            icon.classList.toggle('text-primary', next);
+            icon.classList.toggle('text-on-surface-variant', !next);
+            icon.style.fontVariationSettings = next ? "'FILL' 1" : "'FILL' 0";
+          }
+          if (title) {
+            title.classList.toggle('line-through', next);
+            title.classList.toggle('text-on-surface-variant', next);
+            title.classList.toggle('text-on-surface', !next);
+          }
+          updateTasksRemaining();
+        });
+      }
+
+      if (addTaskForm && tasksList && newTaskInput) {
+        addTaskForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var text = newTaskInput.value.trim();
+          if (!text) return;
+          addPriorityTask(text);
+          newTaskInput.value = '';
+        });
+      }
+
+      // Agentic Action Buttons & Quick Notes Dynamic Suggestions
+      document.addEventListener('click', function (e) {
+        var agentBtn = e.target.closest('.agent-action-btn');
+        if (agentBtn) {
+          var prompt = agentBtn.getAttribute('data-agent-prompt');
+          if (prompt) appendUserMessage(prompt);
+          return;
+        }
+        var noteBtn = e.target.closest('.note-exec-btn');
+        if (noteBtn) {
+          var taskText = noteBtn.getAttribute('data-note-task');
+          if (taskText) addPriorityTask(taskText);
+        }
+      });
+
+      var quickNotesInput = document.getElementById('quick-notes-input');
+      var notesSuggestions = document.getElementById('notes-suggestions');
+      if (quickNotesInput && notesSuggestions) {
+        quickNotesInput.addEventListener('input', function () {
+          var val = quickNotesInput.value.toLowerCase();
+          var chips = [];
+          if (val.indexOf('todo') !== -1 || val.indexOf('memoize') !== -1) {
+            chips.push('<button type="button" data-note-task="Memoize timeline selector before deploy" class="note-exec-btn inline-flex items-center gap-xs px-md py-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm hover:bg-violet-soft transition-colors duration-state-change ease-state-change"><span class="material-symbols-outlined text-[14px]" aria-hidden="true">add_task</span><span data-design-text-token="label-sm">Create task: Memoize selector</span></button>');
+          }
+          if (val.indexOf('rebase') !== -1 || val.indexOf('git') !== -1) {
+            chips.push('<button type="button" data-agent-prompt="Run git rebase pre-check on origin/main" class="agent-action-btn inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface-container-low border border-outline-variant text-on-surface font-label text-label-sm hover:bg-primary-container hover:text-on-primary-container transition-colors duration-state-change ease-state-change"><span class="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">terminal</span><span data-design-text-token="label-sm">Check rebase status</span></button>');
+          }
+          if (val.indexOf('log') !== -1 || val.indexOf('webhook') !== -1 || val.indexOf('staging') !== -1) {
+            chips.push('<button type="button" data-agent-prompt="Inspect staging webhook retry backoff logs" class="agent-action-btn inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface-container-low border border-outline-variant text-on-surface font-label text-label-sm hover:bg-primary-container hover:text-on-primary-container transition-colors duration-state-change ease-state-change"><span class="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">manage_search</span><span data-design-text-token="label-sm">Inspect staging logs</span></button>');
+          }
+          if (chips.length === 0) {
+            chips.push('<button type="button" data-agent-prompt="Summarize my quick notes into actionable tasks" class="agent-action-btn inline-flex items-center gap-xs px-md py-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm hover:bg-violet-soft transition-colors duration-state-change ease-state-change"><span class="material-symbols-outlined text-[14px]" aria-hidden="true">add_task</span><span data-design-text-token="label-sm">Turn notes into tasks</span></button>');
+          }
+          notesSuggestions.innerHTML = chips.join('');
+        });
+      }
+
+      function applySpan(card, span) {
+        card.classList.remove('lg:col-span-5', 'lg:col-span-7', 'lg:col-span-12');
+        card.classList.add('lg:col-span-' + span);
+        card.setAttribute('data-span', span);
+        var resizeLabel = card.querySelector('[data-action="resize"] span');
+        if (resizeLabel) {
+          resizeLabel.textContent = span === '12' ? 'Full' : (span === '7' ? 'Wide' : 'Compact');
+        }
+      }
+
+      function syncToggleChips() {
+        var chips = document.querySelectorAll('.widget-toggle-chip');
+        chips.forEach(function (chip) {
+          var id = chip.getAttribute('data-toggle-widget');
+          var card = bentoGrid.querySelector('[data-widget-id="' + id + '"]');
+          var visible = card && !card.classList.contains('hidden');
+          chip.setAttribute('aria-pressed', visible ? 'true' : 'false');
+          var icon = chip.querySelector('.material-symbols-outlined');
+          if (visible) {
+            chip.className = 'widget-toggle-chip inline-flex items-center gap-xs px-md py-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-md transition-colors duration-state-change ease-state-change';
+            if (icon) icon.textContent = 'check';
+          } else {
+            chip.className = 'widget-toggle-chip inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface-container-low text-on-surface-variant border border-outline-variant font-label text-label-md transition-colors duration-state-change ease-state-change';
+            if (icon) icon.textContent = 'add';
+          }
+        });
+      }
+
+      function setEditMode(active) {
+        isEditMode = active;
+        if (editTray) editTray.classList.toggle('hidden', !active);
+        if (toggleEditBtn) {
+          toggleEditBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
+          if (active) {
+            toggleEditBtn.classList.add('bg-primary', 'text-on-primary');
+            toggleEditBtn.classList.remove('bg-surface-container-lowest', 'text-on-surface');
+          } else {
+            toggleEditBtn.classList.remove('bg-primary', 'text-on-primary');
+            toggleEditBtn.classList.add('bg-surface-container-lowest', 'text-on-surface');
+          }
+        }
+        if (toggleEditLabel) toggleEditLabel.textContent = active ? 'Done' : 'Customize';
+
+        var editBars = document.querySelectorAll('.widget-edit-bar');
+        editBars.forEach(function (bar) {
+          bar.classList.toggle('hidden', !active);
+          bar.classList.toggle('flex', active);
+        });
+        var cards = document.querySelectorAll('.bento-widget');
+        cards.forEach(function (card) {
+          card.classList.toggle('border-violet-accent', active);
+          card.classList.toggle('border-outline-variant', !active);
+        });
+      }
+
+      if (toggleEditBtn) {
+        toggleEditBtn.addEventListener('click', function () {
+          setEditMode(!isEditMode);
+        });
+      }
+
+      document.querySelectorAll('.widget-toggle-chip').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          var id = chip.getAttribute('data-toggle-widget');
+          var card = bentoGrid.querySelector('[data-widget-id="' + id + '"]');
+          if (!card) return;
+          card.classList.toggle('hidden');
+          syncToggleChips();
+        });
+      });
+
+      if (bentoGrid) {
+        bentoGrid.addEventListener('click', function (e) {
+          var btn = e.target.closest('button[data-action]');
+          if (!btn) return;
+          var card = btn.closest('.bento-widget');
+          if (!card) return;
+          var action = btn.getAttribute('data-action');
+          if (action === 'hide') {
+            card.classList.add('hidden');
+            syncToggleChips();
+          } else if (action === 'resize') {
+            var cur = card.getAttribute('data-span') || '5';
+            var next = cur === '5' ? '7' : (cur === '7' ? '12' : '5');
+            applySpan(card, next);
+          } else if (action === 'move-prev' && card.previousElementSibling) {
+            bentoGrid.insertBefore(card, card.previousElementSibling);
+          } else if (action === 'move-next' && card.nextElementSibling) {
+            bentoGrid.insertBefore(card.nextElementSibling, card);
+          }
+        });
+      }
+
+      if (resetLayoutBtn && bentoGrid) {
+        resetLayoutBtn.addEventListener('click', function () {
+          defaultOrder.forEach(function (id) {
+            var card = bentoGrid.querySelector('[data-widget-id="' + id + '"]');
+            if (card) {
+              card.classList.remove('hidden');
+              applySpan(card, defaultSpans[id]);
+              bentoGrid.appendChild(card);
+            }
+          });
+          syncToggleChips();
+        });
+      }
+
+      // Focus Timer
+      var timerSeconds = 1500;
+      var timerInterval = null;
+      var timerDisplay = document.getElementById('timer-display');
+      var timerRing = document.getElementById('timer-ring');
+      var timerToggleBtn = document.getElementById('timer-toggle-btn');
+      var timerToggleIcon = document.getElementById('timer-toggle-icon');
+      var timerToggleText = document.getElementById('timer-toggle-text');
+      var timerResetBtn = document.getElementById('timer-reset-btn');
+      var circumference = 238.76;
+
+      function renderTimer() {
+        var mins = Math.floor(timerSeconds / 60);
+        var secs = timerSeconds % 60;
+        if (timerDisplay) {
+          timerDisplay.textContent = (mins < 10 ? '0' : '') + mins + ':' + (secs < 10 ? '0' : '') + secs;
+        }
+        if (timerRing) {
+          var progress = 1 - (timerSeconds / 1500);
+          timerRing.setAttribute('stroke-dashoffset', String(circumference * (1 - Math.max(0.25, progress))));
+        }
+      }
+
+      if (timerToggleBtn) {
+        timerToggleBtn.addEventListener('click', function () {
+          if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            if (timerToggleIcon) timerToggleIcon.textContent = 'play_arrow';
+            if (timerToggleText) timerToggleText.textContent = 'Start';
+          } else {
+            if (timerToggleIcon) timerToggleIcon.textContent = 'pause';
+            if (timerToggleText) timerToggleText.textContent = 'Pause';
+            timerInterval = setInterval(function () {
+              if (timerSeconds > 0) {
+                timerSeconds -= 1;
+                renderTimer();
+              } else {
+                clearInterval(timerInterval);
+                timerInterval = null;
+                if (timerToggleIcon) timerToggleIcon.textContent = 'play_arrow';
+                if (timerToggleText) timerToggleText.textContent = 'Start';
+              }
+            }, 1000);
+          }
+        });
+      }
+
+      if (timerResetBtn) {
+        timerResetBtn.addEventListener('click', function () {
+          if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+          }
+          timerSeconds = 1500;
+          if (timerToggleIcon) timerToggleIcon.textContent = 'play_arrow';
+          if (timerToggleText) timerToggleText.textContent = 'Start';
+          renderTimer();
+        });
+      }
+
+      // Daily Habits Tracker
+      var habitBtns = document.querySelectorAll('.habit-btn');
+      var habitsSummary = document.getElementById('habits-summary');
+      function updateHabitsSummary() {
+        var doneCount = 0;
+        habitBtns.forEach(function (b) {
+          if (b.getAttribute('data-habit-done') === 'true') doneCount += 1;
+        });
+        if (habitsSummary) habitsSummary.textContent = doneCount + ' of ' + habitBtns.length + ' done';
+      }
+      habitBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var isDone = btn.getAttribute('data-habit-done') === 'true';
+          var nextDone = !isDone;
+          btn.setAttribute('data-habit-done', nextDone ? 'true' : 'false');
+          var icon = btn.querySelector('.habit-icon');
+          if (icon) {
+            icon.textContent = nextDone ? 'check_circle' : 'radio_button_unchecked';
+            icon.classList.toggle('text-primary', nextDone);
+            icon.classList.toggle('text-on-surface-variant', !nextDone);
+            icon.style.fontVariationSettings = nextDone ? "'FILL' 1" : "'FILL' 0";
+          }
+          updateHabitsSummary();
+        });
+      });
+    })();
+  </script>
+
+
+
+</body></html>

@@ -1,0 +1,324 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cadence — Assistant</title>
+  <link rel="icon" type="image/png" href="../../uploads/image-d05b24.png">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            "violet-accent": "#3B6DFF",
+            "violet-soft": "#DCE8FF",
+            "success": "#16803C",
+            "success-container": "#E3F6E6",
+            "on-success-container": "#14532D",
+            "warning": "#B45309",
+            "warning-container": "#FCF3D5",
+            "on-warning-container": "#78350F",
+            "primary": "#2854E0",
+            "on-primary": "#FFFFFF",
+            "primary-container": "#E6EEFF",
+            "on-primary-container": "#163599",
+            "secondary": "#5E8BFF",
+            "on-secondary": "#0B0B0B",
+            "secondary-container": "#EEF4FF",
+            "on-secondary-container": "#163599",
+            "error": "#DE1F35",
+            "on-error": "#FFFFFF",
+            "error-container": "#FFDDE1",
+            "on-error-container": "#930016",
+            "background": "#F2F6FF",
+            "on-background": "#161F3D",
+            "surface": "#F2F6FF",
+            "on-surface": "#161F3D",
+            "surface-container-lowest": "#FFFFFF",
+            "surface-container-low": "#F4F7FF",
+            "surface-container": "#EBF1FF",
+            "surface-container-high": "#E1E9FA",
+            "surface-container-highest": "#D3DFF7",
+            "on-surface-variant": "#435075",
+            "outline": "#7484AD",
+            "outline-variant": "#DCE5F8"
+          },
+          fontFamily: {
+            display: ["Figtree", "sans-serif"],
+            headline: ["Figtree", "sans-serif"],
+            title: ["Figtree", "sans-serif"],
+            body: ["Figtree", "sans-serif"],
+            label: ["Figtree", "sans-serif"]
+          },
+          fontSize: {
+            "display-lg": ["36px", { lineHeight: "44px", letterSpacing: "-0.75px", fontWeight: "700" }],
+            "display-lg-mobile": ["28px", { lineHeight: "36px", letterSpacing: "-0.5px", fontWeight: "700" }],
+            "headline-lg": ["22px", { lineHeight: "28px", letterSpacing: "-0.3px", fontWeight: "600" }],
+            "headline-md": ["18px", { lineHeight: "24px", letterSpacing: "-0.2px", fontWeight: "600" }],
+            "title-lg": ["16px", { lineHeight: "22px", letterSpacing: "-0.1px", fontWeight: "600" }],
+            "title-md": ["15px", { lineHeight: "20px", letterSpacing: "0px", fontWeight: "600" }],
+            "title-sm": ["14px", { lineHeight: "20px", letterSpacing: "0px", fontWeight: "600" }],
+            "body-lg": ["15px", { lineHeight: "22px", letterSpacing: "0px", fontWeight: "400" }],
+            "body-md": ["14px", { lineHeight: "20px", letterSpacing: "0px", fontWeight: "400" }],
+            "body-sm": ["12px", { lineHeight: "16px", letterSpacing: "0.1px", fontWeight: "400" }],
+            "label-lg": ["14px", { lineHeight: "20px", letterSpacing: "0px", fontWeight: "500" }],
+            "label-md": ["12px", { lineHeight: "16px", letterSpacing: "0.1px", fontWeight: "500" }],
+            "label-sm": ["12px", { lineHeight: "16px", letterSpacing: "0.2px", fontWeight: "600" }]
+          },
+          spacing: {
+            xs: "4px",
+            sm: "8px",
+            md: "12px",
+            lg: "16px",
+            xl: "20px",
+            "2xl": "24px",
+            "3xl": "32px"
+          },
+          borderRadius: {
+            sm: "8px",
+            DEFAULT: "12px",
+            md: "16px",
+            lg: "20px",
+            xl: "24px",
+            full: "9999px"
+          }
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .cadence-canvas-bg {
+      background:
+        radial-gradient(circle at 16% 10%, rgba(59, 109, 255, 0.12) 0%, rgba(242, 246, 255, 0) 44%),
+        radial-gradient(circle at 84% 88%, rgba(126, 168, 255, 0.14) 0%, rgba(242, 246, 255, 0) 48%),
+        linear-gradient(180deg, #F6F9FF 0%, #EEF3FF 100%);
+    }
+    .cadence-card-shadow {
+      box-shadow:
+        0 12px 32px -8px rgba(40, 84, 224, 0.10),
+        0 2px 8px -2px rgba(22, 31, 61, 0.04),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+    .cadence-hero-gradient {
+      background:
+        radial-gradient(circle at 88% 28%, rgba(59, 109, 255, 0.20) 0%, rgba(220, 232, 255, 0.55) 42%, rgba(255, 255, 255, 0.98) 100%),
+        #FFFFFF;
+    }
+    .cadence-orb {
+      background:
+        radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.52) 22%, rgba(255, 255, 255, 0) 48%),
+        radial-gradient(circle at 72% 76%, #2854E0 0%, rgba(59, 109, 255, 0) 60%),
+        linear-gradient(145deg, #E8F0FF 0%, #99BAFF 42%, #4B7BFF 74%, #2854E0 100%);
+      box-shadow:
+        0 10px 22px -4px rgba(59, 109, 255, 0.42),
+        inset 0 -4px 10px rgba(22, 53, 153, 0.28),
+        inset 0 2px 6px rgba(255, 255, 255, 0.85);
+    }
+  </style>
+</head>
+<body class="cadence-canvas-bg text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <div class="min-h-[1024px] flex w-full" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Left Navigation Rail -->
+    <aside aria-label="Primary navigation" class="min-h-[1024px] w-20 shrink-0 bg-surface-container-lowest border-r border-outline-variant flex flex-col items-center justify-between py-2xl px-sm z-20" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col items-center gap-2xl w-full">
+        <a href="../cadence-dashboard-dev/CadenceDashboardDev.html" aria-label="Cadence Home" class="w-11 h-11 rounded-md flex items-center justify-center">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDWZgvqrKZAb3eouiRbclcgW15H_7rPD-1kNVBaIPQ8XvnxAxKRqK72nylGegEyGTC9bh8U54PhW7OhJ8WN1gmkzjGozoJQiUgYgfGwA9Q0MDPdATEze45lGjY-Gvb9dm-g7ZVpLjCipSnlwa9Bk70m0mW_eIWgA_8uF_7PSwXLnvqoKchrJV0TFPJ2YBG-2-Z3e61ClgFM8pKs73-5oFWnTs01b_vj_rHco5PoII49JHBWePgIGE79JdHw" alt="Cadence" class="w-11 h-11 object-contain">
+        </a>
+
+        <nav class="flex flex-col items-center gap-md w-full">
+          <a href="../cadence-dashboard-dev/CadenceDashboardDev.html" class="group relative w-12 h-12 rounded-md text-on-surface-variant hover:bg-surface-container-low hover:text-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">home</span>
+            <span class="pointer-events-none opacity-0 group-hover:opacity-100 absolute left-14 px-md py-xs rounded-full bg-on-surface text-surface-container-lowest font-label text-label-md whitespace-nowrap shadow-md z-30">Home</span>
+          </a>
+          <a href="../cadence-tasks/CadenceTasks.html" class="group relative w-12 h-12 rounded-md text-on-surface-variant hover:bg-surface-container-low hover:text-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">check_circle</span>
+            <span class="pointer-events-none opacity-0 group-hover:opacity-100 absolute left-14 px-md py-xs rounded-full bg-on-surface text-surface-container-lowest font-label text-label-md whitespace-nowrap shadow-md z-30">Tasks</span>
+          </a>
+          <a href="../cadence-planner/CadencePlanner.html" class="group relative w-12 h-12 rounded-md text-on-surface-variant hover:bg-surface-container-low hover:text-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">calendar_month</span>
+            <span class="pointer-events-none opacity-0 group-hover:opacity-100 absolute left-14 px-md py-xs rounded-full bg-on-surface text-surface-container-lowest font-label text-label-md whitespace-nowrap shadow-md z-30">Planner</span>
+          </a>
+          <a href="../cadence-insights/CadenceInsights.html" class="group relative w-12 h-12 rounded-md text-on-surface-variant hover:bg-surface-container-low hover:text-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">bar_chart</span>
+            <span class="pointer-events-none opacity-0 group-hover:opacity-100 absolute left-14 px-md py-xs rounded-full bg-on-surface text-surface-container-lowest font-label text-label-md whitespace-nowrap shadow-md z-30">Insights</span>
+          </a>
+          <a href="#assistant" aria-current="page" class="group relative w-12 h-12 rounded-md bg-primary-container text-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">auto_awesome</span>
+            <span class="pointer-events-none opacity-0 group-hover:opacity-100 absolute left-14 px-md py-xs rounded-full bg-on-surface text-surface-container-lowest font-label text-label-md whitespace-nowrap shadow-md z-30">Assistant</span>
+          </a>
+          <a href="../cadence-settings/CadenceSettings.html" class="group relative w-12 h-12 rounded-md text-on-surface-variant hover:bg-surface-container-low hover:text-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">settings</span>
+            <span class="pointer-events-none opacity-0 group-hover:opacity-100 absolute left-14 px-md py-xs rounded-full bg-on-surface text-surface-container-lowest font-label text-label-md whitespace-nowrap shadow-md z-30">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <button type="button" aria-label="Cadence Orb" class="w-11 h-11 rounded-full cadence-orb hover:scale-105 transition-transform"></button>
+    </aside>
+
+    <!-- Center Workspace -->
+    <main class="flex-1 min-w-0 px-3xl py-2xl flex flex-col gap-2xl">
+
+      <header class="flex flex-col gap-lg">
+        <div class="flex items-center justify-between gap-lg">
+          <div class="flex items-center gap-md">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDd7zoz-JMfaamGAksNEfUfUEmEPPeBM3LFHAL6vxBE-6zKvRVqf-sHFXtrAx6XmHOnOXdFi2Ci_Bcv7XX0GU0TNClqnQQrm3RZ6OpUdVOvvHT-H9Z4HNFABMZSVXqHfLoiCx-tLs10fFmZnkIRCvOJisDkJzRToW1WX44iSkfNNPVsu8Ue4__sa42qGI_CzEncOA-2U_uW4cFUbA5WftSFFbALyRgi-1_U-2-7cFShyNaWztM" alt="Priya" class="w-10 h-10 rounded-full object-cover border border-outline-variant shadow-sm">
+            <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Good morning, Priya</span>
+          </div>
+          <button type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-primary-container hover:text-primary">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            <span class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-violet-accent" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <!-- Hero Agent Status Card -->
+        <div class="cadence-hero-gradient rounded-xl p-2xl border border-outline-variant cadence-card-shadow flex items-center justify-between gap-xl flex-wrap">
+          <div class="flex items-center gap-xl">
+            <div class="relative flex items-center justify-center w-20 h-20 shrink-0" aria-hidden="true">
+              <span class="relative flex items-center justify-center w-16 h-16 rounded-full bg-primary-container border border-outline-variant shadow-sm">
+                <svg viewBox="0 0 80 80" class="w-14 h-14">
+                  <defs>
+                    <radialGradient id="agentOrbHero" cx="34%" cy="28%" r="72%">
+                      <stop offset="0%" stop-color="#E6EEFF"></stop>
+                      <stop offset="48%" stop-color="#8CB0FF"></stop>
+                      <stop offset="100%" stop-color="#2854E0"></stop>
+                    </radialGradient>
+                  </defs>
+                  <circle cx="40" cy="40" r="34" fill="url(#agentOrbHero)"></circle>
+                  <ellipse cx="30" cy="24" rx="11" ry="5" transform="rotate(-22 30 24)" fill="#FFFFFF" fill-opacity="0.55"></ellipse>
+                  <circle cx="31" cy="39" r="3.4" fill="#161F3D"></circle>
+                  <circle cx="30" cy="37.8" r="1.1" fill="#FFFFFF"></circle>
+                  <circle cx="49" cy="39" r="3.4" fill="#161F3D"></circle>
+                  <circle cx="48" cy="37.8" r="1.1" fill="#FFFFFF"></circle>
+                  <path d="M34 48C36.5 51 43.5 51 46 48" stroke="#161F3D" stroke-width="2.4" stroke-linecap="round" fill="none"></path>
+                </svg>
+              </span>
+              <span class="absolute bottom-1 right-1 w-3.5 h-3.5 rounded-full bg-success border-2 border-surface-container-lowest"></span>
+            </div>
+            <div class="flex flex-col gap-xs">
+              <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm self-start">
+                <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+                Active · Watching schedule &amp; tasks
+              </span>
+              <h1 class="font-display text-display-lg text-on-surface" data-design-text-token="display-lg">Cadence Assistant</h1>
+              <p class="font-body text-body-md text-on-surface-variant">Autonomous scheduling, focus protection, and workflow execution.</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-sm flex-wrap">
+            <button type="button" class="px-lg py-sm rounded-full bg-primary text-on-primary font-label text-label-md hover:bg-violet-accent transition-colors">Plan my afternoon</button>
+            <button type="button" class="px-lg py-sm rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface font-label text-label-md hover:bg-primary-container transition-colors">Protect 2h deep work</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Capabilities + Integrations + Interaction History -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-xl items-start">
+        <!-- Left Column: Active Capabilities & Integration Status -->
+        <div class="lg:col-span-5 flex flex-col gap-xl">
+          <article class="bg-surface-container-lowest rounded-xl p-2xl border border-outline-variant cadence-card-shadow flex flex-col gap-md">
+            <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Active capabilities</h2>
+            <ul class="flex flex-col gap-sm">
+              <li class="flex items-center justify-between gap-md p-md rounded-md bg-surface-container-low">
+                <div class="flex flex-col">
+                  <span class="font-title text-title-sm text-on-surface">Proactive Schedule Buffering</span>
+                  <span class="font-body text-body-sm text-on-surface-variant">Holds 30m recovery after 1:1s</span>
+                </div>
+                <span class="px-md py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm">On</span>
+              </li>
+              <li class="flex items-center justify-between gap-md p-md rounded-md bg-surface-container-low">
+                <div class="flex flex-col">
+                  <span class="font-title text-title-sm text-on-surface">Focus Window Protection</span>
+                  <span class="font-body text-body-sm text-on-surface-variant">Silences Slack during deep work</span>
+                </div>
+                <span class="px-md py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm">On</span>
+              </li>
+              <li class="flex items-center justify-between gap-md p-md rounded-md bg-surface-container-low">
+                <div class="flex flex-col">
+                  <span class="font-title text-title-sm text-on-surface">Auto-Prioritize Tasks</span>
+                  <span class="font-body text-body-sm text-on-surface-variant">Ranks deliverables by deadline</span>
+                </div>
+                <span class="px-md py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm">On</span>
+              </li>
+            </ul>
+          </article>
+
+          <article class="bg-surface-container-lowest rounded-xl p-2xl border border-outline-variant cadence-card-shadow flex flex-col gap-md">
+            <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Integration status</h2>
+            <ul class="flex flex-col gap-sm">
+              <li class="flex items-center justify-between gap-md p-md rounded-md bg-surface-container-low">
+                <span class="font-title text-title-sm text-on-surface">Google Calendar</span>
+                <span class="px-md py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm">Synced · 2m ago</span>
+              </li>
+              <li class="flex items-center justify-between gap-md p-md rounded-md bg-surface-container-low">
+                <span class="font-title text-title-sm text-on-surface">Slack</span>
+                <span class="px-md py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm">Connected</span>
+              </li>
+              <li class="flex items-center justify-between gap-md p-md rounded-md bg-surface-container-low">
+                <span class="font-title text-title-sm text-on-surface">Linear</span>
+                <span class="px-md py-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">14 issues active</span>
+              </li>
+              <li class="flex items-center justify-between gap-md p-md rounded-md bg-surface-container-low">
+                <span class="font-title text-title-sm text-on-surface">Notion</span>
+                <span class="px-md py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm">Synced</span>
+              </li>
+            </ul>
+          </article>
+        </div>
+
+        <!-- Right Column: Agentic Interaction History & Console -->
+        <article class="lg:col-span-7 bg-surface-container-lowest rounded-xl p-2xl border border-outline-variant cadence-card-shadow flex flex-col justify-between gap-lg">
+          <div class="flex flex-col gap-md">
+            <header class="flex items-center justify-between gap-md">
+              <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Agentic interaction history</h2>
+              <span class="px-md py-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">Today</span>
+            </header>
+
+            <div class="flex flex-col gap-md">
+              <div class="self-end max-w-[80%] rounded-lg rounded-br-sm bg-primary text-on-primary px-lg py-md">
+                <p class="font-body text-body-md">Move my 3 PM prep if my morning sync runs long.</p>
+              </div>
+              <div class="self-start w-full rounded-lg rounded-bl-sm bg-surface-container-low border border-outline-variant p-lg flex flex-col gap-sm">
+                <div class="flex items-center justify-between">
+                  <span class="font-label text-label-sm text-primary">Autonomous Action · 9:18 AM</span>
+                  <span class="px-sm py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm">Completed</span>
+                </div>
+                <p class="font-body text-body-md text-on-surface">Done. I held a 30-minute buffer after your 2:00 PM 1:1 so your prep shifts automatically if needed.</p>
+              </div>
+
+              <div class="self-start w-full rounded-lg rounded-bl-sm bg-surface-container-low border border-outline-variant p-lg flex flex-col gap-sm">
+                <div class="flex items-center justify-between">
+                  <span class="font-label text-label-sm text-primary">Proactive Suggestion · 10:02 AM</span>
+                  <span class="px-sm py-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">Active</span>
+                </div>
+                <p class="font-body text-body-md text-on-surface">I extracted 3 actionable tasks from your Quick Notes scratchpad and linked your 3:00 PM focus window.</p>
+              </div>
+            </div>
+          </div>
+
+          <form class="flex items-center gap-xs rounded-lg bg-surface-container-low border border-outline-variant pl-lg pr-sm py-sm cadence-card-shadow">
+            <input type="text" placeholder="Instruct Cadence or ask about recent actions..." aria-label="Instruct Cadence" class="w-full border-0 bg-transparent p-0 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:ring-0 focus:outline-none">
+            <button type="button" aria-label="Voice input" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-primary-container text-primary shrink-0"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">mic</span></button>
+            <button type="submit" aria-label="Send message" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-primary text-on-primary shrink-0"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_upward</span></button>
+          </form>
+        </article>
+      </section>
+    </main>
+  </div>
+
+
+</body></html>
