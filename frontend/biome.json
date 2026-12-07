@@ -4,6 +4,7 @@
   "files": {
     "includes": [
       "**",
+      "!**/landing-source/**/*",
       "!**/dist/**/*",
       "!**/node_modules/**/*",
       "!**/src/routeTree.gen.ts",
