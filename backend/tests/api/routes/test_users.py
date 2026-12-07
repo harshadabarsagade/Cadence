@@ -519,3 +519,24 @@ def test_delete_user_without_privileges(
     )
     assert r.status_code == 403
     assert r.json()["detail"] == "The user doesn't have enough privileges"
+
+
+def test_update_user_me_onboarding_completed(
+    client: TestClient, normal_user_token_headers: dict[str, str]
+) -> None:
+    r = client.get(
+        f"{settings.API_V1_STR}/users/me",
+        headers=normal_user_token_headers,
+    )
+    assert r.status_code == 200
+    assert r.json()["onboarding_completed"] is False
+
+    r = client.patch(
+        f"{settings.API_V1_STR}/users/me",
+        headers=normal_user_token_headers,
+        json={"onboarding_completed": True, "full_name": "Cadence User"},
+    )
+    assert r.status_code == 200
+    data = r.json()
+    assert data["onboarding_completed"] is True
+    assert data["full_name"] == "Cadence User"
