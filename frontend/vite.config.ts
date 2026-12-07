@@ -7,6 +7,14 @@ import { defineConfig } from "vite"
 
 // https://vitejs.dev/config/
 export default defineConfig({
+  server: {
+    proxy: {
+      "/api": {
+        target: "http://localhost:8000",
+        changeOrigin: true,
+      },
+    },
+  },
   build: {
     outDir: "../backend/app/frontend",
     emptyOutDir: true,
@@ -22,7 +30,12 @@ export default defineConfig({
       configureServer(server) {
         server.middlewares.use((req, res, next) => {
           const urlPath = req.url?.split("?")[0]
-          if (urlPath === "/" || urlPath === "/index.html") {
+          if (
+            urlPath === "/" ||
+            urlPath === "/index.html" ||
+            urlPath === "/landing" ||
+            urlPath === "/landing/"
+          ) {
             const landingFile = path.resolve(
               import.meta.dirname,
               "public/landing.html",
