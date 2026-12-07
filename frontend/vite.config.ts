@@ -16,6 +16,17 @@ export default defineConfig({
     },
   },
   plugins: [
+    {
+      name: "serve-public-landing-html",
+      configureServer(server) {
+        server.middlewares.use((req, _res, next) => {
+          if (req.url === "/" || req.url === "/index.html") {
+            req.url = "/landing.html"
+          }
+          next()
+        })
+      },
+    },
     tanstackRouter({
       target: "react",
       autoCodeSplitting: true,
