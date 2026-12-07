@@ -1,6 +1,6 @@
 # Cadence
 
-Cadence is a personal productivity and capacity-aware daily planning application. It combines deterministic capacity scheduling, explainable ML priority scoring, browser-native voice capture, and an optional Gemini AI assistant with deterministic English rules fallback.
+Cadence is a personal productivity and capacity-aware daily planning application. It combines deterministic capacity scheduling, explainable ML priority scoring, a live voice-to-dashboard agent (`en-IN` / `hi-IN`), and an optional Sarvam AI / Gemini assistant with deterministic rules fallback.
 
 ## Architecture
 
@@ -18,6 +18,7 @@ flowchart LR
     PLAN --> DB[(PostgreSQL 16 + Alembic)]
     TASK --> DB
     PROF --> DB
+    AI -->|"SARVAM_API_KEY set"| SAR[Sarvam AI API]
     AI -->|"GEMINI_API_KEY set"| GEM[Gemini REST API]
     AI -->|"Fallback / unconfigured"| RULES[Deterministic Rules]
 ```
@@ -39,7 +40,7 @@ All Cadence domain logic—profile & onboarding extraction, capacity-aware plann
 
 ### 1. Environment
 Copy `.env.example` to `.env` and set `DATABASE_URL`, `SECRET_KEY`, `FIRST_SUPERUSER`, and `FIRST_SUPERUSER_PASSWORD`.
-Optionally set `GEMINI_API_KEY` to enable Gemini responses (the app runs cleanly without it using deterministic rules).
+Optionally set `SARVAM_API_KEY` (preferred) or `GEMINI_API_KEY` to enable live LLM responses (the app runs cleanly without any key using deterministic rules).
 
 ### 2. Backend
 ```bash
@@ -73,8 +74,8 @@ npm run build
 | Profile & Onboarding | `GET/PUT /profile`, `POST /profile/extract`, `POST /profile/extract-preview` (public, 5/hr/IP), `GET /profile/export`, `DELETE /profile` |
 | Projects & Tasks | `GET/POST /projects`, `PATCH/DELETE /projects/{id}`, `GET/POST /tasks`, `PATCH/DELETE /tasks/{id}`, `PATCH /tasks/{id}/priority` |
 | Capacity Planner | `GET /planner/today?date=YYYY-MM-DD&timezone=IANA` |
-| ML Priority | `POST /ml/predict-priority` |
-| AI Assistant | `POST /ai/suggestions`, `POST /ai/summary`, `POST /tasks/parse` (20 calls/user/hr) |
+| ML Priority | `GET /ml/model-info` (metrics & version), plus auto-prediction on `POST /tasks` |
+| AI & Voice Agent | `POST /ai/suggestions`, `POST /ai/summary`, `POST /tasks/parse`, `POST /ai/voice-command` (20 calls/user/hr) |
 | Analytics | `GET /analytics/overview`, `GET /analytics/trend`, `GET /analytics/categories`, `GET /analytics/accuracy` |
 
 ## ML Priority Model
@@ -90,8 +91,9 @@ npm run build
 ## AI Fallback Design
 
 - `backend/app/ai/provider.py` defines the `LLMProvider` protocol.
-- `GeminiProvider` (`gemini.py`) calls the Gemini REST API when `GEMINI_API_KEY` is configured and returns `source: "ai"`.
-- If `GEMINI_API_KEY` is unset or an upstream request fails/times out, Cadence automatically falls back to `RulesProvider` (`rules.py`) returning `source: "rules"`.
+- `SarvamProvider` (`sarvam.py`) is used when `SARVAM_API_KEY` is configured; otherwise `GeminiProvider` (`gemini.py`) is used when `GEMINI_API_KEY` is configured (`source: "ai"`).
+- If neither key is set or an upstream request fails/times out, Cadence automatically falls back to `RulesProvider` (`rules.py`) returning `source: "rules"`.
+- `POST /api/v1/ai/voice-command` powers the **Cadence Live Voice-to-Dashboard Agent** (`VoiceAgentBar` on `/today`), executing `create_task`, `start_task`, `complete_task`, and `replan` actions in real time with `speechSynthesis` replies.
 - Every AI response displays its `ai` or `rules` source badge in the UI, and suggested tasks require explicit user confirmation ("Add as task") before being created.
 
 ## Limitations
