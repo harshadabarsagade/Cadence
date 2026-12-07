@@ -65,3 +65,66 @@ def test_ai_rate_limit_20_per_hour(
     )
     assert blocked.status_code == 429
     ai_rate_limiter.clear()
+
+
+def test_sarvam_provider_success_and_fallback(monkeypatch: object) -> None:
+    import httpx
+    from _pytest.monkeypatch import MonkeyPatch
+
+    from app.ai.provider import get_llm_provider
+    from app.ai.sarvam import SarvamProvider
+
+    assert isinstance(monkeypatch, MonkeyPatch)
+    monkeypatch.setattr(settings, "SARVAM_API_KEY", "test-sarvam-key")
+
+    class _FakeResp:
+        def raise_for_status(self) -> None:
+            return None
+
+        def json(self) -> dict[str, object]:
+            return {
+                "choices": [
+                    {
+                        "message": {
+                            "content": (
+                                '{"title": "Ship Sarvam integration", '
+                                '"estimated_minutes": 40, "priority": "high", '
+                                '"due_date": null}'
+                            )
+                        }
+                    }
+                ]
+            }
+
+    class _FakeClient:
+        def __init__(self, *args: object, **kwargs: object) -> None:
+            pass
+
+        def __enter__(self) -> _FakeClient:
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            return None
+
+        def post(self, *args: object, **kwargs: object) -> _FakeResp:
+            return _FakeResp()
+
+    monkeypatch.setattr(httpx, "Client", _FakeClient)
+    provider = get_llm_provider()
+    assert isinstance(provider, SarvamProvider)
+    parsed = provider.parse_task(text="Ship Sarvam integration 40m high")
+    assert parsed.source == "ai"
+    assert parsed.title == "Ship Sarvam integration"
+    assert parsed.estimated_minutes == 40
+    assert parsed.priority == "high"
+
+    # Now test fallback to RulesProvider on httpx error
+    class _FailingClient(_FakeClient):
+        def post(self, *args: object, **kwargs: object) -> _FakeResp:
+            raise httpx.ConnectError("network down")
+
+    monkeypatch.setattr(httpx, "Client", _FailingClient)
+    fallback_parsed = provider.parse_task(text="Write unit tests 25m urgent")
+    assert fallback_parsed.source == "rules"
+    assert fallback_parsed.estimated_minutes == 25
+    assert fallback_parsed.priority == "urgent"

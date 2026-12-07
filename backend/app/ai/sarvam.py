@@ -1,0 +1,190 @@
+from __future__ import annotations
+
+import json
+import re
+from datetime import datetime
+from typing import Any
+
+import httpx
+from pydantic import ValidationError
+
+from app.ai.prompts import (
+    build_parse_task_prompt,
+    build_suggestions_prompt,
+    build_summary_prompt,
+)
+from app.ai.provider import (
+    SuggestedTaskItem,
+    SuggestionsResponse,
+    SummaryPeriod,
+    SummaryResponse,
+    TaskParseResponse,
+)
+from app.ai.rules import RulesProvider
+from app.core.config import settings
+from app.models import Profile, Task, TaskPriority
+
+SARVAM_CHAT_COMPLETIONS_URL = "https://api.sarvam.ai/v1/chat/completions"
+
+PRIORITY_MAP: dict[str, TaskPriority] = {
+    "low": "low",
+    "medium": "medium",
+    "high": "high",
+    "urgent": "urgent",
+}
+
+
+def _extract_json_object(raw_text: str) -> dict[str, Any] | None:
+    text = raw_text.strip()
+    fence_match = re.search(r"```(?:json)?\s*(\{.*\})\s*```", text, re.DOTALL)
+    if fence_match:
+        text = fence_match.group(1)
+    try:
+        parsed = json.loads(text)
+    except json.JSONDecodeError:
+        return None
+    return parsed if isinstance(parsed, dict) else None
+
+
+class SarvamProvider:
+    """Sarvam AI REST provider with timeout, 1 retry, and RulesProvider fallback."""
+
+    def __init__(self, *, timeout_seconds: float = 10.0) -> None:
+        self._timeout_seconds = timeout_seconds
+        self._fallback = RulesProvider()
+
+    def _call_json(self, prompt: str) -> dict[str, Any] | None:
+        if not settings.SARVAM_API_KEY:
+            return None
+        headers = {
+            "api-subscription-key": settings.SARVAM_API_KEY,
+            "Content-Type": "application/json",
+        }
+        payload = {
+            "model": settings.SARVAM_MODEL,
+            "messages": [{"role": "user", "content": prompt}],
+            "temperature": 0.3,
+        }
+        for _attempt in range(2):
+            try:
+                with httpx.Client(timeout=self._timeout_seconds) as client:
+                    resp = client.post(
+                        SARVAM_CHAT_COMPLETIONS_URL,
+                        headers=headers,
+                        json=payload,
+                    )
+                    resp.raise_for_status()
+                    data = resp.json()
+                raw_text = data["choices"][0]["message"]["content"]
+                parsed = _extract_json_object(str(raw_text))
+                if parsed is not None:
+                    return parsed
+            except (httpx.HTTPError, KeyError, IndexError, TypeError, ValueError):
+                continue
+        return None
+
+    def generate_suggestions(
+        self, *, profile: Profile, tasks: list[Task]
+    ) -> SuggestionsResponse:
+        parsed = self._call_json(
+            build_suggestions_prompt(profile=profile, tasks=tasks)
+        )
+        if parsed:
+            try:
+                items_raw = parsed.get("suggestions") or []
+                items: list[SuggestedTaskItem] = []
+                for raw in items_raw[:4]:
+                    if not isinstance(raw, dict):
+                        continue
+                    prio = PRIORITY_MAP.get(
+                        str(raw.get("priority", "medium")).lower(), "medium"
+                    )
+                    items.append(
+                        SuggestedTaskItem(
+                            title=str(raw.get("title", "Focus block"))[:255],
+                            estimated_minutes=max(
+                                10, min(240, int(raw.get("estimated_minutes", 30)))
+                            ),
+                            priority=prio,
+                            reason=str(
+                                raw.get(
+                                    "reason", "Suggested based on your current queue."
+                                )
+                            )[:300],
+                        )
+                    )
+                if items:
+                    return SuggestionsResponse.model_validate(
+                        {
+                            "summary_note": str(parsed.get("summary_note", ""))[:500],
+                            "suggestions": items,
+                            "source": "ai",
+                        }
+                    )
+            except (ValidationError, TypeError, ValueError):
+                pass
+        return self._fallback.generate_suggestions(profile=profile, tasks=tasks)
+
+    def generate_summary(
+        self, *, profile: Profile, tasks: list[Task], period: SummaryPeriod
+    ) -> SummaryResponse:
+        parsed = self._call_json(
+            build_summary_prompt(profile=profile, tasks=tasks, period=period)
+        )
+        if parsed:
+            try:
+                highlights = [
+                    str(h)[:240] for h in (parsed.get("highlights") or [])[:4]
+                ]
+                next_steps = [
+                    str(n)[:240] for n in (parsed.get("next_steps") or [])[:4]
+                ]
+                headline = str(parsed.get("headline", "")).strip()
+                if headline:
+                    return SummaryResponse.model_validate(
+                        {
+                            "period": period,
+                            "headline": headline[:400],
+                            "highlights": highlights,
+                            "next_steps": next_steps,
+                            "source": "ai",
+                        }
+                    )
+            except (ValidationError, TypeError, ValueError):
+                pass
+        return self._fallback.generate_summary(
+            profile=profile, tasks=tasks, period=period
+        )
+
+    def parse_task(self, *, text: str) -> TaskParseResponse:
+        parsed = self._call_json(build_parse_task_prompt(text=text))
+        if parsed:
+            try:
+                title = str(parsed.get("title") or text).strip()[:255]
+                est_raw = parsed.get("estimated_minutes")
+                est = (
+                    max(5, min(1440, int(est_raw))) if est_raw is not None else None
+                )
+                prio = PRIORITY_MAP.get(
+                    str(parsed.get("priority", "medium")).lower(), "medium"
+                )
+                due_dt: datetime | None = None
+                if parsed.get("due_date"):
+                    try:
+                        due_dt = datetime.fromisoformat(
+                            str(parsed["due_date"]).replace("Z", "+00:00")
+                        )
+                    except ValueError:
+                        due_dt = None
+                return TaskParseResponse.model_validate(
+                    {
+                        "title": title,
+                        "estimated_minutes": est,
+                        "priority": prio,
+                        "due_date": due_dt,
+                        "source": "ai",
+                    }
+                )
+            except (ValidationError, TypeError, ValueError):
+                pass
+        return self._fallback.parse_task(text=text)

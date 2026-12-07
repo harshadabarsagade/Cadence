@@ -5,13 +5,13 @@ import uuid
 from fastapi import APIRouter, HTTPException, status
 from sqlmodel import Session, select
 
-from app.ai.gemini import GeminiProvider
 from app.ai.provider import (
     SuggestionsResponse,
     SummaryRequest,
     SummaryResponse,
     TaskParseRequest,
     TaskParseResponse,
+    get_llm_provider,
 )
 from app.ai.rules import RulesProvider
 from app.api.deps import CurrentUser, SessionDep
@@ -24,7 +24,6 @@ tasks_parse_router = APIRouter(prefix="/tasks", tags=["tasks"])
 AI_LIMIT_PER_HOUR = 20
 AI_WINDOW_SECONDS = 3600
 
-_gemini = GeminiProvider()
 _rules = RulesProvider()
 
 
@@ -84,7 +83,7 @@ def get_ai_suggestions(
     profile, tasks = _load_profile_and_tasks(
         session, current_user.id, current_user.onboarding_completed
     )
-    result = _gemini.generate_suggestions(profile=profile, tasks=tasks)
+    result = get_llm_provider().generate_suggestions(profile=profile, tasks=tasks)
     if result is None:
         result = _rules.generate_suggestions(profile=profile, tasks=tasks)
     _record_output(
@@ -106,7 +105,7 @@ def get_ai_summary(
     profile, tasks = _load_profile_and_tasks(
         session, current_user.id, current_user.onboarding_completed
     )
-    result = _gemini.generate_summary(
+    result = get_llm_provider().generate_summary(
         profile=profile, tasks=tasks, period=body.period
     )
     if result is None:
@@ -129,7 +128,7 @@ def parse_natural_language_task(
 ) -> TaskParseResponse:
     """Parse natural language text into structured task fields."""
     _enforce_ai_rate_limit(str(current_user.id))
-    result = _gemini.parse_task(text=body.text)
+    result = get_llm_provider().parse_task(text=body.text)
     if result is None:
         result = _rules.parse_task(text=body.text)
     _record_output(

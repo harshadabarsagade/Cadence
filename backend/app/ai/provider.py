@@ -58,3 +58,17 @@ class LLMProvider(Protocol):
     ) -> SummaryResponse | None: ...
 
     def parse_task(self, *, text: str) -> TaskParseResponse | None: ...
+
+
+def get_llm_provider() -> LLMProvider:
+    """Return the configured LLM provider (Sarvam -> Gemini -> Rules)."""
+    from app.ai.gemini import GeminiProvider
+    from app.ai.rules import RulesProvider
+    from app.ai.sarvam import SarvamProvider
+    from app.core.config import settings
+
+    if settings.SARVAM_API_KEY:
+        return SarvamProvider()
+    if settings.GEMINI_API_KEY:
+        return GeminiProvider()
+    return RulesProvider()

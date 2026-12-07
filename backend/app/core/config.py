@@ -31,6 +31,8 @@ class Settings(BaseSettings):
     DATABASE_URL: PostgresDsn
     GEMINI_API_KEY: str | None = None
     GEMINI_MODEL: str = "gemini-2.5-flash"
+    SARVAM_API_KEY: str | None = None
+    SARVAM_MODEL: str = "sarvam-m"
 
     @field_validator("DATABASE_URL", mode="before")
     @classmethod
