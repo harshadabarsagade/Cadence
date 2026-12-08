@@ -17,6 +17,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as LayoutAssistantRouteImport } from './routes/_layout/assistant'
 import { Route as LayoutDashboardRouteImport } from './routes/_layout/dashboard'
 import { Route as LayoutInsightsRouteImport } from './routes/_layout/insights'
+import { Route as LayoutPlannerRouteImport } from './routes/_layout/planner'
 import { Route as LayoutSettingsRouteImport } from './routes/_layout/settings'
 import { Route as LayoutTasksRouteImport } from './routes/_layout/tasks'
 import { Route as LayoutTodayRouteImport } from './routes/_layout/today'
@@ -60,6 +61,11 @@ const LayoutInsightsRoute = LayoutInsightsRouteImport.update({
   path: '/insights',
   getParentRoute: () => LayoutRoute,
 } as any)
+const LayoutPlannerRoute = LayoutPlannerRouteImport.update({
+  id: '/planner',
+  path: '/planner',
+  getParentRoute: () => LayoutRoute,
+} as any)
 const LayoutSettingsRoute = LayoutSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -84,6 +90,7 @@ export interface FileRoutesByFullPath {
   '/assistant': typeof LayoutAssistantRoute
   '/dashboard': typeof LayoutDashboardRoute
   '/insights': typeof LayoutInsightsRoute
+  '/planner': typeof LayoutPlannerRoute
   '/settings': typeof LayoutSettingsRoute
   '/tasks': typeof LayoutTasksRoute
   '/today': typeof LayoutTodayRoute
@@ -96,6 +103,7 @@ export interface FileRoutesByTo {
   '/assistant': typeof LayoutAssistantRoute
   '/dashboard': typeof LayoutDashboardRoute
   '/insights': typeof LayoutInsightsRoute
+  '/planner': typeof LayoutPlannerRoute
   '/settings': typeof LayoutSettingsRoute
   '/tasks': typeof LayoutTasksRoute
   '/today': typeof LayoutTodayRoute
@@ -110,6 +118,7 @@ export interface FileRoutesById {
   '/_layout/assistant': typeof LayoutAssistantRoute
   '/_layout/dashboard': typeof LayoutDashboardRoute
   '/_layout/insights': typeof LayoutInsightsRoute
+  '/_layout/planner': typeof LayoutPlannerRoute
   '/_layout/settings': typeof LayoutSettingsRoute
   '/_layout/tasks': typeof LayoutTasksRoute
   '/_layout/today': typeof LayoutTodayRoute
@@ -124,6 +133,7 @@ export interface FileRouteTypes {
     | '/assistant'
     | '/dashboard'
     | '/insights'
+    | '/planner'
     | '/settings'
     | '/tasks'
     | '/today'
@@ -136,6 +146,7 @@ export interface FileRouteTypes {
     | '/assistant'
     | '/dashboard'
     | '/insights'
+    | '/planner'
     | '/settings'
     | '/tasks'
     | '/today'
@@ -149,6 +160,7 @@ export interface FileRouteTypes {
     | '/_layout/assistant'
     | '/_layout/dashboard'
     | '/_layout/insights'
+    | '/_layout/planner'
     | '/_layout/settings'
     | '/_layout/tasks'
     | '/_layout/today'
@@ -220,6 +232,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutInsightsRouteImport
       parentRoute: typeof LayoutRoute
     }
+    '/_layout/planner': {
+      id: '/_layout/planner'
+      path: '/planner'
+      fullPath: '/planner'
+      preLoaderRoute: typeof LayoutPlannerRouteImport
+      parentRoute: typeof LayoutRoute
+    }
     '/_layout/settings': {
       id: '/_layout/settings'
       path: '/settings'
@@ -248,6 +267,7 @@ interface LayoutRouteChildren {
   LayoutAssistantRoute: typeof LayoutAssistantRoute
   LayoutDashboardRoute: typeof LayoutDashboardRoute
   LayoutInsightsRoute: typeof LayoutInsightsRoute
+  LayoutPlannerRoute: typeof LayoutPlannerRoute
   LayoutSettingsRoute: typeof LayoutSettingsRoute
   LayoutTasksRoute: typeof LayoutTasksRoute
   LayoutTodayRoute: typeof LayoutTodayRoute
@@ -257,6 +277,7 @@ const LayoutRouteChildren: LayoutRouteChildren = {
   LayoutAssistantRoute: LayoutAssistantRoute,
   LayoutDashboardRoute: LayoutDashboardRoute,
   LayoutInsightsRoute: LayoutInsightsRoute,
+  LayoutPlannerRoute: LayoutPlannerRoute,
   LayoutSettingsRoute: LayoutSettingsRoute,
   LayoutTasksRoute: LayoutTasksRoute,
   LayoutTodayRoute: LayoutTodayRoute,

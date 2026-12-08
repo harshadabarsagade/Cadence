@@ -8,6 +8,8 @@ from sqlmodel import Session, select
 from app.api.deps import CurrentUser, SessionDep
 from app.core.rate_limit import preview_rate_limiter
 from app.models import (
+    AiOutput,
+    FocusSession,
     Message,
     Profile,
     ProfileExtractRequest,
@@ -124,8 +126,31 @@ def export_profile_data(session: SessionDep, current_user: CurrentUser) -> dict[
     events = session.exec(
         select(TaskEvent).where(TaskEvent.owner_id == current_user.id)
     ).all()
+    focus_sessions = session.exec(
+        select(FocusSession).where(FocusSession.owner_id == current_user.id)
+    ).all()
+    ai_outputs = session.exec(
+        select(AiOutput).where(AiOutput.user_id == current_user.id)
+    ).all()
+    exported_focus_sessions = []
+    now = get_datetime_utc()
+    for timer in focus_sessions:
+        timer_data = timer.model_dump(mode="json")
+        if timer.running_since is not None:
+            running_since = timer.running_since
+            if running_since.tzinfo is None:
+                running_since = running_since.replace(tzinfo=now.tzinfo)
+            timer_data["elapsed_seconds"] = min(
+                timer.target_seconds,
+                timer.elapsed_seconds
+                + max(0, int((now - running_since).total_seconds())),
+            )
+            timer_data["status"] = "paused"
+            timer_data["running_since"] = None
+        exported_focus_sessions.append(timer_data)
 
     return {
+        "backup_format_version": 1,
         "exported_at": get_datetime_utc().isoformat(),
         "user": {
             "id": str(current_user.id),
@@ -138,6 +163,8 @@ def export_profile_data(session: SessionDep, current_user: CurrentUser) -> dict[
         "projects": [p.model_dump(mode="json") for p in projects],
         "tasks": [t.model_dump(mode="json") for t in tasks],
         "task_events": [e.model_dump(mode="json") for e in events],
+        "focus_sessions": exported_focus_sessions,
+        "ai_outputs": [output.model_dump(mode="json") for output in ai_outputs],
     }
 
 

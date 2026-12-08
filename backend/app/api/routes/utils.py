@@ -1,11 +1,15 @@
-from fastapi import APIRouter, Depends
-from pydantic.networks import EmailStr
+import logging
 
-from app.api.deps import get_current_active_superuser
+from fastapi import APIRouter, Depends, HTTPException, status
+from pydantic.networks import EmailStr
+from sqlalchemy.exc import SQLAlchemyError
+
+from app.api.deps import SessionDep, get_current_active_superuser
 from app.models import Message
 from app.utils import generate_test_email, send_email
 
 router = APIRouter(prefix="/utils", tags=["utils"])
+logger = logging.getLogger(__name__)
 
 
 @router.post(
@@ -27,5 +31,13 @@ def test_email(email_to: EmailStr) -> Message:
 
 
 @router.get("/health-check/")
-async def health_check() -> bool:
+def health_check(session: SessionDep) -> bool:
+    try:
+        session.connection().exec_driver_sql("SELECT 1").scalar_one()
+    except SQLAlchemyError as exc:
+        logger.exception("Database readiness check failed")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Database unavailable",
+        ) from exc
     return True

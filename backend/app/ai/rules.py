@@ -20,7 +20,7 @@ TONE_PREFIX: dict[str, str] = {
 
 
 class RulesProvider:
-    """Deterministic English rules fallback when Gemini is unavailable."""
+    """Deterministic fallback when Sarvam is unavailable."""
 
     def generate_suggestions(
         self, *, profile: Profile, tasks: list[Task]
@@ -59,7 +59,9 @@ class RulesProvider:
             top = oversized[0]
             suggestions.append(
                 SuggestedTaskItem(
-                    title=f"Outline first {profile.session_minutes}m milestone for: {top.title}"[:255],
+                    title=f"Outline first {profile.session_minutes}m milestone for: {top.title}"[
+                        :255
+                    ],
                     estimated_minutes=min(45, profile.session_minutes),
                     priority="high",
                     reason="Breaks an oversized task into a single focus block.",
@@ -72,7 +74,7 @@ class RulesProvider:
             suggestions.append(
                 SuggestedTaskItem(
                     title=f"Advance goal: {goal}"[:255],
-                    estimated_minutes=profile.session_minutes or 45,
+                    estimated_minutes=profile.session_minutes or 25,
                     priority="high",
                     reason="Directly aligned with your primary profile goal.",
                 )
@@ -93,7 +95,7 @@ class RulesProvider:
             suggestions.append(
                 SuggestedTaskItem(
                     title="Deep focus block during energy peak",
-                    estimated_minutes=profile.session_minutes or 45,
+                    estimated_minutes=profile.session_minutes or 25,
                     priority="medium",
                     reason=f"Scheduled to match your {profile.energy_peak} energy peak.",
                 )
@@ -143,7 +145,9 @@ class RulesProvider:
             )
         else:
             next_steps.append("Add 1-2 starter tasks for your next work session.")
-        next_steps.append("Review estimated vs actual times in Insights to sharpen future plans.")
+        next_steps.append(
+            "Review estimated vs actual times in Insights to sharpen future plans."
+        )
 
         return SummaryResponse(
             period=period,
@@ -163,7 +167,9 @@ class RulesProvider:
             priority = "urgent"
         elif any(w in lowered for w in ("high priority", "important", "must", "p1")):
             priority = "high"
-        elif any(w in lowered for w in ("low priority", "whenever", "someday", "minor")):
+        elif any(
+            w in lowered for w in ("low priority", "whenever", "someday", "minor")
+        ):
             priority = "low"
 
         # Duration extraction (e.g. "45m", "45 min", "2h", "1.5 hours")
@@ -191,9 +197,15 @@ class RulesProvider:
 
         # Clean title
         title = re.sub(
-            r"\b(?:urgent|asap|high priority|low priority|today|tomorrow|next week)\b",
+            r"^\s*(?:please\s+)?(?:(?:add|create|make)\s+(?:a\s+)?(?:new\s+)?task\s*(?:to\s*)?|remind me to\s+|(?:ek\s+)?task\s+(?:bana(?:o)?|add(?:\s+karo)?)\s*|काम\s+(?:बनाओ|जोड़ो?)\s*)",
             "",
             raw,
+            flags=re.IGNORECASE,
+        )
+        title = re.sub(
+            r"\b(?:urgent|asap|high priority|low priority|today|tomorrow|next week)\b",
+            "",
+            title,
             flags=re.IGNORECASE,
         )
         title = re.sub(
@@ -225,18 +237,166 @@ class RulesProvider:
         del profile
         raw = transcript.strip()
         lowered = raw.lower()
-        is_hi = lang.startswith("hi")
+        is_hi = lang.startswith("hi") or bool(
+            re.search(
+                r"\b(?:hai|hain|kar|karo|kare|mera|meri|mujhe|aaj|kal|kaam|dikha|bana)\b",
+                lowered,
+            )
+        )
         active = [t for t in tasks if t.status != "done"]
 
-        def _match_task(candidates: list[Task]) -> Task | None:
-            for t in candidates:
-                words = [w for w in re.findall(r"[a-z0-9]+", t.title.lower()) if len(w) > 2]
-                if any(w in lowered for w in words):
-                    return t
-            return candidates[0] if candidates else None
+        def result(
+            reply_text: str,
+            actions: list[dict[str, object]] | None = None,
+            **extra: object,
+        ) -> dict[str, object]:
+            return {
+                "reply_text": reply_text,
+                "source": "rules",
+                "actions": actions or [],
+                **extra,
+            }
 
-        if any(k in lowered for k in ("complete", "done", "finish", "mark done", "पूरा", "खत्म", "हो गया")):
-            target = _match_task(active)
+        def match_task(candidates: list[Task]) -> Task | None:
+            explicit_matches = [
+                task for task in candidates if task.title.strip().lower() in lowered
+            ]
+            if len(explicit_matches) == 1:
+                return explicit_matches[0]
+
+            stop_words = {
+                "task",
+                "please",
+                "complete",
+                "finish",
+                "mark",
+                "done",
+                "start",
+                "begin",
+                "update",
+                "change",
+                "edit",
+                "priority",
+                "the",
+                "this",
+                "that",
+                "it",
+                "my",
+                "for",
+                "to",
+            }
+            spoken_words = {
+                word
+                for word in re.findall(r"[a-z0-9]+", lowered)
+                if len(word) > 2 and word not in stop_words
+            }
+            matches: list[tuple[int, Task]] = []
+            for task in candidates:
+                title_words = {
+                    word
+                    for word in re.findall(r"[a-z0-9]+", task.title.lower())
+                    if len(word) > 2
+                }
+                overlap = len(title_words & spoken_words)
+                if overlap:
+                    matches.append((overlap, task))
+            if matches:
+                highest_score = max(score for score, _task in matches)
+                best_matches = [
+                    task for score, task in matches if score == highest_score
+                ]
+                if len(best_matches) == 1:
+                    return best_matches[0]
+
+            if len(candidates) == 1 and any(
+                phrase in lowered
+                for phrase in (
+                    "next task",
+                    "first task",
+                    "this task",
+                    "that task",
+                    "it",
+                    "yeh",
+                    "isko",
+                )
+            ):
+                return candidates[0]
+            return None
+
+        if any(
+            word in lowered
+            for word in ("delete", "remove", "हटा", "मिटा", "सब हट", "delete all")
+        ):
+            return result(
+                "I won't delete anything without a separate confirmation. No changes were made."
+                if not is_hi
+                else "बिना पुष्टि के मैं कुछ नहीं हटाऊँगा। कोई बदलाव नहीं किया गया।",
+                confirmation_required=True,
+            )
+
+        if any(
+            phrase in lowered
+            for phrase in (
+                "list tasks",
+                "show tasks",
+                "my tasks",
+                "what tasks",
+                "tasks dikha",
+                "kaam dikha",
+                "मेरे काम",
+                "कार्य दिखा",
+                "काम दिखा",
+            )
+        ):
+            return result(
+                f"You have {len(active)} active task(s)."
+                if not is_hi
+                else f"आपके {len(active)} सक्रिय काम हैं।",
+                [{"type": "list_tasks"}],
+            )
+
+        if any(
+            phrase in lowered
+            for phrase in (
+                "summary",
+                "summarize",
+                "daily review",
+                "weekly review",
+                "मेरा सारांश",
+                "सारांश",
+            )
+        ):
+            return result(
+                "I'll summarize your tasks."
+                if not is_hi
+                else "मैं आपके कामों का सारांश दे रहा हूँ।",
+                [{"type": "summary"}],
+            )
+
+        if any(
+            phrase in lowered
+            for phrase in (
+                "plan my day",
+                "plan today",
+                "today's plan",
+                "schedule my day",
+                "आज का प्लान",
+                "दिन की योजना",
+                "mera din plan",
+            )
+        ):
+            return result(
+                "I'll prepare today's plan."
+                if not is_hi
+                else "मैं आज का प्लान तैयार कर रहा हूँ।",
+                [{"type": "plan_day"}],
+            )
+
+        if any(
+            word in lowered
+            for word in ("complete", "finish", "mark done", "पूरा", "खत्म", "हो गया")
+        ):
+            target = match_task(active)
             if target is not None:
                 reply = (
                     f"'{target.title}' पूरा कर दिया गया है।"
@@ -246,17 +406,23 @@ class RulesProvider:
                 return {
                     "reply_text": reply,
                     "source": "rules",
-                    "actions": [{"type": "complete_task", "task_id": str(target.id), "title_match": target.title}],
+                    "actions": [
+                        {
+                            "type": "complete_task",
+                            "task_id": str(target.id),
+                            "title_match": target.title,
+                        }
+                    ],
                 }
-            return {
-                "reply_text": "कोई सक्रिय कार्य नहीं मिला।" if is_hi else "No active task found to complete.",
-                "source": "rules",
-                "actions": [],
-            }
+            return result(
+                "Which active task should I complete?"
+                if not is_hi
+                else "कौन सा सक्रिय काम पूरा करूँ?",
+            )
 
-        if any(k in lowered for k in ("start", "begin", "resume", "शुरू")):
+        if any(word in lowered for word in ("start", "begin", "resume", "शुरू")):
             todo_tasks = [t for t in active if t.status == "todo"] or active
-            target = _match_task(todo_tasks)
+            target = match_task(todo_tasks)
             if target is not None:
                 reply = (
                     f"'{target.title}' शुरू कर दिया गया है।"
@@ -266,37 +432,80 @@ class RulesProvider:
                 return {
                     "reply_text": reply,
                     "source": "rules",
-                    "actions": [{"type": "start_task", "task_id": str(target.id), "title_match": target.title}],
+                    "actions": [
+                        {
+                            "type": "start_task",
+                            "task_id": str(target.id),
+                            "title_match": target.title,
+                        }
+                    ],
                 }
-            return {
-                "reply_text": "शुरू करने के लिए कोई कार्य नहीं मिला।" if is_hi else "No task found to start.",
-                "source": "rules",
-                "actions": [],
-            }
+            return result(
+                "Which task should I start?" if not is_hi else "कौन सा काम शुरू करूँ?",
+            )
 
-        if any(k in lowered for k in ("replan", "reschedule", "प्लान")):
-            return {
-                "reply_text": "आपका आज का प्लान अपडेट कर दिया गया है।" if is_hi else "Updated your plan for today.",
-                "source": "rules",
-                "actions": [{"type": "replan"}],
+        if any(word in lowered for word in ("update", "change", "edit", "बदल")):
+            target = match_task(active)
+            priorities = {
+                "urgent": ("urgent", "asap", "तुरंत"),
+                "high": ("high", "उच्च"),
+                "medium": ("medium", "मध्यम"),
+                "low": ("low", "कम"),
             }
+            requested_priority = next(
+                (
+                    priority
+                    for priority, keywords in priorities.items()
+                    if any(keyword in lowered for keyword in keywords)
+                ),
+                None,
+            )
+            if target is not None and requested_priority is not None:
+                return result(
+                    f"I'll update '{target.title}' to {requested_priority} priority."
+                    if not is_hi
+                    else f"मैं '{target.title}' की प्राथमिकता {requested_priority} कर रहा हूँ।",
+                    [
+                        {
+                            "type": "update_task",
+                            "task_id": str(target.id),
+                            "title_match": target.title,
+                            "priority": requested_priority,
+                        }
+                    ],
+                )
+            return result(
+                "Which task and field should I update?"
+                if not is_hi
+                else "कौन सा काम और कौन सी जानकारी बदलनी है?",
+            )
 
-        parsed = self.parse_task(text=raw)
-        reply = (
-            f"नया कार्य जोड़ा गया: '{parsed.title}'।"
-            if is_hi
-            else f"Added task '{parsed.title}'."
+        explicit_create = re.search(
+            r"\b(?:add|create|make)\s+(?:a\s+)?(?:new\s+)?task\b"
+            r"|\bnew task\b|\btask add\b|\btask bana\b|\bremind me to\b|काम जोड़|कार्य जोड़|काम बनाओ|कार्य बनाओ",
+            lowered,
         )
-        return {
-            "reply_text": reply,
-            "source": "rules",
-            "actions": [
-                {
-                    "type": "create_task",
-                    "title": parsed.title,
-                    "priority": parsed.priority,
-                    "estimated_minutes": parsed.estimated_minutes,
-                    "due_date": parsed.due_date.isoformat() if parsed.due_date else None,
-                }
-            ],
-        }
+        if explicit_create:
+            parsed = self.parse_task(text=raw)
+            return result(
+                f"I'll add '{parsed.title}'."
+                if not is_hi
+                else f"मैं '{parsed.title}' जोड़ रहा हूँ।",
+                [
+                    {
+                        "type": "create_task",
+                        "title": parsed.title,
+                        "priority": parsed.priority,
+                        "estimated_minutes": parsed.estimated_minutes,
+                        "due_date": parsed.due_date.isoformat()
+                        if parsed.due_date
+                        else None,
+                    }
+                ],
+            )
+
+        return result(
+            "I didn't change anything. Ask me to add, list, update, or complete one task, plan your day, or summarize your tasks."
+            if not is_hi
+            else "मैंने कोई बदलाव नहीं किया। मुझसे एक काम जोड़ने, देखने, बदलने, पूरा करने, दिन का प्लान बनाने या सारांश देने को कहें।",
+        )

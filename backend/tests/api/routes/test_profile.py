@@ -11,6 +11,7 @@ def test_get_and_update_profile(
     assert resp.status_code == 200
     data = resp.json()
     assert data["daily_capacity_minutes"] == 360
+    assert data["session_minutes"] == 25
     assert data["energy_peak"] == "morning"
     assert data["coaching_tone"] == "calm"
 

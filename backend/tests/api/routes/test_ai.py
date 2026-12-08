@@ -139,7 +139,10 @@ def test_voice_command_create_start_complete(
     create_resp = client.post(
         f"{settings.API_V1_STR}/ai/voice-command",
         headers=normal_user_token_headers,
-        json={"transcript": "Prepare Q3 roadmap 45m urgent", "lang": "en-IN"},
+        json={
+            "transcript": "Add task to Prepare Q3 roadmap 45m urgent",
+            "lang": "en-IN",
+        },
     )
     assert create_resp.status_code == 200
     create_data = create_resp.json()
@@ -171,3 +174,179 @@ def test_voice_command_create_start_complete(
     complete_data = complete_resp.json()
     assert len(complete_data["updated_tasks"]) == 1
     assert complete_data["updated_tasks"][0]["status"] == "done"
+
+
+def test_ambiguous_voice_input_does_not_create_task(
+    client: TestClient, normal_user_token_headers: dict[str, str]
+) -> None:
+    ai_rate_limiter.clear()
+    before = client.get(
+        f"{settings.API_V1_STR}/tasks?page=1&page_size=100",
+        headers=normal_user_token_headers,
+    )
+    assert before.status_code == 200
+    before_count = before.json()["count"]
+
+    response = client.post(
+        f"{settings.API_V1_STR}/ai/voice-command",
+        headers=normal_user_token_headers,
+        json={"transcript": "hello ji hello", "lang": "hi-IN"},
+    )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["actions"] == []
+    assert data["created_tasks"] == []
+    assert data["confirmation_required"] is False
+    assert "कोई बदलाव नहीं" in data["reply_text"]
+
+    after = client.get(
+        f"{settings.API_V1_STR}/tasks?page=1&page_size=100",
+        headers=normal_user_token_headers,
+    )
+    assert after.status_code == 200
+    assert after.json()["count"] == before_count
+    ai_rate_limiter.clear()
+
+
+def test_voice_list_update_plan_summary_and_delete_safety(
+    client: TestClient,
+    normal_user_token_headers: dict[str, str],
+    monkeypatch: object,
+) -> None:
+    from _pytest.monkeypatch import MonkeyPatch
+
+    assert isinstance(monkeypatch, MonkeyPatch)
+    monkeypatch.setattr(settings, "SARVAM_API_KEY", "")
+    ai_rate_limiter.clear()
+    task_response = client.post(
+        f"{settings.API_V1_STR}/tasks/",
+        headers=normal_user_token_headers,
+        json={"title": "Prepare launch plan", "priority": "medium"},
+    )
+    assert task_response.status_code == 201
+
+    list_response = client.post(
+        f"{settings.API_V1_STR}/ai/voice-command",
+        headers=normal_user_token_headers,
+        json={"transcript": "List tasks", "lang": "en-IN"},
+    )
+    assert list_response.status_code == 200
+    assert any(
+        task["title"] == "Prepare launch plan" for task in list_response.json()["tasks"]
+    )
+
+    update_response = client.post(
+        f"{settings.API_V1_STR}/ai/voice-command",
+        headers=normal_user_token_headers,
+        json={
+            "transcript": "Update Prepare launch plan to high priority",
+            "lang": "en-IN",
+        },
+    )
+    assert update_response.status_code == 200
+    updated = update_response.json()["updated_tasks"]
+    assert len(updated) == 1
+    assert updated[0]["priority"] == "high"
+
+    plan_response = client.post(
+        f"{settings.API_V1_STR}/ai/voice-command",
+        headers=normal_user_token_headers,
+        json={"transcript": "Plan my day", "lang": "en-IN"},
+    )
+    assert plan_response.status_code == 200
+    assert plan_response.json()["plan"] is not None
+
+    summary_response = client.post(
+        f"{settings.API_V1_STR}/ai/voice-command",
+        headers=normal_user_token_headers,
+        json={"transcript": "Give me a summary", "lang": "en-IN"},
+    )
+    assert summary_response.status_code == 200
+    assert summary_response.json()["summary"] is not None
+
+    delete_response = client.post(
+        f"{settings.API_V1_STR}/ai/voice-command",
+        headers=normal_user_token_headers,
+        json={
+            "transcript": "Delete Prepare launch plan",
+            "lang": "en-IN",
+        },
+    )
+    assert delete_response.status_code == 200
+    assert delete_response.json()["confirmation_required"] is True
+    assert delete_response.json()["updated_tasks"] == []
+    assert "No changes were made" in delete_response.json()["reply_text"]
+
+    persisted_task = client.get(
+        f"{settings.API_V1_STR}/tasks/{task_response.json()['id']}",
+        headers=normal_user_token_headers,
+    )
+    assert persisted_task.status_code == 200
+    assert persisted_task.json()["title"] == "Prepare launch plan"
+    ai_rate_limiter.clear()
+
+
+def test_hinglish_task_command_and_tts_language(
+    client: TestClient,
+    normal_user_token_headers: dict[str, str],
+    monkeypatch: object,
+) -> None:
+    from _pytest.monkeypatch import MonkeyPatch
+
+    from app.api.routes.ai import _voice_language_for_tts
+
+    assert isinstance(monkeypatch, MonkeyPatch)
+    monkeypatch.setattr(settings, "SARVAM_API_KEY", "")
+    ai_rate_limiter.clear()
+    response = client.post(
+        f"{settings.API_V1_STR}/ai/voice-command",
+        headers=normal_user_token_headers,
+        json={
+            "transcript": "Task bana Prepare my notes 25m urgent",
+            "lang": "auto",
+        },
+    )
+    assert response.status_code == 200
+    created = response.json()["created_tasks"]
+    assert len(created) == 1
+    assert created[0]["title"] == "Prepare my notes"
+    assert created[0]["priority"] == "urgent"
+    assert _voice_language_for_tts("auto", "Mera kaam dikhao") == "hi-IN"
+    ai_rate_limiter.clear()
+
+
+def test_guest_voice_websocket_accepts_text_without_sarvam(
+    client: TestClient,
+) -> None:
+    from app.services.guest_sessions import GUEST_COOKIE_NAME
+
+    ai_rate_limiter.clear()
+    guest_response = client.post(f"{settings.API_V1_STR}/guest/session")
+    assert guest_response.status_code == 200
+    guest_token = client.cookies.get(GUEST_COOKIE_NAME)
+    assert guest_token
+
+    with client.websocket_connect(
+        f"{settings.API_V1_STR}/ai/voice-agent/ws",
+        headers={
+            "origin": settings.FRONTEND_HOST,
+            "cookie": f"{GUEST_COOKIE_NAME}={guest_token}",
+        },
+    ) as websocket:
+        assert websocket.receive_json() == {"type": "state", "state": "idle"}
+        websocket.send_json({"type": "text", "text": "hello ji hello"})
+        assert websocket.receive_json()["type"] == "transcript.final"
+        assert websocket.receive_json() == {"type": "state", "state": "thinking"}
+        result = websocket.receive_json()
+        assert result["type"] == "command.result"
+        assert result["data"]["actions"] == []
+        assert result["data"]["created_tasks"] == []
+        assert websocket.receive_json() == {"type": "state", "state": "idle"}
+
+        websocket.send_json({"type": "start"})
+        error = websocket.receive_json()
+        assert error["type"] == "error"
+        assert "SARVAM_API_KEY" in error["message"]
+        assert websocket.receive_json() == {"type": "state", "state": "error"}
+    ai_rate_limiter.clear()

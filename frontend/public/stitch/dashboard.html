@@ -2,7 +2,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cadence — Developer Workflow Dashboard</title>
-  <link rel="icon" type="image/png" href="../../uploads/image-d05b24.png">
+  <link rel="icon" type="image/png" href="/images/favicon.png">
+  <link rel="stylesheet" href="/stitch/navigation.css">
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script>
     tailwind.config = {
@@ -138,48 +139,55 @@
         inset 0 -4px 10px rgba(22, 53, 153, 0.28),
         inset 0 2px 6px rgba(255, 255, 255, 0.85);
     }
+    .workspace-scrollbar-hidden {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .workspace-scrollbar-hidden::-webkit-scrollbar {
+      display: none;
+    }
   </style>
 </head>
-<body class="cadence-canvas-bg text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+<body class="cadence-canvas-bg text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container h-screen overflow-hidden">
 
-  <div class="min-h-[1024px] flex w-full" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <div class="h-screen min-h-0 flex w-full overflow-hidden">
 
     <!-- Left Navigation Rail -->
-    <aside aria-label="Primary navigation" class="min-h-[1024px] w-20 shrink-0 bg-surface-container-lowest border-r border-outline-variant flex flex-col items-center justify-between py-2xl px-sm z-20" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <aside aria-label="Primary navigation" class="h-screen min-h-0 w-20 shrink-0 bg-surface-container-lowest border-r border-outline-variant flex flex-col items-center justify-between py-2xl px-sm z-20 overflow-hidden">
       <div class="flex flex-col items-center gap-2xl w-full">
         <!-- Brand Mark -->
-        <a href="#home" aria-label="Cadence Home" class="w-11 h-11 rounded-md flex items-center justify-center hover:opacity-95 transition-opacity duration-state-change ease-state-change">
-          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDWZgvqrKZAb3eouiRbclcgW15H_7rPD-1kNVBaIPQ8XvnxAxKRqK72nylGegEyGTC9bh8U54PhW7OhJ8WN1gmkzjGozoJQiUgYgfGwA9Q0MDPdATEze45lGjY-Gvb9dm-g7ZVpLjCipSnlwa9Bk70m0mW_eIWgA_8uF_7PSwXLnvqoKchrJV0TFPJ2YBG-2-Z3e61ClgFM8pKs73-5oFWnTs01b_vj_rHco5PoII49JHBWePgIGE79JdHw" alt="Cadence" class="w-11 h-11 object-contain">
+        <a href="/" aria-label="Cadence Home" class="w-11 h-11 rounded-md flex items-center justify-center hover:opacity-95 transition-opacity duration-state-change ease-state-change">
+          <img src="/images/logo-icon-smartassistant-webflow-template.png" alt="Cadence" class="w-11 h-11 object-contain">
         </a>
 
         <!-- Navigation Icons with Hover Labels -->
         <nav class="flex flex-col items-center gap-md w-full">
-          <a href="#home" aria-current="page" class="group relative w-12 h-12 rounded-md bg-primary-container text-primary flex items-center justify-center transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-accent">
+          <a href="/dashboard" aria-current="page" class="group relative w-12 h-12 rounded-md bg-primary-container text-primary flex items-center justify-center transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-accent">
             <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">home</span>
             <span class="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-state-change ease-state-change absolute left-14 px-md py-xs rounded-full bg-on-surface text-surface-container-lowest font-label text-label-md whitespace-nowrap shadow-md z-30">Home</span>
           </a>
 
-          <a href="#tasks" class="group relative w-12 h-12 rounded-md text-on-surface-variant hover:bg-surface-container-low hover:text-primary flex items-center justify-center transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-accent">
+          <a href="/tasks" class="group relative w-12 h-12 rounded-md text-on-surface-variant hover:bg-surface-container-low hover:text-primary flex items-center justify-center transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-accent">
             <span class="material-symbols-outlined text-[22px]" aria-hidden="true">check_circle</span>
             <span class="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-state-change ease-state-change absolute left-14 px-md py-xs rounded-full bg-on-surface text-surface-container-lowest font-label text-label-md whitespace-nowrap shadow-md z-30">Tasks</span>
           </a>
 
-          <a href="#planner" class="group relative w-12 h-12 rounded-md text-on-surface-variant hover:bg-surface-container-low hover:text-primary flex items-center justify-center transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-accent">
+          <a href="/planner" class="group relative w-12 h-12 rounded-md text-on-surface-variant hover:bg-surface-container-low hover:text-primary flex items-center justify-center transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-accent">
             <span class="material-symbols-outlined text-[22px]" aria-hidden="true">calendar_month</span>
             <span class="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-state-change ease-state-change absolute left-14 px-md py-xs rounded-full bg-on-surface text-surface-container-lowest font-label text-label-md whitespace-nowrap shadow-md z-30">Planner</span>
           </a>
 
-          <a href="#insights" class="group relative w-12 h-12 rounded-md text-on-surface-variant hover:bg-surface-container-low hover:text-primary flex items-center justify-center transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-accent">
+          <a href="/insights" class="group relative w-12 h-12 rounded-md text-on-surface-variant hover:bg-surface-container-low hover:text-primary flex items-center justify-center transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-accent">
             <span class="material-symbols-outlined text-[22px]" aria-hidden="true">bar_chart</span>
             <span class="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-state-change ease-state-change absolute left-14 px-md py-xs rounded-full bg-on-surface text-surface-container-lowest font-label text-label-md whitespace-nowrap shadow-md z-30">Insights</span>
           </a>
 
-          <button type="button" id="rail-assistant-btn" class="group relative w-12 h-12 rounded-md text-on-surface-variant hover:bg-surface-container-low hover:text-primary flex items-center justify-center transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-accent" aria-label="Assistant">
+          <a href="/assistant" class="group relative w-12 h-12 rounded-md text-on-surface-variant hover:bg-surface-container-low hover:text-primary flex items-center justify-center transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-accent" aria-label="Assistant">
             <span class="material-symbols-outlined text-[22px]" aria-hidden="true">auto_awesome</span>
             <span class="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-state-change ease-state-change absolute left-14 px-md py-xs rounded-full bg-on-surface text-surface-container-lowest font-label text-label-md whitespace-nowrap shadow-md z-30">Assistant</span>
-          </button>
+          </a>
 
-          <a href="#settings" class="group relative w-12 h-12 rounded-md text-on-surface-variant hover:bg-surface-container-low hover:text-primary flex items-center justify-center transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-accent">
+          <a href="/settings" class="group relative w-12 h-12 rounded-md text-on-surface-variant hover:bg-surface-container-low hover:text-primary flex items-center justify-center transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-accent">
             <span class="material-symbols-outlined text-[22px]" aria-hidden="true">settings</span>
             <span class="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-state-change ease-state-change absolute left-14 px-md py-xs rounded-full bg-on-surface text-surface-container-lowest font-label text-label-md whitespace-nowrap shadow-md z-30">Settings</span>
           </a>
@@ -188,20 +196,20 @@
 
       <!-- Bottom Orb Avatar Button -->
       <div class="group relative flex items-center justify-center">
-        <button type="button" id="rail-orb-toggle" aria-label="Toggle Cadence Assistant" aria-expanded="true" class="w-11 h-11 rounded-full cadence-orb transition-transform duration-state-change ease-state-change hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-accent focus-visible:ring-offset-2"></button>
+        <button type="button" id="rail-orb-toggle" aria-label="Toggle Cadence Assistant" aria-expanded="false" class="w-11 h-11 rounded-full cadence-orb transition-transform duration-state-change ease-state-change hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-accent focus-visible:ring-offset-2"></button>
         <span class="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-state-change ease-state-change absolute left-14 px-md py-xs rounded-full bg-on-surface text-surface-container-lowest font-label text-label-md whitespace-nowrap shadow-md z-30">Open Assistant</span>
       </div>
     </aside>
 
     <!-- Center Workspace -->
-    <main class="flex-1 min-w-0 px-3xl py-2xl flex flex-col gap-2xl">
+    <main class="h-screen min-h-0 flex-1 min-w-0 overflow-y-auto overscroll-contain workspace-scrollbar-hidden px-3xl py-2xl flex flex-col gap-2xl">
 
       <!-- Top Bar & Hero Headline -->
       <header class="flex flex-col gap-lg">
         <div class="flex items-center justify-between gap-lg">
           <!-- Prominent Greeting -->
           <div class="flex items-center gap-md">
-            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDd7zoz-JMfaamGAksNEfUfUEmEPPeBM3LFHAL6vxBE-6zKvRVqf-sHFXtrAx6XmHOnOXdFi2Ci_Bcv7XX0GU0TNClqnQQrm3RZ6OpUdVOvvHT-H9Z4HNFABMZSVXqHfLoiCx-tLs10fFmZnkIRCvOJisDkJzRToW1WX44iSkfNNPVsu8Ue4__sa42qGI_CzEncOA-2U_uW4cFUbA5WftSFFbALyRgi-1_U-2-7cFShyNaWztM" alt="Priya" class="w-10 h-10 rounded-full object-cover border border-outline-variant shadow-sm">
+            <span role="img" aria-label="Priya" class="inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full border border-outline-variant bg-primary-container font-title text-title-md text-primary shadow-sm">P</span>
             <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Good morning, Priya</span>
           </div>
 
@@ -597,9 +605,7 @@
             <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Saved</span>
           </header>
 
-          <textarea id="quick-notes-input" aria-label="Quick notes scratchpad for code snippets and to-dos" rows="3" class="w-full rounded-md bg-surface-container-low border border-outline-variant p-lg font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-violet-accent focus:ring-2 focus:ring-primary-container focus:outline-none resize-none">// TODO: Memoize timeline selector before deploy
-git rebase -i origin/main --autosquash
-• Verify webhook retry backoff in staging logs</textarea>
+          <textarea id="quick-notes-input" aria-label="Quick notes scratchpad for code snippets and to-dos" rows="3" class="w-full rounded-md bg-surface-container-low border border-outline-variant p-lg font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-violet-accent focus:ring-2 focus:ring-primary-container focus:outline-none resize-none"></textarea>
 
           <!-- Dynamic Context-Specific Agentic Suggestions -->
           <div class="flex flex-col gap-xs pt-xs border-t border-outline-variant">
@@ -607,18 +613,7 @@ git rebase -i origin/main --autosquash
               <span class="font-label text-label-sm" data-design-text-token="label-sm">Suggested executions from your notes</span>
             </div>
             <div id="notes-suggestions" class="flex flex-wrap items-center gap-xs">
-              <button type="button" data-note-task="Memoize timeline selector before deploy" class="note-exec-btn inline-flex items-center gap-xs px-md py-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm hover:bg-violet-soft transition-colors duration-state-change ease-state-change">
-                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">add_task</span>
-                <span data-design-text-token="label-sm">Create task: Memoize selector</span>
-              </button>
-              <button type="button" data-agent-prompt="Run git rebase pre-check on origin/main" class="agent-action-btn inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface-container-low border border-outline-variant text-on-surface font-label text-label-sm hover:bg-primary-container hover:text-on-primary-container transition-colors duration-state-change ease-state-change">
-                <span class="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">terminal</span>
-                <span data-design-text-token="label-sm">Check rebase status</span>
-              </button>
-              <button type="button" data-agent-prompt="Inspect staging webhook retry backoff logs" class="agent-action-btn inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface-container-low border border-outline-variant text-on-surface font-label text-label-sm hover:bg-primary-container hover:text-on-primary-container transition-colors duration-state-change ease-state-change">
-                <span class="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">manage_search</span>
-                <span data-design-text-token="label-sm">Inspect staging logs</span>
-              </button>
+              <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Add a note to see suggestions.</span>
             </div>
           </div>
         </article>
@@ -628,7 +623,7 @@ git rebase -i origin/main --autosquash
     </main>
 
     <!-- Right Collapsible Assistant Panel (320px) -->
-    <aside id="assistant-panel" aria-label="Cadence AI Assistant" class="min-h-[1024px] w-[320px] shrink-0 bg-surface-container-lowest border-l border-outline-variant p-xl flex flex-col justify-between gap-lg transition-all duration-surface-enter ease-surface-enter" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <aside id="assistant-panel" aria-label="Cadence AI Assistant" aria-hidden="true" inert class="assistant-panel-collapsed h-screen min-h-0 w-[320px] shrink-0 bg-surface-container-lowest border-l border-outline-variant p-xl flex flex-col justify-between gap-lg transition-all duration-surface-enter ease-surface-enter overflow-hidden">
       <!-- Top Header & Greeting -->
       <div class="flex flex-col gap-lg">
         <div class="flex items-center justify-between">
@@ -682,7 +677,7 @@ git rebase -i origin/main --autosquash
       </div>
 
       <!-- Chat Thread -->
-      <div id="chat-thread" class="flex-1 flex flex-col justify-end gap-md overflow-y-auto py-sm">
+      <div id="chat-thread" class="flex-1 min-h-0 flex flex-col justify-end gap-md overflow-y-auto py-sm">
         <!-- User Bubble in Solid Violet -->
         <div class="self-end max-w-[85%] rounded-lg rounded-br-sm bg-primary text-on-primary px-lg py-md">
           <p class="font-body text-body-md" data-design-text-token="body-md">Move my 3 PM prep if my morning sync runs long.</p>
@@ -727,12 +722,9 @@ git rebase -i origin/main --autosquash
 
   </div>
 
+  <script src="/stitch/assistant-panel.js"></script>
   <script>
     (function () {
-      var panel = document.getElementById('assistant-panel');
-      var collapseBtn = document.getElementById('collapse-assistant-btn');
-      var orbToggle = document.getElementById('rail-orb-toggle');
-      var railAssistantBtn = document.getElementById('rail-assistant-btn');
       var openPill = document.getElementById('open-assistant-pill');
       var chatThread = document.getElementById('chat-thread');
       var assistantForm = document.getElementById('assistant-form');
@@ -740,55 +732,9 @@ git rebase -i origin/main --autosquash
       var commandForm = document.getElementById('command-form');
       var commandInput = document.getElementById('command-input');
 
-      function setPanelOpen(isOpen) {
-        if (!panel) return;
-        if (isOpen) {
-          panel.classList.remove('hidden');
-          if (openPill) {
-            openPill.classList.add('hidden');
-            openPill.classList.remove('inline-flex');
-          }
-          if (orbToggle) orbToggle.setAttribute('aria-expanded', 'true');
-        } else {
-          panel.classList.add('hidden');
-          if (openPill) {
-            openPill.classList.remove('hidden');
-            openPill.classList.add('inline-flex');
-          }
-          if (orbToggle) orbToggle.setAttribute('aria-expanded', 'false');
-        }
-      }
-
-      if (collapseBtn) {
-        collapseBtn.addEventListener('click', function () {
-          setPanelOpen(false);
-        });
-      }
-
-      if (orbToggle) {
-        orbToggle.addEventListener('click', function () {
-          var isHidden = panel.classList.contains('hidden');
-          setPanelOpen(isHidden);
-        });
-      }
-
-      if (railAssistantBtn) {
-        railAssistantBtn.addEventListener('click', function () {
-          setPanelOpen(true);
-          if (assistantInput) assistantInput.focus();
-        });
-      }
-
-      if (openPill) {
-        openPill.addEventListener('click', function () {
-          setPanelOpen(true);
-          if (assistantInput) assistantInput.focus();
-        });
-      }
-
       function appendUserMessage(text) {
         if (!text || !chatThread) return;
-        setPanelOpen(true);
+        window.CadenceAssistantPanel.setPanelOpen(true);
         var bubble = document.createElement('div');
         bubble.className = 'self-end max-w-[85%] rounded-lg rounded-br-sm bg-primary text-on-primary px-lg py-md';
         var p = document.createElement('p');
@@ -926,6 +872,10 @@ git rebase -i origin/main --autosquash
       if (quickNotesInput && notesSuggestions) {
         quickNotesInput.addEventListener('input', function () {
           var val = quickNotesInput.value.toLowerCase();
+          if (!val.trim()) {
+            notesSuggestions.innerHTML = '<span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Add a note to see suggestions.</span>';
+            return;
+          }
           var chips = [];
           if (val.indexOf('todo') !== -1 || val.indexOf('memoize') !== -1) {
             chips.push('<button type="button" data-note-task="Memoize timeline selector before deploy" class="note-exec-btn inline-flex items-center gap-xs px-md py-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm hover:bg-violet-soft transition-colors duration-state-change ease-state-change"><span class="material-symbols-outlined text-[14px]" aria-hidden="true">add_task</span><span data-design-text-token="label-sm">Create task: Memoize selector</span></button>');

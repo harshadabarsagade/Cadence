@@ -67,22 +67,7 @@ function OnboardingPage() {
   const [coachingTone, setCoachingTone] = useState<CoachingTone>("calm")
   const [starterTasks, setStarterTasks] = useState<
     (StarterTaskPreview & { selected: boolean })[]
-  >([
-    {
-      title: "Plan top 3 priorities for today",
-      estimated_minutes: 30,
-      priority: "high",
-      category: "Planning",
-      selected: true,
-    },
-    {
-      title: "Deep focus block on main project",
-      estimated_minutes: 60,
-      priority: "high",
-      category: "Deep Work",
-      selected: true,
-    },
-  ])
+  >([])
   const [saving, setSaving] = useState(false)
 
   useEffect(() => {
@@ -100,7 +85,7 @@ function OnboardingPage() {
       setSessionMinutes(draft.session_minutes)
       setCoachingTone(draft.coaching_tone)
       setStarterTasks(
-        draft.starter_tasks.map((t) => ({ ...t, selected: true })),
+        draft.starter_tasks.map((t) => ({ ...t, selected: false })),
       )
       return
     }
@@ -138,7 +123,7 @@ function OnboardingPage() {
       setDailyCapacityMinutes(res.daily_capacity_minutes)
       setSessionMinutes(res.session_minutes)
       setCoachingTone(res.coaching_tone)
-      setStarterTasks(res.starter_tasks.map((t) => ({ ...t, selected: true })))
+      setStarterTasks(res.starter_tasks.map((t) => ({ ...t, selected: false })))
       toast.success(`Extracted via ${res.source}`)
     } catch {
       toast.error("Extraction failed")
@@ -489,6 +474,12 @@ function OnboardingPage() {
                 </p>
               </div>
               <div className="space-y-2.5">
+                {starterTasks.length === 0 && (
+                  <p className="text-sm text-muted-foreground">
+                    No task suggestions yet. You can finish setup with an empty
+                    Today queue and add tasks whenever you are ready.
+                  </p>
+                )}
                 {starterTasks.map((task, idx) => (
                   <div
                     key={`${task.title}-${idx}`}

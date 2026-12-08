@@ -166,8 +166,8 @@ export function VoiceAgentBar() {
           onChange={(e) => setTranscript(e.target.value)}
           placeholder={
             lang === "hi-IN"
-              ? 'बोलें या लिखें (जैसे "नया टास्क जोड़ें: रिपोर्ट भेजना")'
-              : 'Speak or type a command (e.g. "Add Q3 review 30m high" or "Complete roadmap")'
+              ? "बोलकर बताएं या यहां लिखें"
+              : "Speak your request or type it here"
           }
           className="h-8 bg-background text-sm"
         />

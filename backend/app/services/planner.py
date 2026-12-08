@@ -173,7 +173,7 @@ def build_daily_plan(
 
     scored.sort(key=lambda item: (-item[0], item[1], item[2]))
 
-    session_len = max(5, profile.session_minutes or 45)
+    session_len = max(5, profile.session_minutes or 25)
     remaining = effective_capacity
     blocks: list[PlannedBlock] = []
     at_risk: list[AtRiskTask] = []

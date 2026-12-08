@@ -527,20 +527,30 @@ function formatCounterNumber(counterValue, counterDecimals, counterFormatType) {
   const errEl = document.getElementById("cadence-gf-err");
   let selectedRole = "developer";
 
-  // Switch all Log in AND Get familiar buttons/links to Dashboard once personalized
-  var hasSession = Boolean(localStorage.getItem("access_token"));
-  if (hasSession) {
-    document.querySelectorAll("a").forEach(function(a){
-      var label = a.querySelector(".control_group div");
-      var txt = (label ? label.textContent : a.textContent).trim();
-      if (txt === "Log in" || txt === "Get familiar") {
-        if (label) label.textContent = "Dashboard";
-        else a.textContent = "Dashboard";
-        a.setAttribute("href", "/dashboard");
-        a.removeAttribute("data-cadence-get-familiar");
-      }
+  document.querySelectorAll("a").forEach(function(a){
+    var label = a.querySelector(".control_group div");
+    var txt = (label ? label.textContent : a.textContent).trim();
+    if (txt === "Log in") {
+      a.addEventListener("click", function(e){
+        e.preventDefault();
+        window.location.assign("/landing-pages/coming-soon.html");
+      });
+    }
+  });
+
+  fetch("/api/v1/guest/session", { credentials: "same-origin" })
+    .then(function(response){
+      if (!response.ok) throw new Error("Guest session check failed: " + response.status);
+      return response.json();
+    })
+    .then(function(result){
+      if (!result.authenticated) return;
+      localStorage.setItem("cadence_guest_session", "1");
+      window.top.location.replace("/dashboard");
+    })
+    .catch(function(error){
+      console.error("Could not check the guest session.", error);
     });
-  }
 
   document.querySelectorAll("[data-cadence-get-familiar]").forEach(function(el){
     el.addEventListener("click", function(e){
@@ -549,6 +559,11 @@ function formatCounterNumber(counterValue, counterDecimals, counterFormatType) {
       nameEl.focus();
     });
   });
+
+  if (new URLSearchParams(window.location.search).get("cadenceGetFamiliar") === "1") {
+    overlay.classList.add("open");
+    nameEl.focus();
+  }
 
   closeBtn.addEventListener("click", function(){ overlay.classList.remove("open"); });
   overlay.addEventListener("click", function(e){ if (e.target === overlay) overlay.classList.remove("open"); });
@@ -585,87 +600,79 @@ function formatCounterNumber(counterValue, counterDecimals, counterFormatType) {
 
   async function enterDashboard(skip) {
     submitBtn.disabled = true;
+    skipBtn.disabled = true;
     submitBtn.textContent = "Preparing dashboard...";
     errEl.style.display = "none";
-    var name = (nameEl.value || "").trim() || "Friend";
+    var name = (nameEl.value || "").trim();
     var work = (workEl.value || "").trim() || ("Working as a " + selectedRole);
     try {
-      // 1. Extract profile preview
-      var extract = null;
-      try {
-        var r1 = await fetch("/api/v1/profile/extract-preview", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: work, lang: langEl.value || "en-IN" })
-        });
-        if (r1.ok) extract = await r1.json();
-      } catch(_) {}
-
-      // 2. Ensure instant per-user token (no signup wall)
-      if (!localStorage.getItem("access_token")) {
-        var uid = Math.random().toString(36).slice(2, 10);
-        var email = "user_" + uid + "@cadence.app";
-        var pwd = "Cadence@" + uid + "99";
-        var suRes = await fetch("/api/v1/users/signup", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email: email, password: pwd, full_name: name })
-        });
-        if (!suRes.ok) {
-          throw new Error("Signup failed: " + suRes.status);
-        }
-        var body = new URLSearchParams({ username: email, password: pwd });
-        var tokRes = await fetch("/api/v1/login/access-token", {
-          method: "POST",
-          headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          body: body.toString()
-        });
-        if (!tokRes.ok) {
-          throw new Error("Session failed: " + tokRes.status);
-        }
-        var tok = await tokRes.json();
-        localStorage.setItem("access_token", tok.access_token);
+      var sessionResponse = await fetch("/api/v1/guest/session", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ full_name: name || null })
+      });
+      if (!sessionResponse.ok) {
+        throw new Error("Guest session failed: " + sessionResponse.status);
       }
+      localStorage.removeItem("access_token");
+      localStorage.setItem("cadence_guest_session", "1");
 
-      // 3. Save profile directly & mark onboarding complete
-      var token = localStorage.getItem("access_token");
-      if (token) {
-        var draft = (extract && extract.draft) ? extract.draft : {};
-        await fetch("/api/v1/profile", {
+      if (!skip) {
+        var draft = {};
+        if (workEl.value.trim()) {
+          var extractResponse = await fetch("/api/v1/profile/extract", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name: name || undefined, role: selectedRole, text: workEl.value.trim() })
+          });
+          if (!extractResponse.ok) {
+            throw new Error("Profile suggestions failed: " + extractResponse.status);
+          }
+          draft = await extractResponse.json();
+        }
+        var profileResponse = await fetch("/api/v1/profile", {
           method: "PUT",
-          headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            role: selectedRole,
-            about_text: work,
+            role: draft.role || selectedRole,
+            about_text: workEl.value.trim() || null,
             goals: draft.goals || [],
-            focus_categories: draft.focus_categories || ["coding"],
+            focus_categories: draft.focus_categories || [],
+            work_days: draft.work_days || [0, 1, 2, 3, 4],
+            work_start: draft.work_start || "09:00",
+            work_end: draft.work_end || "18:00",
+            daily_capacity_minutes: draft.daily_capacity_minutes || 360,
+            energy_peak: draft.energy_peak || "morning",
+            session_minutes: draft.session_minutes || 25,
+            coaching_tone: draft.coaching_tone || "calm",
             onboarding_completed: true
           })
         });
-        // Seed initial personalized tasks via Sarvam AI / Rules voice-command so dashboard is populated
-        try {
-          await fetch("/api/v1/ai/voice-command", {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
-            body: JSON.stringify({
-              transcript: "Create 2 starter tasks for today based on: " + work,
-              lang: langEl.value || "en-IN"
-            })
-          });
-        } catch(_) {}
+        if (!profileResponse.ok) {
+          throw new Error("Profile save failed: " + profileResponse.status);
+        }
       }
       if ("speechSynthesis" in window) {
-        try {
-          var u = new SpeechSynthesisUtterance("Welcome " + name + ". Your personalized Cadence dashboard is ready.");
-          u.lang = langEl.value || "en-IN";
-          window.speechSynthesis.speak(u);
-        } catch(_) {}
+        if (name) {
+          try {
+            var u = new SpeechSynthesisUtterance("Welcome " + name + ". Your personalized Cadence dashboard is ready.");
+            u.lang = langEl.value || "en-IN";
+            window.speechSynthesis.speak(u);
+          } catch (speechError) {
+            console.error("Could not play the welcome message.", speechError);
+          }
+        }
       }
-      window.location.href = "/dashboard";
+      window.top.location.assign("/dashboard");
     } catch (e) {
-      errEl.textContent = "Could not connect to server. Please try again.";
+      console.error("Could not start the guest workspace.", e);
+      errEl.textContent = e instanceof Error ? e.message : "Could not connect to server. Please try again.";
       errEl.style.display = "block";
       submitBtn.disabled = false;
+      skipBtn.disabled = false;
       submitBtn.textContent = "Continue to Dashboard";
     }
   }

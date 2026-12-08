@@ -1,559 +1,514 @@
 import { createFileRoute } from "@tanstack/react-router"
-import {
-  CheckCircle2,
-  CheckSquare,
-  LayoutGrid,
-  List,
-  Pencil,
-  Play,
-  Plus,
-  Search,
-  Trash2,
-} from "lucide-react"
-import { useMemo, useState } from "react"
+import { useMemo, useState, type FormEvent } from "react"
 
-import type { ProjectPublic, TaskPublic } from "@/client"
-import {
-  formatDueDate,
-  formatEstimate,
-  PRIORITY_META,
-  PRIORITY_OPTIONS,
-  PriorityBadge,
-  STATUS_META,
-} from "@/components/Tasks/PriorityBadge"
+import type { TaskPublic } from "@/client"
 import { TaskDrawer } from "@/components/Tasks/TaskDrawer"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-} from "@/components/ui/select"
 import {
   type TaskPriorityValue,
   type TaskStatusValue,
   useCompleteTask,
-  useDeleteTask,
+  useCreateTask,
   useProjects,
-  useStartTask,
   useTasks,
-  useUpdateTaskPriority,
+  useUpdateTask,
 } from "@/hooks/useTasks"
-import { cn } from "@/lib/utils"
 
-type TaskSearchParams = {
-  q?: string
-}
+type PriorityFilter = "all" | "high" | "medium" | "low"
+type TaskView = "list" | "kanban"
 
-export const Route = createFileRoute("/_layout/tasks")({
-  validateSearch: (search: Record<string, unknown>): TaskSearchParams => ({
-    q: typeof search.q === "string" ? search.q : undefined,
-  }),
-  component: TasksPage,
-  head: () => ({
-    meta: [
-      {
-        title: "Tasks - Cadence",
-      },
-    ],
-  }),
-})
-
-const STATUS_FILTERS: { label: string; value: TaskStatusValue | "all" }[] = [
-  { label: "All", value: "all" },
-  { label: "To do", value: "todo" },
-  { label: "In progress", value: "in_progress" },
-  { label: "Done", value: "done" },
+const priorityOptions: {
+  value: PriorityFilter
+  label: string
+}[] = [
+  { value: "all", label: "All" },
+  { value: "high", label: "High" },
+  { value: "medium", label: "Medium" },
+  { value: "low", label: "Low" },
 ]
 
-const PRIORITY_FILTERS: { label: string; value: TaskPriorityValue | "all" }[] =
-  [
-    { label: "All priorities", value: "all" },
-    { label: "Urgent", value: "urgent" },
-    { label: "High", value: "high" },
-    { label: "Medium", value: "medium" },
-    { label: "Low", value: "low" },
-  ]
-
-const BOARD_COLUMNS: { status: TaskStatusValue; label: string }[] = [
-  { status: "todo", label: "To do" },
-  { status: "in_progress", label: "In progress" },
+const columns: { status: TaskStatusValue; label: string }[] = [
+  { status: "todo", label: "To Do" },
+  { status: "in_progress", label: "In Progress" },
   { status: "done", label: "Done" },
 ]
 
+function priorityRank(priority?: string): number {
+  switch (priority) {
+    case "urgent":
+      return 4
+    case "high":
+      return 3
+    case "medium":
+      return 2
+    case "low":
+      return 1
+    default:
+      return 0
+  }
+}
+
+function matchesPriority(task: TaskPublic, filter: PriorityFilter): boolean {
+  if (filter === "all") return true
+  if (filter === "high") {
+    return task.priority === "high" || task.priority === "urgent"
+  }
+  return task.priority === filter
+}
+
+function getTaskStatus(task: TaskPublic): TaskStatusValue {
+  if (task.status === "done" || task.status === "in_progress") {
+    return task.status
+  }
+  return "todo"
+}
+
+function statusLabel(status: TaskStatusValue): string {
+  if (status === "done") return "Done"
+  if (status === "in_progress") return "In Progress"
+  return "To Do"
+}
+
+function priorityLabel(priority?: string): string {
+  return priority
+    ? `${priority.charAt(0).toUpperCase()}${priority.slice(1)}`
+    : "Medium"
+}
+
+function priorityClass(priority?: string): string {
+  if (priority === "urgent" || priority === "high") {
+    return "bg-error-container text-on-error-container"
+  }
+  if (priority === "medium") {
+    return "bg-warning-container text-on-warning-container"
+  }
+  return "bg-primary-container text-on-primary-container"
+}
+
+function dueLabel(task: TaskPublic): string {
+  if (!task.due_date) {
+    return task.estimated_minutes
+      ? `${task.estimated_minutes} minutes`
+      : "No estimate"
+  }
+  const date = new Date(task.due_date)
+  if (!Number.isFinite(date.getTime())) return "Due date unavailable"
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  const due = new Date(date)
+  due.setHours(0, 0, 0, 0)
+  const difference = Math.round((due.getTime() - today.getTime()) / 86_400_000)
+  const dueText =
+    difference === 0
+      ? "Due today"
+      : difference === 1
+        ? "Due tomorrow"
+        : date.toLocaleDateString(undefined, { month: "short", day: "numeric" })
+  return task.estimated_minutes
+    ? `${dueText} · ${task.estimated_minutes}m`
+    : dueText
+}
+
+export const Route = createFileRoute("/_layout/tasks")({
+  component: TasksPage,
+  head: () => ({ meta: [{ title: "Tasks - Cadence" }] }),
+})
+
 function TasksPage() {
-  const { q: initialQ } = Route.useSearch()
-  const [statusFilter, setStatusFilter] = useState<TaskStatusValue | "all">(
-    "all",
-  )
-  const [priorityFilter, setPriorityFilter] = useState<
-    TaskPriorityValue | "all"
-  >("all")
-  const [searchQuery, setSearchQuery] = useState(initialQ ?? "")
-  const [viewMode, setViewMode] = useState<"list" | "board">("list")
+  const [view, setView] = useState<TaskView>("list")
+  const [priorityFilter, setPriorityFilter] = useState<PriorityFilter>("all")
+  const [sortDescending, setSortDescending] = useState(true)
+  const [title, setTitle] = useState("")
+  const [newPriority, setNewPriority] = useState<TaskPriorityValue>("medium")
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [editingTask, setEditingTask] = useState<TaskPublic | null>(null)
-
-  const { data: tasksData, isLoading } = useTasks({
-    status: statusFilter === "all" ? undefined : statusFilter,
-    priority: priorityFilter === "all" ? undefined : priorityFilter,
-    q: searchQuery.trim() || undefined,
-    page_size: 100,
-  })
-  const { data: projectsData } = useProjects()
-
-  const startTask = useStartTask()
+  const [actionError, setActionError] = useState("")
+  const tasksQuery = useTasks({ page_size: 100 })
+  const projectsQuery = useProjects()
+  const createTask = useCreateTask()
   const completeTask = useCompleteTask()
-  const deleteTask = useDeleteTask()
-  const updatePriority = useUpdateTaskPriority()
+  const updateTask = useUpdateTask()
+  const tasks = tasksQuery.data?.data ?? []
 
-  const projectMap = useMemo(() => {
-    const map = new Map<string, ProjectPublic>()
-    for (const p of projectsData?.data ?? []) {
-      map.set(p.id, p)
-    }
-    return map
-  }, [projectsData])
+  const projectNames = useMemo(() => {
+    return new Map(
+      (projectsQuery.data?.data ?? []).map((project) => [
+        project.id,
+        project.name,
+      ]),
+    )
+  }, [projectsQuery.data])
 
-  const tasks = tasksData?.data ?? []
+  const visibleTasks = useMemo(() => {
+    return tasks
+      .filter((task) => matchesPriority(task, priorityFilter))
+      .slice()
+      .sort((left, right) => {
+        const difference =
+          priorityRank(right.priority) - priorityRank(left.priority)
+        return sortDescending ? difference : -difference
+      })
+  }, [priorityFilter, sortDescending, tasks])
 
-  const openCreateDrawer = () => {
-    setEditingTask(null)
-    setDrawerOpen(true)
-  }
+  const activeCount = tasks.filter((task) => task.status !== "done").length
+  const completedCount = tasks.length - activeCount
 
   const openEditDrawer = (task: TaskPublic) => {
     setEditingTask(task)
     setDrawerOpen(true)
   }
 
+  const addTask = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const taskTitle = title.trim()
+    if (!taskTitle || createTask.isPending) return
+    setActionError("")
+    try {
+      await createTask.mutateAsync({
+        title: taskTitle,
+        priority: newPriority,
+        status: "todo",
+      })
+      setTitle("")
+    } catch (error) {
+      setActionError(
+        error instanceof Error ? error.message : "Could not create the task.",
+      )
+    }
+  }
+
+  const toggleTask = async (task: TaskPublic) => {
+    setActionError("")
+    try {
+      if (task.status === "done") {
+        await updateTask.mutateAsync({
+          id: task.id,
+          body: { status: "todo" },
+        })
+      } else {
+        await completeTask.mutateAsync(task.id)
+      }
+    } catch (error) {
+      setActionError(
+        error instanceof Error ? error.message : "Could not update the task.",
+      )
+    }
+  }
+
+  const loading = tasksQuery.isLoading || projectsQuery.isLoading
+  const requestError = tasksQuery.error || projectsQuery.error
+
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="font-serif text-[32px] md:text-[40px] leading-tight tracking-tight text-foreground">
-            Tasks
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            {tasksData
-              ? `${tasksData.count} ${tasksData.count === 1 ? "task" : "tasks"}`
-              : "Organize work by due date, estimate, and priority."}
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2 self-start sm:self-auto">
-          <div className="inline-flex items-center rounded-[8px] border border-border bg-card p-0.5">
+    <div className="flex flex-col gap-2xl">
+      <header className="flex flex-col gap-lg">
+        <div className="flex flex-wrap items-end justify-between gap-lg">
+          <div className="flex flex-col gap-xs">
+            <h1 className="font-display text-display-lg text-on-surface text-balance">
+              Tasks &amp; <span className="text-primary">deliverables.</span>
+            </h1>
+            <p className="font-body text-body-lg text-on-surface-variant">
+              {activeCount} active items · {completedCount} completed
+            </p>
+          </div>
+          <div
+            className="inline-flex items-center gap-xs rounded-full border border-outline-variant bg-surface-container-lowest p-xs shadow-sm"
+            role="group"
+            aria-label="Task view switcher"
+          >
             <button
               type="button"
-              onClick={() => setViewMode("list")}
-              className={cn(
-                "inline-flex items-center gap-1.5 rounded-[6px] px-2.5 py-1.5 text-xs font-medium transition-colors duration-150",
-                viewMode === "list"
-                  ? "bg-accent-soft text-primary"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
+              aria-pressed={view === "list"}
+              onClick={() => setView("list")}
+              className={`inline-flex items-center gap-xs rounded-full px-lg py-sm font-label text-label-md transition-colors ${
+                view === "list"
+                  ? "bg-primary text-on-primary"
+                  : "text-on-surface-variant hover:bg-surface-container-low hover:text-primary"
+              }`}
             >
-              <List className="size-3.5" strokeWidth={1.5} />
-              List
+              <span className="material-symbols-outlined text-[18px]">
+                view_list
+              </span>
+              List view
             </button>
             <button
               type="button"
-              onClick={() => setViewMode("board")}
-              className={cn(
-                "inline-flex items-center gap-1.5 rounded-[6px] px-2.5 py-1.5 text-xs font-medium transition-colors duration-150",
-                viewMode === "board"
-                  ? "bg-accent-soft text-primary"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
+              aria-pressed={view === "kanban"}
+              onClick={() => setView("kanban")}
+              className={`inline-flex items-center gap-xs rounded-full px-lg py-sm font-label text-label-md transition-colors ${
+                view === "kanban"
+                  ? "bg-primary text-on-primary"
+                  : "text-on-surface-variant hover:bg-surface-container-low hover:text-primary"
+              }`}
             >
-              <LayoutGrid className="size-3.5" strokeWidth={1.5} />
-              Board
+              <span className="material-symbols-outlined text-[18px]">
+                view_kanban
+              </span>
+              Kanban board
             </button>
           </div>
-
-          <Button
-            type="button"
-            onClick={openCreateDrawer}
-            className="rounded-[8px]"
-          >
-            <Plus className="size-4" strokeWidth={1.5} />
-            <span>New task</span>
-          </Button>
-        </div>
-      </div>
-
-      {/* Filter bar */}
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-wrap items-center gap-2">
-          {STATUS_FILTERS.map((f) => (
-            <button
-              key={f.value}
-              type="button"
-              onClick={() => setStatusFilter(f.value)}
-              className={cn(
-                "rounded-[8px] border px-3 py-1.5 text-xs font-medium transition-colors duration-150",
-                statusFilter === f.value
-                  ? "border-primary/20 bg-accent-soft text-primary"
-                  : "border-border bg-card text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {f.label}
-            </button>
-          ))}
-
-          <span className="hidden sm:inline-block h-4 w-px bg-border mx-1" />
-
-          {PRIORITY_FILTERS.map((f) => (
-            <button
-              key={f.value}
-              type="button"
-              onClick={() => setPriorityFilter(f.value)}
-              className={cn(
-                "inline-flex items-center gap-1.5 rounded-[8px] border px-2.5 py-1.5 text-xs font-medium transition-colors duration-150",
-                priorityFilter === f.value
-                  ? "border-primary/20 bg-accent-soft text-primary"
-                  : "border-border bg-card text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {f.value !== "all" && (
-                <span
-                  className={cn(
-                    "size-1.5 rounded-full",
-                    PRIORITY_META[f.value].dotClass,
-                  )}
-                />
-              )}
-              {f.label}
-            </button>
-          ))}
         </div>
 
-        <div className="relative w-full lg:w-64">
-          <Search
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground"
-            strokeWidth={1.5}
+        <form
+          onSubmit={addTask}
+          className="flex flex-wrap items-center gap-sm rounded-xl border border-outline-variant bg-surface-container-lowest p-md shadow-sm focus-within:border-violet-accent focus-within:ring-2 focus-within:ring-primary-container sm:flex-nowrap"
+        >
+          <span className="material-symbols-outlined ml-sm shrink-0 text-[20px] text-primary">
+            add_task
+          </span>
+          <input
+            type="text"
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
+            placeholder="Create a new task inline..."
+            aria-label="New task title"
+            className="min-w-[200px] flex-1 border-0 bg-transparent p-sm font-body text-body-lg text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-0"
           />
-          <Input
-            type="search"
-            placeholder="Search tasks..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="h-8 pl-8 rounded-[8px] border-border bg-card text-xs"
-          />
-        </div>
-      </div>
-
-      {isLoading ? (
-        <div className="rounded-[12px] border border-border bg-card p-10 text-center text-sm text-muted-foreground">
-          Loading tasks...
-        </div>
-      ) : tasks.length === 0 ? (
-        <section className="rounded-[12px] border border-border bg-card p-10 flex flex-col items-center justify-center text-center min-h-[280px]">
-          <div className="mb-4 flex size-10 items-center justify-center rounded-[8px] bg-accent-soft text-primary">
-            <CheckSquare className="size-5" strokeWidth={1.5} />
-          </div>
-          <h2 className="text-base font-medium text-foreground">
-            No matching tasks
-          </h2>
-          <p className="mt-1 max-w-sm text-sm text-muted-foreground">
-            Create a task or adjust your filters to see your work.
-          </p>
-          <Button
-            type="button"
-            onClick={openCreateDrawer}
-            className="mt-5 rounded-[8px]"
+          <select
+            value={newPriority}
+            onChange={(event) =>
+              setNewPriority(event.target.value as TaskPriorityValue)
+            }
+            aria-label="Task priority"
+            className="rounded-full border border-outline-variant bg-surface-container-low px-md py-xs font-label text-label-md text-on-surface focus:border-violet-accent focus:outline-none focus:ring-0"
           >
-            <Plus className="size-4" strokeWidth={1.5} />
-            <span>New task</span>
-          </Button>
-        </section>
-      ) : viewMode === "list" ? (
-        <div className="overflow-x-auto rounded-[12px] border border-border bg-card">
-          <table className="w-full border-collapse text-left text-sm">
-            <thead>
-              <tr className="border-b border-border text-xs font-medium text-muted-foreground">
-                <th className="py-2.5 pl-4 pr-3">Task</th>
-                <th className="py-2.5 px-3">Project</th>
-                <th className="py-2.5 px-3">Due</th>
-                <th className="py-2.5 px-3">Est.</th>
-                <th className="py-2.5 px-3">Priority</th>
-                <th className="py-2.5 pl-3 pr-4 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {tasks.map((task) => {
-                const project = task.project_id
-                  ? projectMap.get(task.project_id)
-                  : undefined
-                const statusKey = (task.status ?? "todo") as TaskStatusValue
-                const statusMeta = STATUS_META[statusKey] ?? STATUS_META.todo
-                const isDone = task.status === "done"
+            <option value="high">High priority</option>
+            <option value="medium">Medium priority</option>
+            <option value="low">Low priority</option>
+          </select>
+          <button
+            type="submit"
+            disabled={!title.trim() || createTask.isPending}
+            className="inline-flex shrink-0 items-center gap-xs rounded-full bg-primary px-xl py-sm font-label text-label-lg text-on-primary transition-colors hover:bg-violet-accent disabled:opacity-60"
+          >
+            <span className="material-symbols-outlined text-[18px]">add</span>
+            {createTask.isPending ? "Adding…" : "Add task"}
+          </button>
+        </form>
+      </header>
 
-                return (
-                  <tr
-                    key={task.id}
-                    className="group hover:bg-muted/40 transition-colors"
-                  >
-                    <td className="py-2.5 pl-4 pr-3">
-                      <button
-                        type="button"
-                        onClick={() => openEditDrawer(task)}
-                        className="flex items-center gap-2.5 text-left"
-                      >
-                        <span
-                          className={cn(
-                            "size-2 rounded-full shrink-0",
-                            statusMeta.dotClass,
-                          )}
-                          title={statusMeta.label}
-                        />
-                        <span
-                          className={cn(
-                            "font-medium text-foreground group-hover:text-primary transition-colors",
-                            isDone && "line-through text-muted-foreground",
-                          )}
+      {(requestError || actionError) && (
+        <p className="font-body text-body-sm text-priority-high" role="alert">
+          {actionError ||
+            (requestError instanceof Error
+              ? requestError.message
+              : "Could not load tasks from the server.")}
+        </p>
+      )}
+      {loading && (
+        <p className="font-body text-body-sm text-on-surface-variant" role="status">
+          Loading tasks…
+        </p>
+      )}
+
+      <section
+        aria-label="Task filters and sorting"
+        className="flex flex-wrap items-center justify-between gap-md"
+      >
+        <div className="flex flex-wrap items-center gap-sm">
+          {priorityOptions.map((option) => {
+            const count =
+              option.value === "all"
+                ? tasks.length
+                : tasks.filter((task) => matchesPriority(task, option.value))
+                    .length
+            const active = priorityFilter === option.value
+            return (
+              <button
+                key={option.value}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setPriorityFilter(option.value)}
+                className={`rounded-full px-lg py-xs font-label text-label-md transition-colors ${
+                  active
+                    ? "bg-primary-container text-on-primary-container"
+                    : "border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-primary-container hover:text-on-primary-container"
+                }`}
+              >
+                {option.label} ({count})
+              </button>
+            )
+          })}
+        </div>
+        <button
+          type="button"
+          aria-label="Toggle priority sort order"
+          onClick={() => setSortDescending((current) => !current)}
+          className="inline-flex items-center gap-xs rounded-full border border-outline-variant bg-surface-container-lowest px-lg py-xs font-label text-label-md text-on-surface transition-colors hover:bg-primary-container hover:text-on-primary-container"
+        >
+          <span className="material-symbols-outlined text-[18px] text-primary">
+            sort
+          </span>
+          Sort: Priority ({sortDescending ? "High first" : "Low first"})
+        </button>
+      </section>
+
+      {view === "list" ? (
+        <section aria-label="Tasks list view" className="flex flex-col gap-md">
+          <div className="flex flex-col gap-md rounded-xl border border-outline-variant bg-surface-container-lowest p-2xl shadow-sm">
+            <header className="flex items-center justify-between gap-md">
+              <h2 className="font-title text-title-lg text-on-surface">
+                Active tasks
+              </h2>
+              <span className="rounded-full bg-primary-container px-md py-xs font-label text-label-md tabular-nums text-on-primary-container">
+                {activeCount} remaining
+              </span>
+            </header>
+            <ul className="flex flex-col gap-sm">
+              {visibleTasks.length ? (
+                visibleTasks.map((task) => {
+                  const status = getTaskStatus(task)
+                  const done = status === "done"
+                  const project =
+                    task.project_id && projectNames.get(task.project_id)
+                  return (
+                    <li
+                      key={task.id}
+                      className="flex items-center justify-between gap-md rounded-md bg-surface-container-low p-lg"
+                    >
+                      <div className="flex min-w-0 flex-1 items-center gap-md">
+                        <button
+                          type="button"
+                          aria-label={`${done ? "Reopen" : "Complete"} ${task.title}`}
+                          onClick={() => void toggleTask(task)}
+                          className="shrink-0 text-on-surface-variant"
                         >
-                          {task.title}
-                        </span>
-                      </button>
-                    </td>
-                    <td className="py-2.5 px-3 text-xs text-muted-foreground">
-                      {project ? (
-                        <span className="inline-flex items-center gap-1.5">
                           <span
-                            className="size-2 rounded-full"
-                            style={{
-                              backgroundColor: project.color || "#2f5d50",
-                            }}
-                          />
-                          {project.name}
-                        </span>
-                      ) : (
-                        "—"
-                      )}
-                    </td>
-                    <td className="py-2.5 px-3 text-xs text-muted-foreground tabular-nums">
-                      {formatDueDate(task.due_date)}
-                    </td>
-                    <td className="py-2.5 px-3 text-xs text-muted-foreground tabular-nums">
-                      {formatEstimate(task.estimated_minutes)}
-                    </td>
-                    <td className="py-2.5 px-3">
-                      <Select
-                        value={(task.priority as TaskPriorityValue) || "medium"}
-                        onValueChange={(value) =>
-                          updatePriority.mutate({
-                            id: task.id,
-                            priority: value as TaskPriorityValue,
-                          })
-                        }
-                      >
-                        <SelectTrigger
-                          aria-label={`Priority for ${task.title}`}
-                          className="h-7 w-auto gap-1.5 border-0 bg-transparent px-1 shadow-none focus:ring-1"
-                        >
-                          <PriorityBadge priority={task.priority} />
-                        </SelectTrigger>
-                        <SelectContent className="rounded-[8px] border-border bg-card">
-                          {PRIORITY_OPTIONS.map((p) => (
-                            <SelectItem key={p} value={p}>
-                              <span className="inline-flex items-center gap-2">
-                                <span
-                                  className={cn(
-                                    "size-2 rounded-full",
-                                    PRIORITY_META[p].dotClass,
-                                  )}
-                                />
-                                {PRIORITY_META[p].label}
-                              </span>
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </td>
-                    <td className="py-2.5 pl-3 pr-4 text-right">
-                      <div className="inline-flex items-center justify-end gap-1">
-                        {task.status === "todo" && (
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            title="Start task"
-                            onClick={() => startTask.mutate(task.id)}
-                            className="h-7 px-2 text-xs text-muted-foreground hover:text-primary"
+                            className={`material-symbols-outlined text-[22px] ${
+                              done ? "text-primary" : "text-on-surface-variant"
+                            }`}
+                            style={
+                              done
+                                ? { fontVariationSettings: "'FILL' 1" }
+                                : undefined
+                            }
                           >
-                            <Play className="size-3.5" />
-                            <span className="sr-only sm:not-sr-only sm:ml-1">
-                              Start
-                            </span>
-                          </Button>
-                        )}
-                        {task.status !== "done" && (
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            title="Complete task"
-                            onClick={() => completeTask.mutate(task.id)}
-                            className="h-7 px-2 text-xs text-muted-foreground hover:text-primary"
-                          >
-                            <CheckCircle2 className="size-3.5" />
-                            <span className="sr-only sm:not-sr-only sm:ml-1">
-                              Done
-                            </span>
-                          </Button>
-                        )}
-                        <Button
+                            {done ? "check_box" : "check_box_outline_blank"}
+                          </span>
+                        </button>
+                        <button
                           type="button"
-                          variant="ghost"
-                          size="sm"
-                          title="Edit task"
                           onClick={() => openEditDrawer(task)}
-                          className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground"
+                          className="flex min-w-0 flex-1 flex-col text-left"
                         >
-                          <Pencil className="size-3.5" />
-                          <span className="sr-only">Edit</span>
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          title="Delete task"
-                          onClick={() => deleteTask.mutate(task.id)}
-                          className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive"
-                        >
-                          <Trash2 className="size-3.5" />
-                          <span className="sr-only">Delete</span>
-                        </Button>
+                          <span
+                            className={`truncate font-title text-title-md ${
+                              done
+                                ? "text-on-surface-variant line-through"
+                                : "text-on-surface"
+                            }`}
+                          >
+                            {task.title}
+                          </span>
+                          <span className="font-body text-body-sm text-on-surface-variant">
+                            {[project, dueLabel(task)].filter(Boolean).join(" · ")}
+                          </span>
+                        </button>
                       </div>
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
+                      <div className="flex shrink-0 items-center gap-sm">
+                        <span
+                          className={`rounded-full px-md py-xs font-label text-label-sm ${
+                            done
+                              ? "bg-success-container text-on-success-container"
+                              : status === "in_progress"
+                                ? "bg-primary-container text-on-primary-container"
+                                : "border border-outline-variant bg-surface-container-lowest text-on-surface-variant"
+                          }`}
+                        >
+                          {statusLabel(status)}
+                        </span>
+                        {!done && (
+                          <span
+                            className={`rounded-full px-md py-xs font-label text-label-md ${priorityClass(
+                              task.priority,
+                            )}`}
+                          >
+                            {priorityLabel(task.priority)}
+                          </span>
+                        )}
+                      </div>
+                    </li>
+                  )
+                })
+              ) : (
+                <li className="p-md font-body text-body-sm text-on-surface-variant">
+                  {tasks.length
+                    ? "No tasks match this priority."
+                    : "No tasks yet. Add a task above to get started."}
+                </li>
+              )}
+            </ul>
+          </div>
+        </section>
       ) : (
-        <div className="grid gap-4 md:grid-cols-3">
-          {BOARD_COLUMNS.map((col) => {
-            const colTasks = tasks.filter(
-              (t) => (t.status || "todo") === col.status,
+        <section
+          aria-label="Tasks Kanban board"
+          className="grid grid-cols-1 items-start gap-xl lg:grid-cols-3"
+        >
+          {columns.map((column) => {
+            const columnTasks = visibleTasks.filter(
+              (task) => getTaskStatus(task) === column.status,
             )
             return (
               <div
-                key={col.status}
-                className="rounded-[12px] border border-border bg-muted/40 p-3 space-y-3 min-h-[260px]"
+                key={column.status}
+                className="flex flex-col gap-md rounded-xl border border-outline-variant bg-surface-container-lowest p-xl shadow-sm"
               >
-                <div className="flex items-center justify-between px-1">
-                  <div className="flex items-center gap-2">
-                    <span
-                      className={cn(
-                        "size-2 rounded-full",
-                        STATUS_META[col.status].dotClass,
-                      )}
-                    />
-                    <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                      {col.label}
-                    </h2>
-                  </div>
-                  <span className="text-xs text-muted-foreground tabular-nums">
-                    {colTasks.length}
+                <header className="flex items-center justify-between gap-sm">
+                  <h2 className="font-title text-title-lg text-on-surface">
+                    {column.label}
+                  </h2>
+                  <span className="rounded-full bg-primary-container px-md py-xs font-label text-label-sm tabular-nums text-on-primary-container">
+                    {columnTasks.length}
                   </span>
-                </div>
-
-                <div className="space-y-2.5">
-                  {colTasks.map((task) => {
-                    const project = task.project_id
-                      ? projectMap.get(task.project_id)
-                      : undefined
-                    return (
-                      <div
+                </header>
+                <div className="flex flex-col gap-sm">
+                  {columnTasks.length ? (
+                    columnTasks.map((task) => (
+                      <button
                         key={task.id}
-                        className="rounded-[10px] border border-border bg-card p-3.5 space-y-2.5 shadow-2xs"
+                        type="button"
+                        onClick={() => openEditDrawer(task)}
+                        className="flex flex-col gap-sm rounded-md border border-outline-variant bg-surface-container-low p-lg text-left"
                       >
-                        <div className="flex items-start justify-between gap-2">
-                          <button
-                            type="button"
-                            onClick={() => openEditDrawer(task)}
-                            className={cn(
-                              "text-left text-sm font-medium text-foreground hover:text-primary transition-colors",
-                              task.status === "done" &&
-                                "line-through text-muted-foreground",
-                            )}
+                        <div className="flex items-center justify-between gap-sm">
+                          <span
+                            className={`rounded-full px-sm py-xs font-label text-label-sm ${priorityClass(
+                              task.priority,
+                            )}`}
                           >
-                            {task.title}
-                          </button>
-                          <PriorityBadge priority={task.priority} />
+                            {priorityLabel(task.priority)}
+                          </span>
+                          <span className="font-body text-body-sm text-on-surface-variant">
+                            {task.estimated_minutes
+                              ? `${task.estimated_minutes}m`
+                              : ""}
+                          </span>
                         </div>
-
-                        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                          {project && (
-                            <span className="inline-flex items-center gap-1">
-                              <span
-                                className="size-1.5 rounded-full"
-                                style={{
-                                  backgroundColor: project.color || "#2f5d50",
-                                }}
-                              />
-                              {project.name}
-                            </span>
-                          )}
-                          {task.estimated_minutes && (
-                            <span className="tabular-nums">
-                              {formatEstimate(task.estimated_minutes)}
-                            </span>
-                          )}
-                          {task.due_date && (
-                            <span className="tabular-nums">
-                              Due {formatDueDate(task.due_date)}
-                            </span>
-                          )}
-                        </div>
-
-                        <div className="flex items-center justify-end gap-1 pt-1 border-t border-border/60">
-                          {task.status === "todo" && (
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => startTask.mutate(task.id)}
-                              className="h-7 px-2 text-xs"
-                            >
-                              <Play className="size-3 mr-1" />
-                              Start
-                            </Button>
-                          )}
-                          {task.status !== "done" && (
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => completeTask.mutate(task.id)}
-                              className="h-7 px-2 text-xs"
-                            >
-                              <CheckCircle2 className="size-3 mr-1" />
-                              Done
-                            </Button>
-                          )}
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => openEditDrawer(task)}
-                            className="h-7 px-2 text-xs"
-                          >
-                            Edit
-                          </Button>
-                        </div>
-                      </div>
-                    )
-                  })}
+                        <span
+                          className={`font-title text-title-sm ${
+                            column.status === "done"
+                              ? "text-on-surface-variant line-through"
+                              : "text-on-surface"
+                          }`}
+                        >
+                          {task.title}
+                        </span>
+                        {task.project_id && projectNames.get(task.project_id) && (
+                          <span className="font-body text-body-sm text-on-surface-variant">
+                            {projectNames.get(task.project_id)}
+                          </span>
+                        )}
+                      </button>
+                    ))
+                  ) : (
+                    <p className="font-body text-body-sm text-on-surface-variant">
+                      No tasks
+                    </p>
+                  )}
                 </div>
               </div>
             )
           })}
-        </div>
+        </section>
       )}
 
       <TaskDrawer

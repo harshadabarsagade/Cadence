@@ -21,6 +21,7 @@ dependencies = [
     "scikit-learn>=1.6.0,<2.0.0",
     "pandas>=2.2.0,<3.0.0",
     "joblib>=1.4.0,<2.0.0",
+    "websockets>=16.0,<17.0",
 ]
 
 [dependency-groups]

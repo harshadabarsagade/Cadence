@@ -3,6 +3,8 @@ from fastapi import APIRouter
 from app.api.routes import (
     ai,
     analytics,
+    backup,
+    guest,
     login,
     ml,
     planner,
@@ -10,6 +12,7 @@ from app.api.routes import (
     profile,
     projects,
     tasks,
+    timer,
     users,
     utils,
 )
@@ -17,10 +20,13 @@ from app.core.config import settings
 
 api_router = APIRouter()
 api_router.include_router(login.router)
+api_router.include_router(guest.router)
 api_router.include_router(users.router)
 api_router.include_router(utils.router)
 api_router.include_router(projects.router)
 api_router.include_router(tasks.router)
+api_router.include_router(timer.router)
+api_router.include_router(backup.router)
 api_router.include_router(ml.router)
 api_router.include_router(profile.router)
 api_router.include_router(planner.router)

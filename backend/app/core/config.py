@@ -29,10 +29,11 @@ class Settings(BaseSettings):
     PROJECT_NAME: str
     SENTRY_DSN: HttpUrl | None = None
     DATABASE_URL: PostgresDsn
-    GEMINI_API_KEY: str | None = None
-    GEMINI_MODEL: str = "gemini-2.5-flash"
     SARVAM_API_KEY: str | None = None
-    SARVAM_MODEL: str = "sarvam-m"
+    SARVAM_MODEL: str = "sarvam-105b-conversations"
+    SARVAM_STT_MODEL: str = "saaras:v4"
+    SARVAM_TTS_MODEL: str = "bulbul:v3"
+    SARVAM_TTS_SPEAKER: str = "ishita"
 
     @field_validator("DATABASE_URL", mode="before")
     @classmethod

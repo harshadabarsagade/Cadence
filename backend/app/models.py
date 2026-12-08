@@ -3,7 +3,7 @@ from datetime import UTC, datetime
 from typing import Any, Literal, Optional
 
 from pydantic import EmailStr
-from sqlalchemy import JSON, Column
+from sqlalchemy import JSON, Column, Index, text
 from sqlmodel import Field, Relationship, SQLModel
 
 TaskStatus = Literal["todo", "in_progress", "done"]
@@ -261,7 +261,7 @@ class ProfileBase(SQLModel):
     work_end: str = Field(default="18:00", max_length=5)
     daily_capacity_minutes: int = Field(default=360, ge=0, le=1440)
     energy_peak: str = Field(default="morning", max_length=32)
-    session_minutes: int = Field(default=45, ge=5, le=240)
+    session_minutes: int = Field(default=25, ge=5, le=240)
     coaching_tone: str = Field(default="calm", max_length=32)
     focus_categories: list[str] = Field(
         default_factory=list,
@@ -310,7 +310,7 @@ class ProfilePublic(SQLModel):
     work_end: str = "18:00"
     daily_capacity_minutes: int = 360
     energy_peak: str = "morning"
-    session_minutes: int = 45
+    session_minutes: int = 25
     coaching_tone: str = "calm"
     focus_categories: list[str] = Field(default_factory=list)
     onboarding_completed: bool = False
@@ -360,3 +360,42 @@ class AiOutput(SQLModel, table=True):
         sa_column=Column(JSON, nullable=False, server_default="{}"),
     )
     created_at: datetime | None = Field(default_factory=get_datetime_utc)
+
+
+class GuestSession(SQLModel, table=True):
+    __tablename__ = "guestsession"
+
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    user_id: uuid.UUID = Field(
+        foreign_key="user.id", nullable=False, ondelete="CASCADE", index=True
+    )
+    token_hash: str = Field(unique=True, index=True, max_length=64)
+    created_at: datetime = Field(default_factory=get_datetime_utc)
+    last_seen_at: datetime = Field(default_factory=get_datetime_utc)
+    expires_at: datetime
+
+
+class FocusSession(SQLModel, table=True):
+    __tablename__ = "focussession"
+    __table_args__ = (
+        Index(
+            "uq_focussession_active_owner",
+            "owner_id",
+            unique=True,
+            postgresql_where=text("status = 'active'"),
+        ),
+    )
+
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    owner_id: uuid.UUID = Field(
+        foreign_key="user.id", nullable=False, ondelete="CASCADE", index=True
+    )
+    task_id: uuid.UUID | None = Field(
+        default=None, foreign_key="task.id", ondelete="SET NULL", index=True
+    )
+    target_seconds: int = Field(default=1500, ge=60, le=14400)
+    elapsed_seconds: int = Field(default=0, ge=0)
+    status: str = Field(default="active", max_length=16, index=True)
+    running_since: datetime | None = None
+    created_at: datetime = Field(default_factory=get_datetime_utc)
+    completed_at: datetime | None = None

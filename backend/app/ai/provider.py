@@ -6,6 +6,7 @@ from typing import Any, Literal, Protocol
 from sqlmodel import SQLModel
 
 from app.models import Profile, Task, TaskPriority, TaskPublic
+from app.services.planner import PlannerTodayResponse
 
 AiSource = Literal["ai", "rules"]
 SummaryPeriod = Literal["day", "week"]
@@ -59,6 +60,10 @@ class VoiceCommandResponse(SQLModel):
     actions: list[dict[str, Any]] = []
     created_tasks: list[TaskPublic] = []
     updated_tasks: list[TaskPublic] = []
+    tasks: list[TaskPublic] = []
+    plan: PlannerTodayResponse | None = None
+    summary: SummaryResponse | None = None
+    confirmation_required: bool = False
 
 
 class LLMProvider(Protocol):
@@ -78,14 +83,11 @@ class LLMProvider(Protocol):
 
 
 def get_llm_provider() -> LLMProvider:
-    """Return the configured LLM provider (Sarvam -> Gemini -> Rules)."""
-    from app.ai.gemini import GeminiProvider
+    """Return Sarvam when configured, otherwise use deterministic rules."""
     from app.ai.rules import RulesProvider
     from app.ai.sarvam import SarvamProvider
     from app.core.config import settings
 
     if settings.SARVAM_API_KEY:
         return SarvamProvider()
-    if settings.GEMINI_API_KEY:
-        return GeminiProvider()
     return RulesProvider()

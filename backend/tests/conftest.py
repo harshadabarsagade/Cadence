@@ -24,6 +24,13 @@ def db() -> Generator[Session]:
         session.commit()
 
 
+@pytest.fixture(autouse=True)
+def disable_external_sarvam_by_default(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(settings, "SARVAM_API_KEY", None)
+
+
 @pytest.fixture(scope="module")
 def client() -> Generator[TestClient]:
     with TestClient(app) as c:

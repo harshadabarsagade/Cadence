@@ -8,11 +8,15 @@ import {
   type UserRegister,
   UsersService,
 } from "@/client"
+import { client } from "@/client/client.gen"
 import { handleError } from "@/utils"
 import useCustomToast from "./useCustomToast"
 
 const isLoggedIn = () => {
-  return localStorage.getItem("access_token") !== null
+  return (
+    localStorage.getItem("access_token") !== null ||
+    localStorage.getItem("cadence_guest_session") === "1"
+  )
 }
 
 const useAuth = () => {
@@ -53,8 +57,25 @@ const useAuth = () => {
     onError: handleError.bind(showErrorToast),
   })
 
-  const logout = () => {
+  const logout = async () => {
+    if (
+      !window.confirm(
+        "Ending this guest session removes access to this workspace. Export a backup first if you may need it.",
+      )
+    ) {
+      return
+    }
+    try {
+      await client.delete<{ message: string }, unknown, true>({
+        url: "/api/v1/guest/session",
+      })
+    } catch {
+      showErrorToast("Could not end the guest session")
+      return
+    }
     localStorage.removeItem("access_token")
+    localStorage.removeItem("cadence_guest_session")
+    queryClient.clear()
     navigate({ to: "/" })
   }
 

@@ -1,11 +1,13 @@
 import {
   type FormEvent,
   type ReactNode,
+  useCallback,
   useEffect,
   useMemo,
   useRef,
   useState,
 } from "react"
+import { useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 
 import type { TaskPublic } from "@/client"
@@ -13,8 +15,9 @@ import { TaskDrawer } from "@/components/Tasks/TaskDrawer"
 import { useAnalyticsOverview, useAnalyticsTrend } from "@/hooks/useAnalytics"
 import { useParseTask, useVoiceCommand } from "@/hooks/useAssistant"
 import useAuth from "@/hooks/useAuth"
+import { useFocusTimer } from "@/hooks/useFocusTimer"
+import { useLiveVoiceAgent } from "@/hooks/useLiveVoiceAgent"
 import { useProfile } from "@/hooks/useProfile"
-import { useSpeechInput } from "@/hooks/useSpeechInput"
 import {
   useCompleteTask,
   useCreateTask,
@@ -203,7 +206,7 @@ function DashboardSidebar({
             </span>
           </a>
           <a
-            href="/stitch/tasks.html"
+            href="/tasks"
             className="group relative w-12 h-12 rounded-md text-on-surface-variant hover:bg-surface-container-low hover:text-primary flex items-center justify-center transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-accent"
           >
             <span
@@ -217,7 +220,7 @@ function DashboardSidebar({
             </span>
           </a>
           <a
-            href="/stitch/planner.html"
+            href="/planner"
             className="group relative w-12 h-12 rounded-md text-on-surface-variant hover:bg-surface-container-low hover:text-primary flex items-center justify-center transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-accent"
           >
             <span
@@ -231,7 +234,7 @@ function DashboardSidebar({
             </span>
           </a>
           <a
-            href="/stitch/insights.html"
+            href="/insights"
             className="group relative w-12 h-12 rounded-md text-on-surface-variant hover:bg-surface-container-low hover:text-primary flex items-center justify-center transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-accent"
           >
             <span
@@ -245,7 +248,7 @@ function DashboardSidebar({
             </span>
           </a>
           <a
-            href="/stitch/assistant.html"
+            href="/assistant"
             aria-label="Assistant"
             className="group relative w-12 h-12 rounded-md text-on-surface-variant hover:bg-surface-container-low hover:text-primary flex items-center justify-center transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-accent"
           >
@@ -260,7 +263,7 @@ function DashboardSidebar({
             </span>
           </a>
           <a
-            href="/stitch/settings.html"
+            href="/settings"
             className="group relative w-12 h-12 rounded-md text-on-surface-variant hover:bg-surface-container-low hover:text-primary flex items-center justify-center transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-accent"
           >
             <span
@@ -1612,6 +1615,8 @@ function AssistantPanel({
   assistantText,
   assistantError,
   isSending,
+  voiceState,
+  voiceLatencyMs,
   inputRef,
   onCollapse,
   onDismissOnboarding,
@@ -1626,6 +1631,8 @@ function AssistantPanel({
   assistantText: string
   assistantError: string | null
   isSending: boolean
+  voiceState: "idle" | "listening" | "thinking" | "speaking" | "error"
+  voiceLatencyMs: number | null
   inputRef: React.RefObject<HTMLInputElement | null>
   onCollapse: () => void
   onDismissOnboarding: () => void
@@ -1634,6 +1641,19 @@ function AssistantPanel({
   onVoiceInput: () => void
   onSuggestion: (text: string) => void
 }) {
+  const voiceStatus =
+    voiceState === "listening"
+      ? "Listening…"
+      : voiceState === "thinking"
+        ? "Thinking…"
+        : voiceState === "speaking"
+          ? "Speaking…"
+          : voiceState === "error"
+            ? "Voice unavailable · You can type instead"
+            : voiceLatencyMs === null
+              ? "Voice ready · Watching your schedule"
+              : `Voice ready · First audio ${Math.round(voiceLatencyMs)} ms`
+
   return (
     <aside
       id="assistant-panel"
@@ -1823,7 +1843,7 @@ function AssistantPanel({
             className="font-label text-label-md"
             data-design-text-token="label-md"
           >
-            Voice ready · Watching your schedule
+            {voiceStatus}
           </span>
         </div>
         <form
@@ -1844,7 +1864,9 @@ function AssistantPanel({
           <button
             type="button"
             id="assistant-voice-btn"
-            aria-label="Voice input"
+            aria-label={
+              voiceState === "listening" ? "Stop voice input" : "Start live voice"
+            }
             onClick={onVoiceInput}
             className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-primary-container text-primary hover:bg-violet-soft shrink-0 transition-colors duration-state-change ease-state-change"
           >
@@ -1852,7 +1874,7 @@ function AssistantPanel({
               className="material-symbols-outlined text-[18px]"
               aria-hidden="true"
             >
-              mic
+              {voiceState === "listening" ? "mic_off" : "mic"}
             </span>
           </button>
           <button
@@ -1895,6 +1917,7 @@ function AssistantPanel({
 }
 
 export function DashboardPage() {
+  const queryClient = useQueryClient()
   const { user: currentUser } = useAuth()
   const {
     data: tasksData,
@@ -1927,6 +1950,7 @@ export function DashboardPage() {
   const createTask = useCreateTask()
   const parseTask = useParseTask()
   const voiceCommand = useVoiceCommand()
+  const focusTimer = useFocusTimer()
 
   const [assistantOpen, setAssistantOpen] = useState(getOnboardingVisible)
   const [onboardingVisible, setOnboardingVisible] =
@@ -1955,7 +1979,7 @@ export function DashboardPage() {
   const [notesError, setNotesError] = useState<string | null>(null)
   const [assistantError, setAssistantError] = useState<string | null>(null)
   const [messages, setMessages] = useState<DashboardMessage[]>([])
-  const [messageSequence, setMessageSequence] = useState(0)
+  const messageSequenceRef = useRef(0)
   const [focusSecondsRemaining, setFocusSecondsRemaining] = useState<
     number | null
   >(null)
@@ -1966,6 +1990,31 @@ export function DashboardPage() {
   const [drawerOpen, setDrawerOpen] = useState(false)
   const orbRef = useRef<HTMLButtonElement>(null)
   const assistantInputRef = useRef<HTMLInputElement>(null)
+  const appendMessage = useCallback(
+    (role: DashboardMessage["role"], text: string) => {
+      messageSequenceRef.current += 1
+      setMessages((current) => [
+        ...current,
+        { id: messageSequenceRef.current, role, text },
+      ])
+    },
+    [],
+  )
+  const liveVoice = useLiveVoiceAgent({
+    onPartialTranscript: setAssistantText,
+    onFinalTranscript: (text) => {
+      setAssistantText("")
+      setAssistantOpen(true)
+      appendMessage("user", text)
+    },
+    onReply: (text) => {
+      appendMessage("assistant", text)
+      void queryClient.invalidateQueries({ queryKey: ["tasks"] })
+      void queryClient.invalidateQueries({ queryKey: ["planner"] })
+      void queryClient.invalidateQueries({ queryKey: ["analytics"] })
+    },
+    onError: setAssistantError,
+  })
   const sessionMinutes = profile?.session_minutes ?? 25
   const totalFocusSeconds = sessionMinutes * 60
   const firstName = getFirstName(currentUser?.full_name)
@@ -2017,18 +2066,23 @@ export function DashboardPage() {
   const streak = useMemo(() => currentStreak(trendData), [trendData])
   const focusTime = focusSecondsRemaining ?? totalFocusSeconds
 
-  const commandSpeech = useSpeechInput({
-    onTranscriptChange: (text) => setCommandText(text),
-  })
-  const assistantSpeech = useSpeechInput({
-    onTranscriptChange: (text) => setAssistantText(text),
-  })
-
   useEffect(() => {
-    setFocusSecondsRemaining(totalFocusSeconds)
-    setIsFocusTimerRunning(false)
-    setTimerRingOffset(59.69)
-  }, [totalFocusSeconds])
+    if (focusTimer.isLoading) return
+    if (focusTimer.data) {
+      setFocusSecondsRemaining(focusTimer.data.remaining_seconds)
+      setIsFocusTimerRunning(focusTimer.data.running_since !== null)
+    } else {
+      setFocusSecondsRemaining(totalFocusSeconds)
+      setIsFocusTimerRunning(false)
+      setTimerRingOffset(59.69)
+    }
+  }, [
+    focusTimer.data?.id,
+    focusTimer.data?.remaining_seconds,
+    focusTimer.data?.running_since,
+    focusTimer.isLoading,
+    totalFocusSeconds,
+  ])
 
   useEffect(() => {
     if (!isFocusTimerRunning) return
@@ -2050,6 +2104,23 @@ export function DashboardPage() {
       setTimerRingOffset(TIMER_CIRCUMFERENCE * (1 - Math.max(0.25, progress)))
     }
   }, [focusSecondsRemaining, totalFocusSeconds])
+
+  useEffect(() => {
+    if (
+      focusSecondsRemaining !== 0 ||
+      !focusTimer.data ||
+      focusTimer.data.running_since === null
+    ) {
+      return
+    }
+    void focusTimer.controlSession("complete").catch(() => {
+      toast.error("Could not save the completed focus session")
+    })
+  }, [
+    focusSecondsRemaining,
+    focusTimer.controlSession,
+    focusTimer.data,
+  ])
 
   useEffect(() => {
     if (assistantOpen && focusAssistantAfterOpen) {
@@ -2127,13 +2198,7 @@ export function DashboardPage() {
   const sendAssistantCommand = async (input: string) => {
     const text = input.trim()
     if (!text || voiceCommand.isPending) return
-    const userMessage: DashboardMessage = {
-      id: messageSequence,
-      role: "user",
-      text,
-    }
-    setMessageSequence((sequence) => sequence + 1)
-    setMessages((current) => [...current, userMessage])
+    appendMessage("user", text)
     setAssistantError(null)
     setAssistantText("")
     setCommandText("")
@@ -2141,13 +2206,7 @@ export function DashboardPage() {
 
     try {
       const response = await voiceCommand.mutateAsync({ transcript: text })
-      const assistantMessage: DashboardMessage = {
-        id: messageSequence + 1,
-        role: "assistant",
-        text: response.reply_text,
-      }
-      setMessageSequence((sequence) => sequence + 1)
-      setMessages((current) => [...current, assistantMessage])
+      appendMessage("assistant", response.reply_text)
     } catch (error) {
       setAssistantError(
         error instanceof Error
@@ -2165,6 +2224,12 @@ export function DashboardPage() {
   const submitAssistant = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     void sendAssistantCommand(assistantText)
+  }
+
+  const toggleLiveVoice = () => {
+    setAssistantOpen(true)
+    if (liveVoice.isMicActive) liveVoice.stop()
+    else void liveVoice.start()
   }
 
   const handleAssistantSuggestion = (text: string) => {
@@ -2222,17 +2287,35 @@ export function DashboardPage() {
     setStackWidgetOrder(DEFAULT_STACK_ORDER)
   }
 
-  const toggleFocusTimer = () => {
-    if (!isFocusTimerRunning && focusTime === 0) {
-      setFocusSecondsRemaining(totalFocusSeconds)
+  const toggleFocusTimer = async () => {
+    try {
+      if (focusTimer.data) {
+        await focusTimer.controlSession(
+          focusTimer.data.running_since ? "pause" : "resume",
+        )
+      } else {
+        await focusTimer.startSession({
+          targetMinutes: sessionMinutes,
+          taskId: nextTask?.id,
+        })
+      }
+    } catch {
+      toast.error("Could not save the focus timer")
     }
-    setIsFocusTimerRunning((running) => !running)
   }
 
-  const resetFocusTimer = () => {
-    setIsFocusTimerRunning(false)
-    setFocusSecondsRemaining(totalFocusSeconds)
-    setTimerRingOffset(TIMER_CIRCUMFERENCE * 0.75)
+  const resetFocusTimer = async () => {
+    try {
+      if (focusTimer.data) {
+        await focusTimer.controlSession("reset")
+      } else {
+        setFocusSecondsRemaining(totalFocusSeconds)
+        setIsFocusTimerRunning(false)
+        setTimerRingOffset(TIMER_CIRCUMFERENCE * 0.75)
+      }
+    } catch {
+      toast.error("Could not reset the focus timer")
+    }
   }
 
   const dismissOnboarding = () => {
@@ -2291,7 +2374,9 @@ export function DashboardPage() {
             ringOffset={timerRingOffset}
             streak={streak}
             isRunning={isFocusTimerRunning}
-            isProfileLoading={profileLoading}
+            isProfileLoading={
+              profileLoading || focusTimer.isLoading || focusTimer.isPending
+            }
             onToggle={toggleFocusTimer}
             onReset={resetFocusTimer}
           />
@@ -2402,17 +2487,8 @@ export function DashboardPage() {
             onCommandSubmit={submitCommand}
             onToggleEdit={() => setEditMode((current) => !current)}
             onOpenAssistant={openAssistant}
-            onVoiceInput={commandSpeech.start}
+            onVoiceInput={toggleLiveVoice}
           />
-
-          {commandSpeech.error && (
-            <p
-              role="status"
-              className="font-body text-body-sm text-on-error-container"
-            >
-              {commandSpeech.error}
-            </p>
-          )}
 
           <DashboardCustomizeTray
             editMode={editMode}
@@ -2446,12 +2522,14 @@ export function DashboardPage() {
           assistantText={assistantText}
           assistantError={assistantError}
           isSending={voiceCommand.isPending}
+          voiceState={liveVoice.state}
+          voiceLatencyMs={liveVoice.latencyMs}
           inputRef={assistantInputRef}
           onCollapse={collapseAssistant}
           onDismissOnboarding={dismissOnboarding}
           onTextChange={setAssistantText}
           onSubmit={submitAssistant}
-          onVoiceInput={assistantSpeech.start}
+          onVoiceInput={toggleLiveVoice}
           onSuggestion={handleAssistantSuggestion}
         />
 

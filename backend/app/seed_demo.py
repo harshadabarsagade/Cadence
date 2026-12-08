@@ -123,7 +123,7 @@ def seed_demo_account(session: Session) -> User:
             owner_id=user.id,
         ),
         Task(
-            title="[Sample] Implement Gemini rules fallback guardrails",
+            title="[Sample] Implement AI rules fallback guardrails",
             status="in_progress",
             priority="high",
             estimated_minutes=90,
