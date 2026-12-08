@@ -5,9 +5,9 @@ from app.core.rate_limit import preview_rate_limiter
 
 
 def test_get_and_update_profile(
-    client: TestClient, normal_user_token_headers: dict[str, str]
+    client: TestClient, guest_session_headers: dict[str, str]
 ) -> None:
-    resp = client.get(f"{settings.API_V1_STR}/profile", headers=normal_user_token_headers)
+    resp = client.get(f"{settings.API_V1_STR}/profile", headers=guest_session_headers)
     assert resp.status_code == 200
     data = resp.json()
     assert data["daily_capacity_minutes"] == 360
@@ -17,7 +17,7 @@ def test_get_and_update_profile(
 
     update_resp = client.put(
         f"{settings.API_V1_STR}/profile",
-        headers=normal_user_token_headers,
+        headers=guest_session_headers,
         json={
             "role": "developer",
             "about_text": "Building full-stack apps and ML pipelines.",
@@ -40,11 +40,11 @@ def test_get_and_update_profile(
 
 
 def test_extract_profile_authenticated(
-    client: TestClient, normal_user_token_headers: dict[str, str]
+    client: TestClient, guest_session_headers: dict[str, str]
 ) -> None:
     resp = client.post(
         f"{settings.API_V1_STR}/profile/extract",
-        headers=normal_user_token_headers,
+        headers=guest_session_headers,
         json={
             "name": "Aarav",
             "role": "student",
@@ -88,11 +88,11 @@ def test_extract_preview_public_and_rate_limit(client: TestClient) -> None:
 
 
 def test_export_and_delete_profile(
-    client: TestClient, normal_user_token_headers: dict[str, str]
+    client: TestClient, guest_session_headers: dict[str, str]
 ) -> None:
     export_resp = client.get(
         f"{settings.API_V1_STR}/profile/export",
-        headers=normal_user_token_headers,
+        headers=guest_session_headers,
     )
     assert export_resp.status_code == 200
     exported = export_resp.json()
@@ -102,7 +102,7 @@ def test_export_and_delete_profile(
 
     del_resp = client.delete(
         f"{settings.API_V1_STR}/profile",
-        headers=normal_user_token_headers,
+        headers=guest_session_headers,
     )
     assert del_resp.status_code == 200
     assert del_resp.json()["message"] == "Profile deleted"

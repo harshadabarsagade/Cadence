@@ -1,9 +1,8 @@
 import { Link, useRouterState } from "@tanstack/react-router"
 import { type FormEvent, type ReactNode, useRef, useState } from "react"
-
+import { useVoiceCommand } from "@/hooks/useAssistant"
 import useAuth from "@/hooks/useAuth"
 import { useLiveVoiceAgent } from "@/hooks/useLiveVoiceAgent"
-import { useVoiceCommand } from "@/hooks/useAssistant"
 
 const navigation = [
   { href: "/dashboard", icon: "home", label: "Home" },
@@ -27,7 +26,9 @@ function firstName(fullName?: string | null): string {
 
 export function StitchAppShell({ children }: { children: ReactNode }) {
   const { user } = useAuth()
-  const pathname = useRouterState({ select: (state) => state.location.pathname })
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  })
   const name = firstName(user?.full_name)
   const [assistantOpen, setAssistantOpen] = useState(
     () =>
@@ -70,7 +71,10 @@ export function StitchAppShell({ children }: { children: ReactNode }) {
   }
 
   const dismissAssistantNote = () => {
-    window.localStorage.setItem("cadence-assistant-onboarding-dismissed", "true")
+    window.localStorage.setItem(
+      "cadence-assistant-onboarding-dismissed",
+      "true",
+    )
     setShowAssistantNote(false)
     setAssistantOpen(false)
     orbRef.current?.focus()
@@ -203,7 +207,9 @@ export function StitchAppShell({ children }: { children: ReactNode }) {
         aria-hidden={!assistantOpen}
         inert={!assistantOpen}
         className={`relative flex min-h-0 shrink-0 flex-col justify-between gap-lg overflow-hidden border-l border-outline-variant bg-surface-container-lowest p-xl transition-[flex-basis,width,padding,border-left-width,opacity,transform] duration-surface-enter ${
-          assistantOpen ? "w-[320px] basis-[320px]" : "assistant-panel-collapsed"
+          assistantOpen
+            ? "w-[320px] basis-[320px]"
+            : "assistant-panel-collapsed"
         }`}
       >
         <div className="flex flex-col gap-lg">
@@ -228,15 +234,29 @@ export function StitchAppShell({ children }: { children: ReactNode }) {
           <div className="flex flex-col items-center gap-sm pt-xs text-center">
             <div className="relative flex h-20 w-20 items-center justify-center">
               <span className="flex h-16 w-16 items-center justify-center rounded-full border border-outline-variant bg-primary-container shadow-sm">
-                <svg viewBox="0 0 80 80" className="h-14 w-14" aria-hidden="true">
+                <svg
+                  viewBox="0 0 80 80"
+                  className="h-14 w-14"
+                  aria-hidden="true"
+                >
                   <defs>
-                    <radialGradient id="agentOrbGradient" cx="34%" cy="28%" r="72%">
+                    <radialGradient
+                      id="agentOrbGradient"
+                      cx="34%"
+                      cy="28%"
+                      r="72%"
+                    >
                       <stop offset="0%" stopColor="#E6EEFF" />
                       <stop offset="48%" stopColor="#8CB0FF" />
                       <stop offset="100%" stopColor="#2854E0" />
                     </radialGradient>
                   </defs>
-                  <circle cx="40" cy="40" r="34" fill="url(#agentOrbGradient)" />
+                  <circle
+                    cx="40"
+                    cy="40"
+                    r="34"
+                    fill="url(#agentOrbGradient)"
+                  />
                   <ellipse
                     cx="30"
                     cy="24"
@@ -337,8 +357,12 @@ export function StitchAppShell({ children }: { children: ReactNode }) {
             />
             <button
               type="button"
-              aria-label={voice.isMicActive ? "Stop voice input" : "Voice input"}
-              onClick={() => (voice.isMicActive ? voice.stop() : void voice.start())}
+              aria-label={
+                voice.isMicActive ? "Stop voice input" : "Voice input"
+              }
+              onClick={() =>
+                voice.isMicActive ? voice.stop() : void voice.start()
+              }
               className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-container text-primary"
             >
               <span className="material-symbols-outlined text-[18px]">

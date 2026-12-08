@@ -1,12 +1,12 @@
-import { createFileRoute } from "@tanstack/react-router"
 import { useQuery } from "@tanstack/react-query"
+import { createFileRoute } from "@tanstack/react-router"
 import { CalendarDays } from "lucide-react"
 import { useMemo, useState } from "react"
 
 import type { TaskPublic } from "@/client"
 import { client } from "@/client/client.gen"
-import type { FocusSession } from "@/hooks/useFocusTimer"
 import { useAnalyticsOverview } from "@/hooks/useAnalytics"
+import type { FocusSession } from "@/hooks/useFocusTimer"
 import { useTasks } from "@/hooks/useTasks"
 
 const RANGE_OPTIONS = [
@@ -57,7 +57,9 @@ function InsightsPage() {
     const cutoff = now - days * 24 * 60 * 60 * 1000
     const selected = sessions.filter((session) => {
       const createdAt = new Date(session.created_at).getTime()
-      return Number.isFinite(createdAt) && createdAt <= now && createdAt >= cutoff
+      return (
+        Number.isFinite(createdAt) && createdAt <= now && createdAt >= cutoff
+      )
     })
     return {
       sessions: selected,
@@ -92,7 +94,8 @@ function InsightsPage() {
     return buckets.map((seconds, index) => {
       const date = new Date(start)
       date.setDate(
-        start.getDate() + Math.min(days - 1, Math.floor((index + 0.5) * bucketSize)),
+        start.getDate() +
+          Math.min(days - 1, Math.floor((index + 0.5) * bucketSize)),
       )
       return {
         hours: seconds / 3600,
@@ -136,7 +139,9 @@ function InsightsPage() {
   const deepWorkRatio = focusStats.targetSeconds
     ? Math.min(
         100,
-        Math.round((focusStats.elapsedSeconds / focusStats.targetSeconds) * 100),
+        Math.round(
+          (focusStats.elapsedSeconds / focusStats.targetSeconds) * 100,
+        ),
       )
     : null
   const hasError =
@@ -185,7 +190,10 @@ function InsightsPage() {
       {(overviewQuery.isLoading ||
         tasksQuery.isLoading ||
         sessionsQuery.isLoading) && (
-        <p className="font-body text-body-sm text-on-surface-variant" role="status">
+        <p
+          className="font-body text-body-sm text-on-surface-variant"
+          role="status"
+        >
           Loading your insights…
         </p>
       )}
@@ -257,11 +265,9 @@ function InsightsPage() {
             </div>
             <span className="rounded-full bg-primary-container px-md py-xs font-label text-label-sm tabular-nums text-on-primary-container">
               Avg{" "}
-              {(
-                focusStats.elapsedSeconds /
-                3600 /
-                Math.max(1, days)
-              ).toFixed(1)}
+              {(focusStats.elapsedSeconds / 3600 / Math.max(1, days)).toFixed(
+                1,
+              )}
               h / day
             </span>
           </header>

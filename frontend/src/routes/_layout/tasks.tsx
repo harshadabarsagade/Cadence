@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router"
-import { useMemo, useState, type FormEvent } from "react"
+import { type FormEvent, useMemo, useState } from "react"
 
 import type { TaskPublic } from "@/client"
 import { TaskDrawer } from "@/components/Tasks/TaskDrawer"
@@ -294,7 +294,10 @@ function TasksPage() {
         </p>
       )}
       {loading && (
-        <p className="font-body text-body-sm text-on-surface-variant" role="status">
+        <p
+          className="font-body text-body-sm text-on-surface-variant"
+          role="status"
+        >
           Loading tasks…
         </p>
       )}
@@ -399,7 +402,9 @@ function TasksPage() {
                             {task.title}
                           </span>
                           <span className="font-body text-body-sm text-on-surface-variant">
-                            {[project, dueLabel(task)].filter(Boolean).join(" · ")}
+                            {[project, dueLabel(task)]
+                              .filter(Boolean)
+                              .join(" · ")}
                           </span>
                         </button>
                       </div>
@@ -492,11 +497,12 @@ function TasksPage() {
                         >
                           {task.title}
                         </span>
-                        {task.project_id && projectNames.get(task.project_id) && (
-                          <span className="font-body text-body-sm text-on-surface-variant">
-                            {projectNames.get(task.project_id)}
-                          </span>
-                        )}
+                        {task.project_id &&
+                          projectNames.get(task.project_id) && (
+                            <span className="font-body text-body-sm text-on-surface-variant">
+                              {projectNames.get(task.project_id)}
+                            </span>
+                          )}
                       </button>
                     ))
                   ) : (

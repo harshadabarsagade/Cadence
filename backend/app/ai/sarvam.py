@@ -51,7 +51,14 @@ def _extract_json_object(raw_text: str) -> dict[str, Any] | None:
     try:
         parsed = json.loads(text)
     except json.JSONDecodeError:
-        return None
+        start = text.find("{")
+        end = text.rfind("}")
+        if start == -1 or end <= start:
+            return None
+        try:
+            parsed = json.loads(text[start : end + 1])
+        except json.JSONDecodeError:
+            return None
     return parsed if isinstance(parsed, dict) else None
 
 
@@ -63,10 +70,11 @@ class SarvamProvider:
         self._fallback = RulesProvider()
 
     def _call_json(self, prompt: str) -> dict[str, Any] | None:
-        if not settings.SARVAM_API_KEY:
+        api_key = settings.SARVAM_API_KEY.strip() if settings.SARVAM_API_KEY else ""
+        if not api_key:
             return None
         headers = {
-            "api-subscription-key": settings.SARVAM_API_KEY,
+            "api-subscription-key": api_key,
             "Content-Type": "application/json",
         }
         payload = {
@@ -304,6 +312,9 @@ class SarvamProvider:
                     "reply_text": parsed["reply_text"].strip(),
                     "source": "ai",
                     "actions": [a for a in actions if isinstance(a, dict)],
+                    "confirmation_required": bool(
+                        parsed.get("confirmation_required", False)
+                    ),
                 }
         return self._fallback.parse_voice_command(
             profile=profile, tasks=tasks, transcript=transcript, lang=lang

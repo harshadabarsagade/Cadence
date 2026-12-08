@@ -141,11 +141,11 @@ def test_category_multiplier_clamping_with_five_samples() -> None:
 
 
 def test_planner_today_endpoint(
-    client: TestClient, normal_user_token_headers: dict[str, str]
+    client: TestClient, guest_session_headers: dict[str, str]
 ) -> None:
     resp = client.get(
         f"{settings.API_V1_STR}/planner/today?date=2026-12-07&timezone=Asia/Kolkata",
-        headers=normal_user_token_headers,
+        headers=guest_session_headers,
     )
     assert resp.status_code == 200
     data = resp.json()

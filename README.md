@@ -8,7 +8,7 @@ Cadence is a personal productivity and capacity-aware daily planning application
 flowchart LR
     U[Browser / React + TypeScript] -->|"HttpOnly guest cookie / REST"| API[FastAPI /api/v1]
     U -->|"Microphone / text"| API
-    API --> AUTH[Auth & Users]
+    API --> GUEST[Guest Sessions & Users]
     API --> PROF[Profile & Extract]
     API --> TASK[Projects, Tasks & Events]
     API --> PLAN[Capacity Planner]
@@ -24,7 +24,7 @@ flowchart LR
 
 ## Built On
 
-- **Backend & Auth Scaffold:** [`fastapi/full-stack-fastapi-template`](https://github.com/fastapi/full-stack-fastapi-template) (MIT License) — FastAPI, SQLModel, Alembic, PostgreSQL 16, JWT authentication, pytest, ruff, mypy, and ty.
+- **Backend Scaffold:** [`fastapi/full-stack-fastapi-template`](https://github.com/fastapi/full-stack-fastapi-template) (MIT License) — FastAPI, SQLModel, Alembic, PostgreSQL, pytest, ruff, mypy, and ty.
 - **Frontend Foundation:** React 19, TypeScript, Vite, TanStack Router, TanStack Query, Tailwind CSS v4, Radix UI, and Recharts.
 - **Landing Visual Source:** Ported from `frontend/landing-source/` (SmartAssistant Webflow export) into a clean React `LandingPage` component with Webflow/BRIX promo badges removed.
 
@@ -38,10 +38,10 @@ All Cadence domain logic—profile & onboarding extraction, capacity-aware plann
 - PostgreSQL (or `docker compose up -d db`)
 
 ### 1. Environment
-Copy `.env.example` to `.env` and set `DATABASE_URL`, `SECRET_KEY`, `FIRST_SUPERUSER`, and `FIRST_SUPERUSER_PASSWORD`. The default local database configuration targets the persistent `app-db-data` Docker volume.
+Copy `.env.example` to `.env` and set `DATABASE_URL` and `POSTGRES_PASSWORD`. The default local database configuration targets the persistent `app-db-data` Docker volume.
 Optionally set `SARVAM_API_KEY` to enable Sarvam AI. Without a key or when Sarvam is unavailable, the app uses deterministic rules.
 
-Cadence currently uses persistent guest sessions; account authentication and login are not yet built into the UI. Guest access is stored in a 400-day HttpOnly cookie. Export a backup from Settings before clearing browser data, because clearing it removes access to that guest workspace.
+Cadence uses persistent guest sessions; there is no email/password login or signup. Guest access is stored in a 400-day HttpOnly cookie. Export a backup from Settings before clearing browser data, because clearing it removes access to that guest workspace.
 
 ### 2. Backend
 ```bash
@@ -52,7 +52,7 @@ uv run python -m app.seed_demo   # optional: creates demo@cadence.app (sample da
 uv run fastapi dev app/main.py
 ```
 
-> **Sample Demo Account:** Running `python -m app.seed_demo` creates `demo@cadence.app` (`demo-password-123`) populated with clearly labelled `[Sample]` projects, tasks, and completion history.
+> **Sample Demo Data:** Running `python -m app.seed_demo` creates a clearly labelled sample workspace in the database. It has no usable password or login.
 
 ### 3. Frontend
 ```bash

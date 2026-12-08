@@ -87,8 +87,7 @@ export function useLiveVoiceAgent(options: LiveVoiceOptions) {
       const sampleCount = Math.floor(binary.length / 2)
       if (sampleCount === 0) return
       const context =
-        playbackContextRef.current ??
-        new AudioContext({ sampleRate: 16000 })
+        playbackContextRef.current ?? new AudioContext({ sampleRate: 16000 })
       playbackContextRef.current = context
       const audioBuffer = context.createBuffer(1, sampleCount, sampleRate)
       const samples = audioBuffer.getChannelData(0)

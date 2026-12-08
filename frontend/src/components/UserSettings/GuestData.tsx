@@ -1,5 +1,5 @@
-import { useRef } from "react"
 import { useQueryClient } from "@tanstack/react-query"
+import { useRef } from "react"
 import { toast } from "sonner"
 
 import { client } from "@/client/client.gen"
@@ -11,9 +11,11 @@ export default function GuestData() {
 
   const exportData = async () => {
     try {
-      const response = await client.get<Record<string, unknown>, unknown, true>({
-        url: "/api/v1/profile/export",
-      })
+      const response = await client.get<Record<string, unknown>, unknown, true>(
+        {
+          url: "/api/v1/profile/export",
+        },
+      )
       const file = new Blob([JSON.stringify(response.data, null, 2)], {
         type: "application/json",
       })
@@ -77,7 +79,11 @@ export default function GuestData() {
         </p>
       </div>
       <div className="flex flex-wrap gap-3">
-        <Button type="button" variant="outline" onClick={() => void exportData()}>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => void exportData()}
+        >
           Export my data
         </Button>
         <Button
@@ -100,7 +106,11 @@ export default function GuestData() {
         />
       </div>
       <div className="border-t border-border pt-5">
-        <Button type="button" variant="destructive" onClick={() => void resetData()}>
+        <Button
+          type="button"
+          variant="destructive"
+          onClick={() => void resetData()}
+        >
           Reset my data
         </Button>
       </div>

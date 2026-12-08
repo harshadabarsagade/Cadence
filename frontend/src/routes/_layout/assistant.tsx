@@ -1,9 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { useState } from "react"
-
+import { useVoiceCommand } from "@/hooks/useAssistant"
 import useAuth from "@/hooks/useAuth"
 import { useLiveVoiceAgent } from "@/hooks/useLiveVoiceAgent"
-import { useVoiceCommand } from "@/hooks/useAssistant"
 
 type ConversationMessage = {
   id: number
@@ -117,13 +116,23 @@ function AssistantPage() {
               <span className="relative flex h-16 w-16 items-center justify-center rounded-full border border-outline-variant bg-primary-container shadow-sm">
                 <svg viewBox="0 0 80 80" className="h-14 w-14">
                   <defs>
-                    <radialGradient id="assistantHeroOrb" cx="34%" cy="28%" r="72%">
+                    <radialGradient
+                      id="assistantHeroOrb"
+                      cx="34%"
+                      cy="28%"
+                      r="72%"
+                    >
                       <stop offset="0%" stopColor="#E6EEFF" />
                       <stop offset="48%" stopColor="#8CB0FF" />
                       <stop offset="100%" stopColor="#2854E0" />
                     </radialGradient>
                   </defs>
-                  <circle cx="40" cy="40" r="34" fill="url(#assistantHeroOrb)" />
+                  <circle
+                    cx="40"
+                    cy="40"
+                    r="34"
+                    fill="url(#assistantHeroOrb)"
+                  />
                   <ellipse
                     cx="30"
                     cy="24"
@@ -308,7 +317,9 @@ function AssistantPage() {
             <button
               type="button"
               id="assistant-voice-input"
-              aria-label={voice.isMicActive ? "Stop voice input" : "Voice input"}
+              aria-label={
+                voice.isMicActive ? "Stop voice input" : "Voice input"
+              }
               onClick={toggleVoice}
               className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-container text-primary"
             >

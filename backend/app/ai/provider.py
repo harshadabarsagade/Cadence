@@ -1,11 +1,12 @@
 from __future__ import annotations
 
-from datetime import datetime
+import uuid
+from datetime import date, datetime
 from typing import Any, Literal, Protocol
 
 from sqlmodel import SQLModel
 
-from app.models import Profile, Task, TaskPriority, TaskPublic
+from app.models import EnergyPeak, Profile, Project, Task, TaskPriority, TaskPublic
 from app.services.planner import PlannerTodayResponse
 
 AiSource = Literal["ai", "rules"]
@@ -23,6 +24,31 @@ class SuggestionsResponse(SQLModel):
     summary_note: str
     suggestions: list[SuggestedTaskItem]
     source: AiSource
+
+
+class AllocatedSlotItem(SQLModel):
+    task_id: uuid.UUID
+    title: str
+    slot: EnergyPeak
+    minutes: int
+    priority: TaskPriority
+    reason: str
+
+
+class AutoAllotRequest(SQLModel):
+    target_date: date | None = None
+    timezone: str = "UTC"
+    instruction: str | None = None
+    create_missing_tasks: bool = True
+
+
+class AutoAllotResponse(SQLModel):
+    summary_note: str
+    source: AiSource
+    created_tasks: list[TaskPublic] = []
+    updated_tasks: list[TaskPublic] = []
+    allocations: list[AllocatedSlotItem] = []
+    plan: PlannerTodayResponse
 
 
 class SummaryRequest(SQLModel):
@@ -79,6 +105,18 @@ class LLMProvider(Protocol):
 
     def parse_voice_command(
         self, *, profile: Profile, tasks: list[Task], transcript: str, lang: str
+    ) -> dict[str, Any] | None: ...
+
+    def plan_auto_allot(
+        self,
+        *,
+        profile: Profile,
+        tasks: list[Task],
+        projects: list[Project],
+        target_date: date,
+        timezone: str,
+        instruction: str | None,
+        create_missing_tasks: bool,
     ) -> dict[str, Any] | None: ...
 
 

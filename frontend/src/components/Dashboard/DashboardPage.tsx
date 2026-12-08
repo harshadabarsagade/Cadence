@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query"
 import {
   type FormEvent,
   type ReactNode,
@@ -7,7 +8,6 @@ import {
   useRef,
   useState,
 } from "react"
-import { useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 
 import type { TaskPublic } from "@/client"
@@ -25,42 +25,28 @@ import {
   useTasks,
   useUpdateTask,
 } from "@/hooks/useTasks"
+import {
+  ALL_WIDGETS,
+  DASHBOARD_LAYOUT_KEY,
+  DASHBOARD_NOTES_KEY,
+  dismissAssistantOnboarding,
+  getDefaultDashboardLayout,
+  isAssistantOnboardingVisible,
+  isQuietHoursActive,
+  loadDashboardLayout,
+  type StackWidgetId,
+  saveDashboardLayout,
+  type TopWidgetId,
+  usePreferences,
+  type WidgetId,
+  type WidgetSpan,
+} from "@/lib/customization"
 
-const ONBOARDING_KEY = "cadence-assistant-onboarding-dismissed"
-const NOTES_KEY = "cadence-dashboard-notes"
 const TIMER_CIRCUMFERENCE = 238.76
 
-const ALL_WIDGETS = [
-  "up-next",
-  "focus-timer",
-  "monthly-progress",
-  "priority-tasks",
-  "daily-habits",
-  "quick-notes",
-] as const
-
-type WidgetId = (typeof ALL_WIDGETS)[number]
-type TopWidgetId = Exclude<WidgetId, "daily-habits" | "quick-notes">
-type StackWidgetId = Extract<WidgetId, "daily-habits" | "quick-notes">
-type WidgetSpan = 5 | 7 | 12
 type WidgetOrder = "previous" | "next"
 type DashboardMessage = { id: number; role: "user" | "assistant"; text: string }
 
-const DEFAULT_TOP_ORDER: TopWidgetId[] = [
-  "up-next",
-  "focus-timer",
-  "monthly-progress",
-  "priority-tasks",
-]
-const DEFAULT_STACK_ORDER: StackWidgetId[] = ["daily-habits", "quick-notes"]
-const DEFAULT_SPANS: Record<WidgetId, WidgetSpan> = {
-  "up-next": 7,
-  "focus-timer": 5,
-  "monthly-progress": 12,
-  "priority-tasks": 7,
-  "daily-habits": 5,
-  "quick-notes": 5,
-}
 const SPAN_CLASSES: Record<WidgetSpan, string> = {
   5: "lg:col-span-5",
   7: "lg:col-span-7",
@@ -146,19 +132,14 @@ function currentStreak(points: { date: string; completed: number }[]): number {
   return streak
 }
 
-function getOnboardingVisible(): boolean {
-  return (
-    typeof window !== "undefined" &&
-    window.localStorage.getItem(ONBOARDING_KEY) !== "true"
-  )
-}
-
 function getWidgetClasses(
   base: string,
   span: WidgetSpan,
   visible: boolean,
+  isStackWidget = false,
 ): string {
-  return `bento-widget relative ${visible ? "" : "hidden"} ${SPAN_CLASSES[span]} ${base}`
+  const spanClass = isStackWidget ? "w-full" : SPAN_CLASSES[span]
+  return `bento-widget relative ${visible ? "" : "hidden"} ${spanClass} ${base}`
 }
 
 function DashboardSidebar({
@@ -177,7 +158,7 @@ function DashboardSidebar({
     >
       <div className="flex flex-col items-center gap-2xl w-full">
         <a
-          href="/dashboard"
+          href="/"
           aria-label="Cadence Home"
           className="w-11 h-11 rounded-md flex items-center justify-center hover:opacity-95 transition-opacity duration-state-change ease-state-change"
         >
@@ -301,21 +282,25 @@ function DashboardHeader({
   firstName,
   editMode,
   assistantOpen,
+  quietHoursActive,
   commandText,
   onCommandTextChange,
   onCommandSubmit,
   onToggleEdit,
   onOpenAssistant,
+  onNotificationsClick,
   onVoiceInput,
 }: {
   firstName: string
   editMode: boolean
   assistantOpen: boolean
+  quietHoursActive: boolean
   commandText: string
   onCommandTextChange: (value: string) => void
   onCommandSubmit: (event: FormEvent<HTMLFormElement>) => void
   onToggleEdit: () => void
   onOpenAssistant: () => void
+  onNotificationsClick: () => void
   onVoiceInput: () => void
 }) {
   return (
@@ -350,7 +335,9 @@ function DashboardHeader({
             }`}
           >
             <span
-              className="material-symbols-outlined text-[18px] text-primary"
+              className={`material-symbols-outlined text-[18px] ${
+                editMode ? "text-on-primary" : "text-primary"
+              }`}
               aria-hidden="true"
             >
               tune
@@ -379,18 +366,21 @@ function DashboardHeader({
             data-component-variant="icon"
             type="button"
             aria-label="Notifications"
+            onClick={onNotificationsClick}
             className="relative inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-primary-container hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-accent transition-colors duration-state-change ease-state-change"
           >
             <span
               className="material-symbols-outlined text-[20px]"
               aria-hidden="true"
             >
-              notifications
+              {quietHoursActive ? "notifications_off" : "notifications"}
             </span>
-            <span
-              className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-violet-accent"
-              aria-hidden="true"
-            />
+            {!quietHoursActive && (
+              <span
+                className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-violet-accent"
+                aria-hidden="true"
+              />
+            )}
           </button>
         </div>
       </div>
@@ -846,6 +836,27 @@ function FocusTimerCard({
         </span>
       </header>
 
+      <div className="flex flex-col gap-xs py-xs">
+        <div className="flex items-center justify-between text-label-sm font-label text-on-surface-variant">
+          <span>
+            {isRunning
+              ? "Deep work in progress"
+              : "Click Start to begin a focus block"}
+          </span>
+          <span className="tabular-nums">
+            {Math.round((1 - ringOffset / TIMER_CIRCUMFERENCE) * 100)}%
+          </span>
+        </div>
+        <div className="h-1.5 w-full rounded-full bg-surface-container overflow-hidden">
+          <div
+            className="h-full rounded-full bg-primary transition-all duration-300"
+            style={{
+              width: `${Math.max(0, Math.min(100, Math.round((1 - ringOffset / TIMER_CIRCUMFERENCE) * 100)))}%`,
+            }}
+          />
+        </div>
+      </div>
+
       <div className="flex items-center justify-between gap-md">
         <div className="flex items-center gap-md">
           <div className="relative w-14 h-14 shrink-0 flex items-center justify-center">
@@ -859,7 +870,7 @@ function FocusTimerCard({
                 cy="48"
                 r="38"
                 fill="none"
-                stroke="#E6EEFF"
+                stroke="var(--primary-container)"
                 strokeWidth="9"
               />
               <circle
@@ -868,7 +879,7 @@ function FocusTimerCard({
                 cy="48"
                 r="38"
                 fill="none"
-                stroke="#3B6DFF"
+                stroke="var(--violet-accent)"
                 strokeWidth="9"
                 strokeLinecap="round"
                 strokeDasharray={TIMER_CIRCUMFERENCE}
@@ -1229,6 +1240,7 @@ function PriorityTasksCard({
         "bg-surface-container-lowest rounded-xl p-2xl border border-outline-variant cadence-card-shadow flex flex-col justify-between gap-lg",
         span,
         visible,
+        false,
       )}
     >
       <WidgetEditBar
@@ -1359,6 +1371,7 @@ function DailyHabitsCard({
         "bg-surface-container-lowest rounded-xl p-2xl border border-outline-variant cadence-card-shadow flex flex-col justify-between gap-lg",
         span,
         visible,
+        false,
       )}
     >
       <WidgetEditBar
@@ -1496,6 +1509,7 @@ function QuickNotesCard({
         "flex-1 bg-surface-container-lowest rounded-xl p-2xl border border-outline-variant cadence-card-shadow flex flex-col justify-between gap-lg",
         span,
         visible,
+        true,
       )}
     >
       <WidgetEditBar
@@ -1792,7 +1806,7 @@ function AssistantPanel({
       <div
         id="chat-thread"
         aria-live="polite"
-        className="flex-1 min-h-0 flex flex-col justify-end gap-md overflow-y-auto py-sm"
+        className="flex-1 min-h-0 flex flex-col gap-md overflow-y-auto py-sm"
       >
         {messages.map((message) =>
           message.role === "user" ? (
@@ -1865,16 +1879,35 @@ function AssistantPanel({
             type="button"
             id="assistant-voice-btn"
             aria-label={
-              voiceState === "listening" ? "Stop voice input" : "Start live voice"
+              voiceState === "idle" || voiceState === "error"
+                ? "Start live voice"
+                : "Stop live voice"
+            }
+            aria-pressed={voiceState !== "idle" && voiceState !== "error"}
+            title={
+              voiceState === "idle" || voiceState === "error"
+                ? "Start live voice"
+                : "Stop live voice"
             }
             onClick={onVoiceInput}
-            className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-primary-container text-primary hover:bg-violet-soft shrink-0 transition-colors duration-state-change ease-state-change"
+            className={`inline-flex items-center justify-center gap-1 h-9 px-3 rounded-full shrink-0 transition-colors duration-state-change ease-state-change ${
+              voiceState !== "idle" && voiceState !== "error"
+                ? "bg-primary text-on-primary animate-pulse"
+                : "bg-primary-container text-primary hover:bg-violet-soft"
+            }`}
           >
             <span
               className="material-symbols-outlined text-[18px]"
               aria-hidden="true"
             >
-              {voiceState === "listening" ? "mic_off" : "mic"}
+              {voiceState !== "idle" && voiceState !== "error"
+                ? "stop_circle"
+                : "graphic_eq"}
+            </span>
+            <span className="font-label text-label-sm">
+              {voiceState !== "idle" && voiceState !== "error"
+                ? "Live"
+                : "Voice"}
             </span>
           </button>
           <button
@@ -1952,24 +1985,27 @@ export function DashboardPage() {
   const voiceCommand = useVoiceCommand()
   const focusTimer = useFocusTimer()
 
-  const [assistantOpen, setAssistantOpen] = useState(getOnboardingVisible)
-  const [onboardingVisible, setOnboardingVisible] =
-    useState(getOnboardingVisible)
+  const [preferences] = usePreferences()
+  const quietHoursActive = isQuietHoursActive(preferences)
+  const [assistantOpen, setAssistantOpen] = useState(
+    isAssistantOnboardingVisible,
+  )
+  const [onboardingVisible, setOnboardingVisible] = useState(
+    isAssistantOnboardingVisible,
+  )
   const [editMode, setEditMode] = useState(false)
-  const [visibleWidgets, setVisibleWidgets] = useState<
-    Record<WidgetId, boolean>
-  >({
-    "up-next": true,
-    "focus-timer": true,
-    "monthly-progress": true,
-    "priority-tasks": true,
-    "daily-habits": true,
-    "quick-notes": true,
-  })
-  const [spans, setSpans] =
-    useState<Record<WidgetId, WidgetSpan>>(DEFAULT_SPANS)
-  const [topWidgetOrder, setTopWidgetOrder] = useState(DEFAULT_TOP_ORDER)
-  const [stackWidgetOrder, setStackWidgetOrder] = useState(DEFAULT_STACK_ORDER)
+  const [layout, setLayout] = useState(loadDashboardLayout)
+  const { visibleWidgets, spans, topWidgetOrder, stackWidgetOrder } = layout
+  const updateLayout = useCallback(
+    (updater: (current: typeof layout) => typeof layout) => {
+      setLayout((current) => {
+        const next = updater(current)
+        saveDashboardLayout(next)
+        return next
+      })
+    },
+    [],
+  )
   const [commandText, setCommandText] = useState("")
   const [assistantText, setAssistantText] = useState("")
   const [newTaskText, setNewTaskText] = useState("")
@@ -2082,6 +2118,7 @@ export function DashboardPage() {
     focusTimer.data?.running_since,
     focusTimer.isLoading,
     totalFocusSeconds,
+    focusTimer.data,
   ])
 
   useEffect(() => {
@@ -2106,6 +2143,27 @@ export function DashboardPage() {
   }, [focusSecondsRemaining, totalFocusSeconds])
 
   useEffect(() => {
+    const syncLayout = () => setLayout(loadDashboardLayout())
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key === null || event.key === DASHBOARD_LAYOUT_KEY) {
+        syncLayout()
+      }
+    }
+    const handleCustom = (event: Event) => {
+      const detail = (event as CustomEvent<{ key?: string }>).detail
+      if (detail?.key === "*" || detail?.key === DASHBOARD_LAYOUT_KEY) {
+        syncLayout()
+      }
+    }
+    window.addEventListener("storage", handleStorage)
+    window.addEventListener("cadence:customization-updated", handleCustom)
+    return () => {
+      window.removeEventListener("storage", handleStorage)
+      window.removeEventListener("cadence:customization-updated", handleCustom)
+    }
+  }, [])
+
+  useEffect(() => {
     if (
       focusSecondsRemaining !== 0 ||
       !focusTimer.data ||
@@ -2113,13 +2171,21 @@ export function DashboardPage() {
     ) {
       return
     }
-    void focusTimer.controlSession("complete").catch(() => {
-      toast.error("Could not save the completed focus session")
-    })
+    void focusTimer
+      .controlSession("complete")
+      .then(() => {
+        if (preferences.timerAlerts && !isQuietHoursActive(preferences)) {
+          toast.success("Focus session complete! Take a short break.")
+        }
+      })
+      .catch(() => {
+        toast.error("Could not save the completed focus session")
+      })
   }, [
     focusSecondsRemaining,
     focusTimer.controlSession,
     focusTimer.data,
+    preferences,
   ])
 
   useEffect(() => {
@@ -2131,7 +2197,7 @@ export function DashboardPage() {
 
   useEffect(() => {
     try {
-      const savedNotes = window.localStorage.getItem(NOTES_KEY)
+      const savedNotes = window.localStorage.getItem(DASHBOARD_NOTES_KEY)
       if (savedNotes !== null) setQuickNotes(savedNotes)
     } catch (error) {
       setNotesError(
@@ -2146,7 +2212,7 @@ export function DashboardPage() {
     if (!notesLoaded) return
     setNotesSaved(false)
     try {
-      window.localStorage.setItem(NOTES_KEY, quickNotes)
+      window.localStorage.setItem(DASHBOARD_NOTES_KEY, quickNotes)
       setNotesSaved(true)
       setNotesError(null)
     } catch (error) {
@@ -2228,8 +2294,14 @@ export function DashboardPage() {
 
   const toggleLiveVoice = () => {
     setAssistantOpen(true)
-    if (liveVoice.isMicActive) liveVoice.stop()
-    else void liveVoice.start()
+    if (
+      liveVoice.isMicActive ||
+      (liveVoice.state !== "idle" && liveVoice.state !== "error")
+    ) {
+      liveVoice.stop()
+    } else {
+      void liveVoice.start()
+    }
   }
 
   const handleAssistantSuggestion = (text: string) => {
@@ -2237,54 +2309,99 @@ export function DashboardPage() {
   }
 
   const toggleWidget = (id: WidgetId) => {
-    setVisibleWidgets((current) => ({ ...current, [id]: !current[id] }))
+    updateLayout((current) => ({
+      ...current,
+      visibleWidgets: {
+        ...current.visibleWidgets,
+        [id]: !current.visibleWidgets[id],
+      },
+    }))
   }
 
   const resizeWidget = (id: WidgetId) => {
-    setSpans((current) => ({
+    updateLayout((current) => ({
       ...current,
-      [id]: current[id] === 5 ? 7 : current[id] === 7 ? 12 : 5,
+      spans: {
+        ...current.spans,
+        [id]: current.spans[id] === 5 ? 7 : current.spans[id] === 7 ? 12 : 5,
+      },
     }))
   }
 
   const hideWidget = (id: WidgetId) => {
-    setVisibleWidgets((current) => ({ ...current, [id]: false }))
+    updateLayout((current) => ({
+      ...current,
+      visibleWidgets: { ...current.visibleWidgets, [id]: false },
+    }))
+  }
+
+  const swapVisibleInDirection = <T extends WidgetId>(
+    order: T[],
+    id: T,
+    direction: WidgetOrder,
+    visible: Record<WidgetId, boolean>,
+  ): T[] => {
+    const index = order.indexOf(id)
+    if (index === -1) return order
+    const step = direction === "previous" ? -1 : 1
+    let target = index + step
+    while (target >= 0 && target < order.length && !visible[order[target]]) {
+      target += step
+    }
+    if (target < 0 || target >= order.length) {
+      const fallback = index + step
+      if (fallback < 0 || fallback >= order.length) return order
+      target = fallback
+    }
+    const next = [...order]
+    ;[next[index], next[target]] = [next[target], next[index]]
+    return next
   }
 
   const moveWidget = (id: WidgetId, direction: WidgetOrder) => {
     if (id === "daily-habits" || id === "quick-notes") {
-      setStackWidgetOrder((current) => {
-        const index = current.indexOf(id)
-        const target = direction === "previous" ? index - 1 : index + 1
-        if (target < 0 || target >= current.length) return current
-        const next = [...current]
-        ;[next[index], next[target]] = [next[target], next[index]]
-        return next
-      })
+      updateLayout((current) => ({
+        ...current,
+        stackWidgetOrder: swapVisibleInDirection(
+          current.stackWidgetOrder,
+          id,
+          direction,
+          current.visibleWidgets,
+        ),
+      }))
       return
     }
-    setTopWidgetOrder((current) => {
-      const index = current.indexOf(id)
-      const target = direction === "previous" ? index - 1 : index + 1
-      if (target < 0 || target >= current.length) return current
-      const next = [...current]
-      ;[next[index], next[target]] = [next[target], next[index]]
-      return next
-    })
+    updateLayout((current) => ({
+      ...current,
+      topWidgetOrder: swapVisibleInDirection(
+        current.topWidgetOrder,
+        id,
+        direction,
+        current.visibleWidgets,
+      ),
+    }))
   }
 
   const resetLayout = () => {
-    setVisibleWidgets({
-      "up-next": true,
-      "focus-timer": true,
-      "monthly-progress": true,
-      "priority-tasks": true,
-      "daily-habits": true,
-      "quick-notes": true,
-    })
-    setSpans(DEFAULT_SPANS)
-    setTopWidgetOrder(DEFAULT_TOP_ORDER)
-    setStackWidgetOrder(DEFAULT_STACK_ORDER)
+    const defaults = getDefaultDashboardLayout()
+    setLayout(defaults)
+    saveDashboardLayout(defaults)
+  }
+
+  const handleNotificationsClick = () => {
+    if (quietHoursActive) {
+      toast.info("Quiet hours are active. Non-urgent nudges are muted.")
+      return
+    }
+    if (preferences.morningBriefing) {
+      toast.info(
+        activeTasks.length > 0
+          ? `${activeTasks.length} active task${activeTasks.length === 1 ? "" : "s"} queued today.`
+          : "You're all caught up for today.",
+      )
+      return
+    }
+    toast.info("Morning briefing nudges are turned off in Settings.")
   }
 
   const toggleFocusTimer = async () => {
@@ -2319,7 +2436,7 @@ export function DashboardPage() {
   }
 
   const dismissOnboarding = () => {
-    window.localStorage.setItem(ONBOARDING_KEY, "true")
+    dismissAssistantOnboarding()
     setOnboardingVisible(false)
     setAssistantOpen(false)
     orbRef.current?.focus()
@@ -2482,11 +2599,13 @@ export function DashboardPage() {
             firstName={firstName}
             editMode={editMode}
             assistantOpen={assistantOpen}
+            quietHoursActive={quietHoursActive}
             commandText={commandText}
             onCommandTextChange={setCommandText}
             onCommandSubmit={submitCommand}
             onToggleEdit={() => setEditMode((current) => !current)}
             onOpenAssistant={openAssistant}
+            onNotificationsClick={handleNotificationsClick}
             onVoiceInput={toggleLiveVoice}
           />
 
@@ -2504,7 +2623,17 @@ export function DashboardPage() {
           >
             {topWidgetOrder.map(renderTopWidget)}
             <div
-              className={`lg:col-span-5 flex flex-col gap-xl ${
+              className={`${
+                stackWidgetOrder.some(
+                  (id) => visibleWidgets[id] && spans[id] === 12,
+                )
+                  ? SPAN_CLASSES[12]
+                  : stackWidgetOrder.some(
+                        (id) => visibleWidgets[id] && spans[id] === 7,
+                      )
+                    ? SPAN_CLASSES[7]
+                    : SPAN_CLASSES[5]
+              } min-w-0 flex flex-col gap-xl ${
                 stackWidgetOrder.every((id) => !visibleWidgets[id])
                   ? "hidden"
                   : ""

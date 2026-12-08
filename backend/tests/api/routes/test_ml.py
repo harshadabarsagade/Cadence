@@ -38,12 +38,12 @@ def test_predict_task_priority_low_optional() -> None:
 
 
 def test_create_task_auto_predicts_priority(
-    client: TestClient, normal_user_token_headers: dict[str, str]
+    client: TestClient, guest_session_headers: dict[str, str]
 ) -> None:
     due = (datetime.now(UTC) - timedelta(days=1)).isoformat()
     r = client.post(
         f"{settings.API_V1_STR}/tasks/",
-        headers=normal_user_token_headers,
+        headers=guest_session_headers,
         json={
             "title": "Urgent hotfix for production blocker",
             "due_date": due,

@@ -4,25 +4,21 @@ from fastapi.testclient import TestClient
 from sqlmodel import Session, select
 
 from app.core.config import settings
-from app.crud import create_user
-from app.models import TaskEvent, UserCreate
-from tests.utils.user import user_authentication_headers
-from tests.utils.utils import random_email, random_lower_string
+from app.models import TaskEvent
+from tests.utils.user import create_guest_session_headers
+from tests.utils.utils import random_lower_string
 
 
-def _create_other_user_headers(client: TestClient, db: Session) -> dict[str, str]:
-    email = random_email()
-    password = random_lower_string()
-    create_user(session=db, user_create=UserCreate(email=email, password=password))
-    return user_authentication_headers(client=client, email=email, password=password)
+def _create_other_user_headers(db: Session) -> dict[str, str]:
+    return create_guest_session_headers(db)
 
 
 def test_create_task_and_events(
-    client: TestClient, normal_user_token_headers: dict[str, str], db: Session
+    client: TestClient, guest_session_headers: dict[str, str], db: Session
 ) -> None:
     project = client.post(
         f"{settings.API_V1_STR}/projects/",
-        headers=normal_user_token_headers,
+        headers=guest_session_headers,
         json={"name": "Sprint 1"},
     ).json()
 
@@ -35,7 +31,7 @@ def test_create_task_and_events(
     }
     r = client.post(
         f"{settings.API_V1_STR}/tasks/",
-        headers=normal_user_token_headers,
+        headers=guest_session_headers,
         json=data,
     )
     assert r.status_code == 201
@@ -54,18 +50,18 @@ def test_create_task_and_events(
 
 
 def test_read_tasks_filters_and_pagination(
-    client: TestClient, normal_user_token_headers: dict[str, str]
+    client: TestClient, guest_session_headers: dict[str, str]
 ) -> None:
     unique = random_lower_string()[:8]
     proj = client.post(
         f"{settings.API_V1_STR}/projects/",
-        headers=normal_user_token_headers,
+        headers=guest_session_headers,
         json={"name": f"Proj {unique}"},
     ).json()
 
     t1 = client.post(
         f"{settings.API_V1_STR}/tasks/",
-        headers=normal_user_token_headers,
+        headers=guest_session_headers,
         json={
             "title": f"Fix bug {unique}",
             "status": "todo",
@@ -75,7 +71,7 @@ def test_read_tasks_filters_and_pagination(
     ).json()
     client.post(
         f"{settings.API_V1_STR}/tasks/",
-        headers=normal_user_token_headers,
+        headers=guest_session_headers,
         json={
             "title": f"Write test {unique}",
             "status": "done",
@@ -85,7 +81,7 @@ def test_read_tasks_filters_and_pagination(
 
     r = client.get(
         f"{settings.API_V1_STR}/tasks/",
-        headers=normal_user_token_headers,
+        headers=guest_session_headers,
         params={"status": "todo", "project_id": proj["id"], "q": unique},
     )
     assert r.status_code == 200
@@ -95,7 +91,7 @@ def test_read_tasks_filters_and_pagination(
 
     r_paged = client.get(
         f"{settings.API_V1_STR}/tasks/",
-        headers=normal_user_token_headers,
+        headers=guest_session_headers,
         params={"q": unique, "page": 1, "page_size": 1},
     )
     assert r_paged.status_code == 200
@@ -104,18 +100,18 @@ def test_read_tasks_filters_and_pagination(
 
 
 def test_task_lifecycle_actions(
-    client: TestClient, normal_user_token_headers: dict[str, str], db: Session
+    client: TestClient, guest_session_headers: dict[str, str], db: Session
 ) -> None:
     created = client.post(
         f"{settings.API_V1_STR}/tasks/",
-        headers=normal_user_token_headers,
+        headers=guest_session_headers,
         json={"title": "Lifecycle task"},
     ).json()
     task_id = created["id"]
 
     r_start = client.post(
         f"{settings.API_V1_STR}/tasks/{task_id}/start",
-        headers=normal_user_token_headers,
+        headers=guest_session_headers,
     )
     assert r_start.status_code == 200
     assert r_start.json()["status"] == "in_progress"
@@ -123,7 +119,7 @@ def test_task_lifecycle_actions(
 
     r_prio = client.patch(
         f"{settings.API_V1_STR}/tasks/{task_id}/priority",
-        headers=normal_user_token_headers,
+        headers=guest_session_headers,
         json={"priority": "urgent"},
     )
     assert r_prio.status_code == 200
@@ -131,7 +127,7 @@ def test_task_lifecycle_actions(
 
     r_complete = client.post(
         f"{settings.API_V1_STR}/tasks/{task_id}/complete",
-        headers=normal_user_token_headers,
+        headers=guest_session_headers,
     )
     assert r_complete.status_code == 200
     assert r_complete.json()["status"] == "done"
@@ -145,9 +141,9 @@ def test_task_lifecycle_actions(
 
 
 def test_task_user_isolation(
-    client: TestClient, normal_user_token_headers: dict[str, str], db: Session
+    client: TestClient, guest_session_headers: dict[str, str], db: Session
 ) -> None:
-    other_headers = _create_other_user_headers(client, db)
+    other_headers = _create_other_user_headers(db)
     other_project = client.post(
         f"{settings.API_V1_STR}/projects/",
         headers=other_headers,
@@ -163,7 +159,7 @@ def test_task_user_isolation(
     # Cannot link own task to another user's project
     r_cross_proj = client.post(
         f"{settings.API_V1_STR}/tasks/",
-        headers=normal_user_token_headers,
+        headers=guest_session_headers,
         json={"title": "Sneaky", "project_id": other_project["id"]},
     )
     assert r_cross_proj.status_code == 404
@@ -172,14 +168,14 @@ def test_task_user_isolation(
     assert (
         client.get(
             f"{settings.API_V1_STR}/tasks/{task_id}",
-            headers=normal_user_token_headers,
+            headers=guest_session_headers,
         ).status_code
         == 404
     )
     assert (
         client.patch(
             f"{settings.API_V1_STR}/tasks/{task_id}",
-            headers=normal_user_token_headers,
+            headers=guest_session_headers,
             json={"title": "Hijacked"},
         ).status_code
         == 404
@@ -187,21 +183,21 @@ def test_task_user_isolation(
     assert (
         client.post(
             f"{settings.API_V1_STR}/tasks/{task_id}/start",
-            headers=normal_user_token_headers,
+            headers=guest_session_headers,
         ).status_code
         == 404
     )
     assert (
         client.post(
             f"{settings.API_V1_STR}/tasks/{task_id}/complete",
-            headers=normal_user_token_headers,
+            headers=guest_session_headers,
         ).status_code
         == 404
     )
     assert (
         client.patch(
             f"{settings.API_V1_STR}/tasks/{task_id}/priority",
-            headers=normal_user_token_headers,
+            headers=guest_session_headers,
             json={"priority": "low"},
         ).status_code
         == 404
@@ -209,25 +205,25 @@ def test_task_user_isolation(
     assert (
         client.delete(
             f"{settings.API_V1_STR}/tasks/{task_id}",
-            headers=normal_user_token_headers,
+            headers=guest_session_headers,
         ).status_code
         == 404
     )
 
 
 def test_update_and_delete_task(
-    client: TestClient, normal_user_token_headers: dict[str, str]
+    client: TestClient, guest_session_headers: dict[str, str]
 ) -> None:
     created = client.post(
         f"{settings.API_V1_STR}/tasks/",
-        headers=normal_user_token_headers,
+        headers=guest_session_headers,
         json={"title": "Old Title"},
     ).json()
     task_id = created["id"]
 
     r_patch = client.patch(
         f"{settings.API_V1_STR}/tasks/{task_id}",
-        headers=normal_user_token_headers,
+        headers=guest_session_headers,
         json={"title": "New Title", "estimated_minutes": 30},
     )
     assert r_patch.status_code == 200
@@ -236,13 +232,13 @@ def test_update_and_delete_task(
 
     r_del = client.delete(
         f"{settings.API_V1_STR}/tasks/{task_id}",
-        headers=normal_user_token_headers,
+        headers=guest_session_headers,
     )
     assert r_del.status_code == 200
     assert r_del.json()["message"] == "Task deleted successfully"
 
     r_after = client.get(
         f"{settings.API_V1_STR}/tasks/{task_id}",
-        headers=normal_user_token_headers,
+        headers=guest_session_headers,
     )
     assert r_after.status_code == 404

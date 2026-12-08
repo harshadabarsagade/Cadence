@@ -5,12 +5,12 @@ from app.core.rate_limit import ai_rate_limiter
 
 
 def test_ai_suggestions_and_summary(
-    client: TestClient, normal_user_token_headers: dict[str, str]
+    client: TestClient, guest_session_headers: dict[str, str]
 ) -> None:
     ai_rate_limiter.clear()
     sugg_resp = client.post(
         f"{settings.API_V1_STR}/ai/suggestions",
-        headers=normal_user_token_headers,
+        headers=guest_session_headers,
     )
     assert sugg_resp.status_code == 200
     sugg_data = sugg_resp.json()
@@ -19,7 +19,7 @@ def test_ai_suggestions_and_summary(
 
     sum_resp = client.post(
         f"{settings.API_V1_STR}/ai/summary",
-        headers=normal_user_token_headers,
+        headers=guest_session_headers,
         json={"period": "day"},
     )
     assert sum_resp.status_code == 200
@@ -30,12 +30,12 @@ def test_ai_suggestions_and_summary(
 
 
 def test_parse_task_endpoint(
-    client: TestClient, normal_user_token_headers: dict[str, str]
+    client: TestClient, guest_session_headers: dict[str, str]
 ) -> None:
     ai_rate_limiter.clear()
     resp = client.post(
         f"{settings.API_V1_STR}/tasks/parse",
-        headers=normal_user_token_headers,
+        headers=guest_session_headers,
         json={"text": "Finish API docs 45m urgent tomorrow"},
     )
     assert resp.status_code == 200
@@ -47,20 +47,20 @@ def test_parse_task_endpoint(
 
 
 def test_ai_rate_limit_20_per_hour(
-    client: TestClient, normal_user_token_headers: dict[str, str]
+    client: TestClient, guest_session_headers: dict[str, str]
 ) -> None:
     ai_rate_limiter.clear()
     for _ in range(20):
         resp = client.post(
             f"{settings.API_V1_STR}/tasks/parse",
-            headers=normal_user_token_headers,
+            headers=guest_session_headers,
             json={"text": "Quick check 15m"},
         )
         assert resp.status_code == 200
 
     blocked = client.post(
         f"{settings.API_V1_STR}/tasks/parse",
-        headers=normal_user_token_headers,
+        headers=guest_session_headers,
         json={"text": "One too many"},
     )
     assert blocked.status_code == 429
@@ -131,14 +131,14 @@ def test_sarvam_provider_success_and_fallback(monkeypatch: object) -> None:
 
 
 def test_voice_command_create_start_complete(
-    client: TestClient, normal_user_token_headers: dict[str, str]
+    client: TestClient, guest_session_headers: dict[str, str]
 ) -> None:
     ai_rate_limiter.clear()
 
     # 1. Create a task via voice command
     create_resp = client.post(
         f"{settings.API_V1_STR}/ai/voice-command",
-        headers=normal_user_token_headers,
+        headers=guest_session_headers,
         json={
             "transcript": "Add task to Prepare Q3 roadmap 45m urgent",
             "lang": "en-IN",
@@ -156,7 +156,7 @@ def test_voice_command_create_start_complete(
     # 2. Start the task via voice command
     start_resp = client.post(
         f"{settings.API_V1_STR}/ai/voice-command",
-        headers=normal_user_token_headers,
+        headers=guest_session_headers,
         json={"transcript": "Start roadmap", "lang": "en-IN"},
     )
     assert start_resp.status_code == 200
@@ -167,7 +167,7 @@ def test_voice_command_create_start_complete(
     # 3. Complete the task via voice command
     complete_resp = client.post(
         f"{settings.API_V1_STR}/ai/voice-command",
-        headers=normal_user_token_headers,
+        headers=guest_session_headers,
         json={"transcript": "Complete roadmap", "lang": "en-IN"},
     )
     assert complete_resp.status_code == 200
@@ -177,19 +177,19 @@ def test_voice_command_create_start_complete(
 
 
 def test_ambiguous_voice_input_does_not_create_task(
-    client: TestClient, normal_user_token_headers: dict[str, str]
+    client: TestClient, guest_session_headers: dict[str, str]
 ) -> None:
     ai_rate_limiter.clear()
     before = client.get(
-        f"{settings.API_V1_STR}/tasks?page=1&page_size=100",
-        headers=normal_user_token_headers,
+        f"{settings.API_V1_STR}/tasks/?page=1&page_size=100",
+        headers=guest_session_headers,
     )
     assert before.status_code == 200
     before_count = before.json()["count"]
 
     response = client.post(
         f"{settings.API_V1_STR}/ai/voice-command",
-        headers=normal_user_token_headers,
+        headers=guest_session_headers,
         json={"transcript": "hello ji hello", "lang": "hi-IN"},
     )
 
@@ -201,8 +201,8 @@ def test_ambiguous_voice_input_does_not_create_task(
     assert "कोई बदलाव नहीं" in data["reply_text"]
 
     after = client.get(
-        f"{settings.API_V1_STR}/tasks?page=1&page_size=100",
-        headers=normal_user_token_headers,
+        f"{settings.API_V1_STR}/tasks/?page=1&page_size=100",
+        headers=guest_session_headers,
     )
     assert after.status_code == 200
     assert after.json()["count"] == before_count
@@ -211,7 +211,7 @@ def test_ambiguous_voice_input_does_not_create_task(
 
 def test_voice_list_update_plan_summary_and_delete_safety(
     client: TestClient,
-    normal_user_token_headers: dict[str, str],
+    guest_session_headers: dict[str, str],
     monkeypatch: object,
 ) -> None:
     from _pytest.monkeypatch import MonkeyPatch
@@ -221,14 +221,14 @@ def test_voice_list_update_plan_summary_and_delete_safety(
     ai_rate_limiter.clear()
     task_response = client.post(
         f"{settings.API_V1_STR}/tasks/",
-        headers=normal_user_token_headers,
+        headers=guest_session_headers,
         json={"title": "Prepare launch plan", "priority": "medium"},
     )
     assert task_response.status_code == 201
 
     list_response = client.post(
         f"{settings.API_V1_STR}/ai/voice-command",
-        headers=normal_user_token_headers,
+        headers=guest_session_headers,
         json={"transcript": "List tasks", "lang": "en-IN"},
     )
     assert list_response.status_code == 200
@@ -238,7 +238,7 @@ def test_voice_list_update_plan_summary_and_delete_safety(
 
     update_response = client.post(
         f"{settings.API_V1_STR}/ai/voice-command",
-        headers=normal_user_token_headers,
+        headers=guest_session_headers,
         json={
             "transcript": "Update Prepare launch plan to high priority",
             "lang": "en-IN",
@@ -251,7 +251,7 @@ def test_voice_list_update_plan_summary_and_delete_safety(
 
     plan_response = client.post(
         f"{settings.API_V1_STR}/ai/voice-command",
-        headers=normal_user_token_headers,
+        headers=guest_session_headers,
         json={"transcript": "Plan my day", "lang": "en-IN"},
     )
     assert plan_response.status_code == 200
@@ -259,7 +259,7 @@ def test_voice_list_update_plan_summary_and_delete_safety(
 
     summary_response = client.post(
         f"{settings.API_V1_STR}/ai/voice-command",
-        headers=normal_user_token_headers,
+        headers=guest_session_headers,
         json={"transcript": "Give me a summary", "lang": "en-IN"},
     )
     assert summary_response.status_code == 200
@@ -267,7 +267,7 @@ def test_voice_list_update_plan_summary_and_delete_safety(
 
     delete_response = client.post(
         f"{settings.API_V1_STR}/ai/voice-command",
-        headers=normal_user_token_headers,
+        headers=guest_session_headers,
         json={
             "transcript": "Delete Prepare launch plan",
             "lang": "en-IN",
@@ -280,7 +280,7 @@ def test_voice_list_update_plan_summary_and_delete_safety(
 
     persisted_task = client.get(
         f"{settings.API_V1_STR}/tasks/{task_response.json()['id']}",
-        headers=normal_user_token_headers,
+        headers=guest_session_headers,
     )
     assert persisted_task.status_code == 200
     assert persisted_task.json()["title"] == "Prepare launch plan"
@@ -289,7 +289,7 @@ def test_voice_list_update_plan_summary_and_delete_safety(
 
 def test_hinglish_task_command_and_tts_language(
     client: TestClient,
-    normal_user_token_headers: dict[str, str],
+    guest_session_headers: dict[str, str],
     monkeypatch: object,
 ) -> None:
     from _pytest.monkeypatch import MonkeyPatch
@@ -301,7 +301,7 @@ def test_hinglish_task_command_and_tts_language(
     ai_rate_limiter.clear()
     response = client.post(
         f"{settings.API_V1_STR}/ai/voice-command",
-        headers=normal_user_token_headers,
+        headers=guest_session_headers,
         json={
             "transcript": "Task bana Prepare my notes 25m urgent",
             "lang": "auto",
