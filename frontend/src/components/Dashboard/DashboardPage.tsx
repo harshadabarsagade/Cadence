@@ -844,14 +844,21 @@ function FocusTimerCard({
               : "Click Start to begin a focus block"}
           </span>
           <span className="tabular-nums">
-            {Math.round((1 - ringOffset / TIMER_CIRCUMFERENCE) * 100)}%
+            {totalSeconds > 0
+              ? Math.max(0, Math.min(100, Math.round(((totalSeconds - secondsRemaining) / totalSeconds) * 100)))
+              : 0}
+            %
           </span>
         </div>
         <div className="h-1.5 w-full rounded-full bg-surface-container overflow-hidden">
           <div
             className="h-full rounded-full bg-primary transition-all duration-300"
             style={{
-              width: `${Math.max(0, Math.min(100, Math.round((1 - ringOffset / TIMER_CIRCUMFERENCE) * 100)))}%`,
+              width: `${
+                totalSeconds > 0
+                  ? Math.max(0, Math.min(100, Math.round(((totalSeconds - secondsRemaining) / totalSeconds) * 100)))
+                  : 0
+              }%`,
             }}
           />
         </div>
