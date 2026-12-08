@@ -12,6 +12,12 @@ Cadence is a personal productivity and capacity-aware daily planning application
 ### Dashboard
 ![Cadence Dashboard](img/dashboard-preview.png)
 
+### Cadence AI Assistant
+![Cadence AI Assistant](img/assistant-preview.png)
+
+### Tasks
+![Cadence Tasks](img/tasks-preview.png)
+
 ## Architecture
 
 ```mermaid
