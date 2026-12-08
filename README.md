@@ -1,4 +1,13 @@
-# Cadence
+<div align="center">
+  <img src="frontend/public/favicon.png" alt="Cadence Logo" width="72" height="72" />
+  <h1>Cadence</h1>
+  <p><strong>Calm, capacity-aware daily planning with live voice AI</strong></p>
+
+  [![Live Demo](https://img.shields.io/badge/Live%20Demo-Render-46E3B7?style=for-the-badge&logo=render&logoColor=white)](https://cadence-app-105y.onrender.com)
+  [![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+  [![React](https://img.shields.io/badge/React%2019-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://react.dev/)
+  [![Sarvam AI](https://img.shields.io/badge/Sarvam%20AI-Voice%20%26%20LLM-6366F1?style=for-the-badge)](https://www.sarvam.ai/)
+</div>
 
 Cadence is a personal productivity and capacity-aware daily planning application. It combines deterministic capacity scheduling, explainable ML priority scoring, a voice-to-dashboard agent, and optional Sarvam AI with deterministic rules fallback.
 
