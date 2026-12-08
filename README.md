@@ -2,6 +2,16 @@
 
 Cadence is a personal productivity and capacity-aware daily planning application. It combines deterministic capacity scheduling, explainable ML priority scoring, a voice-to-dashboard agent, and optional Sarvam AI with deterministic rules fallback.
 
+**Live App:** https://cadence-app-105y.onrender.com
+
+## Screenshots
+
+### Landing Page
+![Cadence Landing Page](img/landing-preview.png)
+
+### Dashboard
+![Cadence Dashboard](img/dashboard-preview.png)
+
 ## Architecture
 
 ```mermaid
