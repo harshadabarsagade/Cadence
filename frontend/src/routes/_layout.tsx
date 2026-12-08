@@ -1,4 +1,9 @@
-import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router"
+import {
+  createFileRoute,
+  Outlet,
+  useNavigate,
+  useRouterState,
+} from "@tanstack/react-router"
 import { Plus, Search } from "lucide-react"
 import { type CSSProperties, useState } from "react"
 
@@ -26,6 +31,9 @@ export const Route = createFileRoute("/_layout")({
 
 function Layout() {
   const navigate = useNavigate()
+  const isDashboardRoute = useRouterState({
+    select: (state) => state.location.pathname === "/dashboard",
+  })
   const [searchQuery, setSearchQuery] = useState("")
   const [newTaskOpen, setNewTaskOpen] = useState(false)
 
@@ -36,6 +44,10 @@ function Layout() {
       to: "/tasks",
       search: q ? { q } : {},
     })
+  }
+
+  if (isDashboardRoute) {
+    return <Outlet />
   }
 
   return (

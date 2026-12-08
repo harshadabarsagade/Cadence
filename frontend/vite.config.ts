@@ -47,18 +47,6 @@ export default defineConfig({
               return
             }
           }
-          if (urlPath === "/dashboard" || urlPath === "/dashboard/") {
-            const dashFile = path.resolve(
-              import.meta.dirname,
-              "public/stitch/dashboard.html",
-            )
-            if (fs.existsSync(dashFile)) {
-              res.statusCode = 200
-              res.setHeader("Content-Type", "text/html; charset=utf-8")
-              res.end(fs.readFileSync(dashFile))
-              return
-            }
-          }
           next()
         })
       },

@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "./routes/_layout/dashboard.css";
 
 @theme inline {
   --font-sans:
