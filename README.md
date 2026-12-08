@@ -9,8 +9,16 @@ Cadence is a personal productivity and capacity-aware daily planning application
 ### Landing Page
 ![Cadence Landing Page](img/landing-preview.png)
 
+![Cadence Landing Overview](img/landing-full.png)
+
 ### Dashboard
 ![Cadence Dashboard](img/dashboard-preview.png)
+
+### Planner
+![Cadence Planner](img/planner-preview.png)
+
+### Insights
+![Cadence Insights](img/insights-preview.png)
 
 ### Cadence AI Assistant
 ![Cadence AI Assistant](img/assistant-preview.png)
