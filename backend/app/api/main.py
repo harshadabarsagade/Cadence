@@ -5,10 +5,8 @@ from app.api.routes import (
     analytics,
     backup,
     guest,
-    login,
     ml,
     planner,
-    private,
     profile,
     projects,
     tasks,
@@ -16,10 +14,8 @@ from app.api.routes import (
     users,
     utils,
 )
-from app.core.config import settings
 
 api_router = APIRouter()
-api_router.include_router(login.router)
 api_router.include_router(guest.router)
 api_router.include_router(users.router)
 api_router.include_router(utils.router)
@@ -33,7 +29,3 @@ api_router.include_router(planner.router)
 api_router.include_router(ai.router)
 api_router.include_router(ai.tasks_parse_router)
 api_router.include_router(analytics.router)
-
-
-if settings.FASTAPI_ENV == "development":
-    api_router.include_router(private.router)

@@ -1,5 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
+import { createFileRoute } from "@tanstack/react-router"
 import { CalendarDays, RefreshCw, Sparkles } from "lucide-react"
 import { useMemo, useState } from "react"
 
@@ -139,7 +139,11 @@ function PlannerPage() {
     const date = localDate(plan.date)
     const firstDay = new Date(date.getFullYear(), date.getMonth(), 1, 12)
     const offset = (firstDay.getDay() + 6) % 7
-    const dayCount = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate()
+    const dayCount = new Date(
+      date.getFullYear(),
+      date.getMonth() + 1,
+      0,
+    ).getDate()
     return [
       ...Array.from({ length: offset }, () => null),
       ...Array.from({ length: dayCount }, (_, index) => index + 1),
@@ -201,20 +205,24 @@ function PlannerPage() {
         </p>
       )}
       {planQuery.isLoading && (
-        <p className="font-body text-body-sm text-on-surface-variant" role="status">
+        <p
+          className="font-body text-body-sm text-on-surface-variant"
+          role="status"
+        >
           Loading your plan…
         </p>
       )}
 
       {plan && view === "weekly" && (
-        <section
-          aria-label="Weekly schedule"
-          className="flex flex-col gap-xl"
-        >
+        <section aria-label="Weekly schedule" className="flex flex-col gap-xl">
           <div className="flex flex-col gap-lg rounded-xl border border-outline-variant bg-surface-container-lowest p-2xl shadow-sm">
             <header className="flex items-center justify-between gap-md">
               <h2 className="font-title text-title-lg text-on-surface">
-                Week of {weekDays[0]?.date.toLocaleDateString(undefined, { month: "short", day: "numeric" })}
+                Week of{" "}
+                {weekDays[0]?.date.toLocaleDateString(undefined, {
+                  month: "short",
+                  day: "numeric",
+                })}
               </h2>
               <span className="rounded-full bg-primary-container px-md py-xs font-label text-label-sm text-on-primary-container">
                 {plan.is_work_day

@@ -62,7 +62,7 @@ export function Logo({
   }
 
   return (
-    <Link to="/today" className="inline-flex items-center">
+    <Link to="/dashboard" className="inline-flex items-center">
       {content}
     </Link>
   )

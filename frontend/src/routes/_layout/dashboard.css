@@ -1,30 +1,31 @@
 @theme inline {
-  --color-violet-accent: #3b6dff;
-  --color-violet-soft: #dce8ff;
+  --color-violet-accent: var(--violet-accent);
+  --color-violet-soft: var(--violet-soft);
   --color-success: #16803c;
   --color-success-container: #e3f6e6;
   --color-on-success-container: #14532d;
   --color-warning: #b45309;
   --color-warning-container: #fcf3d5;
   --color-on-warning-container: #78350f;
-  --color-on-primary: #fff;
-  --color-primary-container: #e6eeff;
-  --color-on-primary-container: #163599;
-  --color-on-secondary: #0b0b0b;
-  --color-secondary-container: #eef4ff;
-  --color-on-secondary-container: #163599;
+  --color-on-primary: var(--on-primary);
+  --color-primary-container: var(--primary-container);
+  --color-on-primary-container: var(--on-primary-container);
+  --color-on-secondary: var(--on-secondary);
+  --color-secondary-container: var(--secondary-container);
+  --color-on-secondary-container: var(--on-secondary-container);
   --color-on-error: #fff;
   --color-error-container: #ffdde1;
   --color-on-error-container: #930016;
-  --color-on-background: #161f3d;
-  --color-surface-container-lowest: #fff;
-  --color-surface-container-low: #f4f7ff;
-  --color-surface-container: #ebf1ff;
-  --color-surface-container-high: #e1e9fa;
-  --color-surface-container-highest: #d3dff7;
-  --color-on-surface-variant: #435075;
-  --color-outline: #7484ad;
-  --color-outline-variant: #dce5f8;
+  --color-on-background: var(--on-background);
+  --color-on-surface: var(--on-background);
+  --color-surface-container-lowest: var(--surface-container-lowest);
+  --color-surface-container-low: var(--surface-container-low);
+  --color-surface-container: var(--surface-container);
+  --color-surface-container-high: var(--surface-container-high);
+  --color-surface-container-highest: var(--surface-container-highest);
+  --color-on-surface-variant: var(--on-surface-variant);
+  --color-outline: var(--outline);
+  --color-outline-variant: var(--outline-variant);
   --font-display: "Figtree", sans-serif;
   --font-headline: "Figtree", sans-serif;
   --font-title: "Figtree", sans-serif;
@@ -101,7 +102,24 @@
   height: 100vh;
   min-height: 0;
   overflow: hidden;
-  color: #161f3d;
+  --violet-accent: #3b6dff;
+  --violet-soft: #dce8ff;
+  --on-primary: #fff;
+  --primary-container: #e6eeff;
+  --on-primary-container: #163599;
+  --on-secondary: #0b0b0b;
+  --secondary-container: #eef4ff;
+  --on-secondary-container: #163599;
+  --on-background: #161f3d;
+  --surface-container-lowest: #fff;
+  --surface-container-low: #f4f7ff;
+  --surface-container: #ebf1ff;
+  --surface-container-high: #e1e9fa;
+  --surface-container-highest: #d3dff7;
+  --on-surface-variant: #435075;
+  --outline: #7484ad;
+  --outline-variant: #dce5f8;
+  color: var(--foreground);
   font-family: "Figtree", sans-serif;
   --background: #f2f6ff;
   --surface: #f2f6ff;
@@ -132,6 +150,100 @@
   --sidebar-accent-foreground: #163599;
   --sidebar-border: #dce5f8;
   --sidebar-ring: #3b6dff;
+}
+
+:root[data-theme="ice"] .cadence-dashboard-page {
+  --violet-accent: #0ea5e9;
+  --violet-soft: #d7effe;
+  --on-primary: #fff;
+  --primary-container: #dff2fe;
+  --on-primary-container: #075985;
+  --on-secondary: #0f2942;
+  --secondary-container: #e8f6ff;
+  --on-secondary-container: #075985;
+  --on-background: #0f2942;
+  --surface-container-lowest: #fff;
+  --surface-container-low: #f2faff;
+  --surface-container: #e6f4fd;
+  --surface-container-high: #d9eefb;
+  --surface-container-highest: #c5e5f8;
+  --on-surface-variant: #3b5b78;
+  --outline: #6489aa;
+  --outline-variant: #cfe8f7;
+  --background: #f0f9ff;
+  --surface: #f0f9ff;
+  --foreground: #0f2942;
+  --card: #fff;
+  --card-foreground: #0f2942;
+  --popover: #fff;
+  --popover-foreground: #0f2942;
+  --primary: #0284c7;
+  --primary-foreground: #fff;
+  --secondary: #38bdf8;
+  --secondary-foreground: #0f2942;
+  --muted: #e6f4fd;
+  --muted-foreground: #3b5b78;
+  --accent: #dff2fe;
+  --accent-foreground: #075985;
+  --accent-soft: #dff2fe;
+  --border: #cfe8f7;
+  --input: #cfe8f7;
+  --ring: #0ea5e9;
+  --sidebar: #fff;
+  --sidebar-foreground: #0f2942;
+  --sidebar-primary: #0284c7;
+  --sidebar-primary-foreground: #fff;
+  --sidebar-accent: #dff2fe;
+  --sidebar-accent-foreground: #075985;
+  --sidebar-border: #cfe8f7;
+  --sidebar-ring: #0ea5e9;
+}
+
+:root[data-theme="slate"] .cadence-dashboard-page {
+  --violet-accent: #475569;
+  --violet-soft: #dde4ee;
+  --on-primary: #fff;
+  --primary-container: #e6ebf2;
+  --on-primary-container: #1e293b;
+  --on-secondary: #1e293b;
+  --secondary-container: #eef2f6;
+  --on-secondary-container: #1e293b;
+  --on-background: #1e293b;
+  --surface-container-lowest: #fff;
+  --surface-container-low: #f6f8fb;
+  --surface-container: #edf1f6;
+  --surface-container-high: #e2e8f0;
+  --surface-container-highest: #d3dce7;
+  --on-surface-variant: #475569;
+  --outline: #64748b;
+  --outline-variant: #d8e0ea;
+  --background: #f5f7fa;
+  --surface: #f5f7fa;
+  --foreground: #1e293b;
+  --card: #fff;
+  --card-foreground: #1e293b;
+  --popover: #fff;
+  --popover-foreground: #1e293b;
+  --primary: #334155;
+  --primary-foreground: #fff;
+  --secondary: #64748b;
+  --secondary-foreground: #fff;
+  --muted: #edf1f6;
+  --muted-foreground: #475569;
+  --accent: #e6ebf2;
+  --accent-foreground: #1e293b;
+  --accent-soft: #e6ebf2;
+  --border: #d8e0ea;
+  --input: #d8e0ea;
+  --ring: #475569;
+  --sidebar: #fff;
+  --sidebar-foreground: #1e293b;
+  --sidebar-primary: #334155;
+  --sidebar-primary-foreground: #fff;
+  --sidebar-accent: #e6ebf2;
+  --sidebar-accent-foreground: #1e293b;
+  --sidebar-border: #d8e0ea;
+  --sidebar-ring: #475569;
 }
 
 .cadence-dashboard-page .rounded {
@@ -173,6 +285,36 @@
     linear-gradient(180deg, #f6f9ff 0%, #eef3ff 100%);
 }
 
+:root[data-theme="ice"] .cadence-dashboard-page.cadence-canvas-bg {
+  background:
+    radial-gradient(
+      circle at 16% 10%,
+      rgb(14 165 233 / 14%) 0%,
+      rgb(240 249 255 / 0%) 44%
+    ),
+    radial-gradient(
+      circle at 84% 88%,
+      rgb(56 189 248 / 15%) 0%,
+      rgb(240 249 255 / 0%) 48%
+    ),
+    linear-gradient(180deg, #f4fbff 0%, #e7f5fe 100%);
+}
+
+:root[data-theme="slate"] .cadence-dashboard-page.cadence-canvas-bg {
+  background:
+    radial-gradient(
+      circle at 16% 10%,
+      rgb(71 85 105 / 10%) 0%,
+      rgb(245 247 250 / 0%) 44%
+    ),
+    radial-gradient(
+      circle at 84% 88%,
+      rgb(100 116 139 / 12%) 0%,
+      rgb(245 247 250 / 0%) 48%
+    ),
+    linear-gradient(180deg, #f8fafc 0%, #edf1f6 100%);
+}
+
 .cadence-dashboard-page .material-symbols-outlined,
 .cadence-dashboard-page .material-symbols-rounded,
 .cadence-dashboard-page .material-symbols-sharp,
@@ -184,7 +326,7 @@
   overflow: hidden;
   white-space: nowrap;
   direction: ltr;
-  line-height: 1 !important;
+  line-height: 1;
   vertical-align: middle;
 }
 
@@ -206,6 +348,28 @@
     #fff;
 }
 
+:root[data-theme="ice"] .cadence-dashboard-page .cadence-hero-gradient {
+  background:
+    radial-gradient(
+      circle at 88% 28%,
+      rgb(14 165 233 / 20%) 0%,
+      rgb(215 239 254 / 58%) 42%,
+      rgb(255 255 255 / 98%) 100%
+    ),
+    #fff;
+}
+
+:root[data-theme="slate"] .cadence-dashboard-page .cadence-hero-gradient {
+  background:
+    radial-gradient(
+      circle at 88% 28%,
+      rgb(71 85 105 / 16%) 0%,
+      rgb(226 232 240 / 58%) 42%,
+      rgb(255 255 255 / 98%) 100%
+    ),
+    #fff;
+}
+
 .cadence-dashboard-page .cadence-orb {
   background:
     radial-gradient(
@@ -219,6 +383,38 @@
   box-shadow:
     0 10px 22px -4px rgb(59 109 255 / 42%),
     inset 0 -4px 10px rgb(22 53 153 / 28%),
+    inset 0 2px 6px rgb(255 255 255 / 85%);
+}
+
+:root[data-theme="ice"] .cadence-dashboard-page .cadence-orb {
+  background:
+    radial-gradient(
+      circle at 30% 26%,
+      rgb(255 255 255 / 98%) 0%,
+      rgb(255 255 255 / 52%) 22%,
+      rgb(255 255 255 / 0%) 48%
+    ),
+    radial-gradient(circle at 72% 76%, #0284c7 0%, rgb(14 165 233 / 0%) 60%),
+    linear-gradient(145deg, #e0f2fe 0%, #7dd3fc 42%, #0ea5e9 74%, #0284c7 100%);
+  box-shadow:
+    0 10px 22px -4px rgb(14 165 233 / 38%),
+    inset 0 -4px 10px rgb(7 89 133 / 28%),
+    inset 0 2px 6px rgb(255 255 255 / 85%);
+}
+
+:root[data-theme="slate"] .cadence-dashboard-page .cadence-orb {
+  background:
+    radial-gradient(
+      circle at 30% 26%,
+      rgb(255 255 255 / 98%) 0%,
+      rgb(255 255 255 / 52%) 22%,
+      rgb(255 255 255 / 0%) 48%
+    ),
+    radial-gradient(circle at 72% 76%, #334155 0%, rgb(71 85 105 / 0%) 60%),
+    linear-gradient(145deg, #f1f5f9 0%, #cbd5e1 42%, #64748b 74%, #334155 100%);
+  box-shadow:
+    0 10px 22px -4px rgb(51 65 85 / 32%),
+    inset 0 -4px 10px rgb(15 23 42 / 28%),
     inset 0 2px 6px rgb(255 255 255 / 85%);
 }
 
@@ -246,7 +442,7 @@
   nav
   a
   > span:last-child {
-  opacity: 0 !important;
+  opacity: 0;
 }
 
 .cadence-dashboard-page #assistant-panel {
@@ -283,11 +479,11 @@
   justify-content: center;
   gap: 12px;
   padding: 22px;
-  border: 1px solid #dce3f7;
+  border: 1px solid var(--outline-variant);
   border-radius: 18px;
-  background: #fff;
+  background: var(--surface-container-lowest);
   box-shadow: 0 16px 40px rgb(22 31 61 / 14%);
-  color: #161f3d;
+  color: var(--on-background);
 }
 
 .cadence-dashboard-page .assistant-onboarding h2 {
@@ -298,7 +494,7 @@
 
 .cadence-dashboard-page .assistant-onboarding p {
   margin: 0;
-  color: #53617f;
+  color: var(--on-surface-variant);
   font-size: 14px;
   line-height: 1.5;
 }
@@ -309,8 +505,8 @@
   padding: 9px 18px;
   border: 0;
   border-radius: 999px;
-  background: #3158d8;
-  color: #fff;
+  background: var(--primary);
+  color: var(--on-primary);
   font: inherit;
   font-size: 14px;
   font-weight: 600;
@@ -321,7 +517,7 @@
 }
 
 .cadence-dashboard-page .assistant-onboarding-dismiss:hover {
-  background: #2448bf;
+  background: var(--violet-accent);
 }
 
 .cadence-dashboard-page .assistant-onboarding-dismiss:active {
@@ -329,12 +525,12 @@
 }
 
 .cadence-dashboard-page .assistant-onboarding-dismiss:focus-visible {
-  outline: 2px solid #3158d8;
+  outline: 2px solid var(--violet-accent);
   outline-offset: 3px;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .cadence-dashboard-page #assistant-panel {
-    transition-duration: 1ms !important;
+    transition-duration: 1ms;
   }
 }

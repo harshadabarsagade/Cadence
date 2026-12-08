@@ -5,33 +5,320 @@ export type ClientOptions = {
 };
 
 /**
- * Body_login-login_access_token
+ * AccuracyItem
  */
-export type Body_login_login_access_token = {
+export type AccuracyItem = {
     /**
-     * Grant Type
+     * Title
      */
-    grant_type?: string | null;
+    title: string;
     /**
-     * Username
+     * Estimated Minutes
      */
-    username: string;
+    estimated_minutes: number;
     /**
-     * Password
+     * Actual Minutes
      */
-    password: string;
+    actual_minutes: number;
+};
+
+/**
+ * AnalyticsAccuracyResponse
+ */
+export type AnalyticsAccuracyResponse = {
     /**
-     * Scope
+     * Items
      */
-    scope?: string;
+    items: Array<AccuracyItem>;
+};
+
+/**
+ * AnalyticsCategoriesResponse
+ */
+export type AnalyticsCategoriesResponse = {
     /**
-     * Client Id
+     * Items
      */
-    client_id?: string | null;
+    items: Array<CategoryStat>;
+};
+
+/**
+ * AnalyticsOverview
+ */
+export type AnalyticsOverview = {
     /**
-     * Client Secret
+     * Completed This Week
      */
-    client_secret?: string | null;
+    completed_this_week: number;
+    /**
+     * Planned Minutes
+     */
+    planned_minutes: number;
+    /**
+     * Estimate Accuracy Pct
+     */
+    estimate_accuracy_pct: number | null;
+    /**
+     * On Time Rate Pct
+     */
+    on_time_rate_pct: number | null;
+    /**
+     * Total Tasks
+     */
+    total_tasks: number;
+    /**
+     * Completed Tasks
+     */
+    completed_tasks: number;
+};
+
+/**
+ * AnalyticsTrendResponse
+ */
+export type AnalyticsTrendResponse = {
+    /**
+     * Points
+     */
+    points: Array<TrendPoint>;
+};
+
+/**
+ * AtRiskTask
+ */
+export type AtRiskTask = {
+    /**
+     * Task Id
+     */
+    task_id: string;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Priority
+     */
+    priority: string;
+    /**
+     * Estimated Minutes
+     */
+    estimated_minutes: number;
+    /**
+     * Unscheduled Minutes
+     */
+    unscheduled_minutes: number;
+    /**
+     * Score
+     */
+    score: number;
+    /**
+     * Reason
+     */
+    reason: string;
+    /**
+     * Due Date
+     */
+    due_date?: string | null;
+};
+
+/**
+ * BackupBundle
+ */
+export type BackupBundle = {
+    /**
+     * Backup Format Version
+     */
+    backup_format_version?: number;
+    user: BackupUser;
+    /**
+     * Profile
+     */
+    profile?: {
+        [key: string]: unknown;
+    } | null;
+    /**
+     * Projects
+     */
+    projects?: Array<{
+        [key: string]: unknown;
+    }>;
+    /**
+     * Tasks
+     */
+    tasks?: Array<{
+        [key: string]: unknown;
+    }>;
+    /**
+     * Task Events
+     */
+    task_events?: Array<{
+        [key: string]: unknown;
+    }>;
+    /**
+     * Focus Sessions
+     */
+    focus_sessions?: Array<{
+        [key: string]: unknown;
+    }>;
+    /**
+     * Ai Outputs
+     */
+    ai_outputs?: Array<{
+        [key: string]: unknown;
+    }>;
+};
+
+/**
+ * BackupImportRequest
+ */
+export type BackupImportRequest = {
+    backup: BackupBundle;
+    /**
+     * Mode
+     */
+    mode?: 'merge';
+};
+
+/**
+ * BackupImportResult
+ */
+export type BackupImportResult = {
+    /**
+     * Mode
+     */
+    mode: 'merge';
+    /**
+     * Imported
+     */
+    imported: {
+        [key: string]: number;
+    };
+    /**
+     * Updated
+     */
+    updated: {
+        [key: string]: number;
+    };
+};
+
+/**
+ * BackupUser
+ */
+export type BackupUser = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Full Name
+     */
+    full_name?: string | null;
+    /**
+     * Onboarding Completed
+     */
+    onboarding_completed?: boolean;
+};
+
+/**
+ * CategoryStat
+ */
+export type CategoryStat = {
+    /**
+     * Category
+     */
+    category: string;
+    /**
+     * Total
+     */
+    total: number;
+    /**
+     * Completed
+     */
+    completed: number;
+    /**
+     * Minutes
+     */
+    minutes: number;
+};
+
+/**
+ * FocusSessionCreate
+ */
+export type FocusSessionCreate = {
+    /**
+     * Target Minutes
+     */
+    target_minutes?: number;
+    /**
+     * Task Id
+     */
+    task_id?: string | null;
+};
+
+/**
+ * FocusSessionPublic
+ */
+export type FocusSessionPublic = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Owner Id
+     */
+    owner_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string | null;
+    /**
+     * Target Seconds
+     */
+    target_seconds: number;
+    /**
+     * Elapsed Seconds
+     */
+    elapsed_seconds: number;
+    /**
+     * Remaining Seconds
+     */
+    remaining_seconds: number;
+    /**
+     * Status
+     */
+    status: string;
+    /**
+     * Running Since
+     */
+    running_since: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Completed At
+     */
+    completed_at: string | null;
+};
+
+/**
+ * GuestSessionCreate
+ */
+export type GuestSessionCreate = {
+    /**
+     * Full Name
+     */
+    full_name?: string | null;
+};
+
+/**
+ * GuestSessionStatus
+ */
+export type GuestSessionStatus = {
+    /**
+     * Authenticated
+     */
+    authenticated: boolean;
+    user?: UserPublic | null;
 };
 
 /**
@@ -55,39 +342,317 @@ export type Message = {
 };
 
 /**
- * NewPassword
+ * PlannedBlock
  */
-export type NewPassword = {
+export type PlannedBlock = {
     /**
-     * Token
+     * Task Id
      */
-    token: string;
+    task_id: string;
     /**
-     * New Password
+     * Title
      */
-    new_password: string;
+    title: string;
+    /**
+     * Priority
+     */
+    priority: string;
+    /**
+     * Minutes
+     */
+    minutes: number;
+    /**
+     * Part Index
+     */
+    part_index: number;
+    /**
+     * Part Total
+     */
+    part_total: number;
+    /**
+     * Score
+     */
+    score: number;
+    /**
+     * Slot
+     */
+    slot: 'morning' | 'afternoon' | 'evening';
+    /**
+     * Is Deep
+     */
+    is_deep: boolean;
+    /**
+     * Due Date
+     */
+    due_date?: string | null;
 };
 
 /**
- * PrivateUserCreate
+ * PlannerTodayResponse
  */
-export type PrivateUserCreate = {
+export type PlannerTodayResponse = {
     /**
-     * Email
+     * Date
      */
-    email: string;
+    date: string;
     /**
-     * Password
+     * Timezone
      */
-    password: string;
+    timezone: string;
     /**
-     * Full Name
+     * Is Work Day
      */
-    full_name: string;
+    is_work_day: boolean;
     /**
-     * Is Verified
+     * Daily Capacity Minutes
      */
-    is_verified?: boolean;
+    daily_capacity_minutes: number;
+    /**
+     * Scheduled Minutes
+     */
+    scheduled_minutes: number;
+    /**
+     * Remaining Minutes
+     */
+    remaining_minutes: number;
+    /**
+     * Energy Peak
+     */
+    energy_peak: string;
+    /**
+     * Blocks
+     */
+    blocks: Array<PlannedBlock>;
+    /**
+     * At Risk
+     */
+    at_risk: Array<AtRiskTask>;
+};
+
+/**
+ * ProfileExtractRequest
+ */
+export type ProfileExtractRequest = {
+    /**
+     * Name
+     */
+    name?: string | null;
+    /**
+     * Role
+     */
+    role?: string | null;
+    /**
+     * Text
+     */
+    text: string;
+};
+
+/**
+ * ProfileExtractResponse
+ */
+export type ProfileExtractResponse = {
+    /**
+     * Name
+     */
+    name?: string | null;
+    /**
+     * Role
+     */
+    role: string;
+    /**
+     * About Text
+     */
+    about_text: string;
+    /**
+     * Goals
+     */
+    goals: Array<string>;
+    /**
+     * Focus Categories
+     */
+    focus_categories: Array<string>;
+    /**
+     * Work Days
+     */
+    work_days: Array<number>;
+    /**
+     * Work Start
+     */
+    work_start: string;
+    /**
+     * Work End
+     */
+    work_end: string;
+    /**
+     * Daily Capacity Minutes
+     */
+    daily_capacity_minutes: number;
+    /**
+     * Energy Peak
+     */
+    energy_peak: 'morning' | 'afternoon' | 'evening';
+    /**
+     * Session Minutes
+     */
+    session_minutes: number;
+    /**
+     * Coaching Tone
+     */
+    coaching_tone: 'calm' | 'direct' | 'encouraging';
+    /**
+     * Starter Tasks
+     */
+    starter_tasks: Array<ProfileExtractStarterTask>;
+    /**
+     * Source
+     */
+    source: 'ai' | 'rules';
+};
+
+/**
+ * ProfileExtractStarterTask
+ */
+export type ProfileExtractStarterTask = {
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Estimated Minutes
+     */
+    estimated_minutes?: number;
+    /**
+     * Priority
+     */
+    priority?: 'low' | 'medium' | 'high' | 'urgent';
+    /**
+     * Category
+     */
+    category?: string;
+};
+
+/**
+ * ProfilePublic
+ */
+export type ProfilePublic = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * User Id
+     */
+    user_id: string;
+    /**
+     * Role
+     */
+    role?: string | null;
+    /**
+     * About Text
+     */
+    about_text?: string | null;
+    /**
+     * Goals
+     */
+    goals?: Array<string>;
+    /**
+     * Work Days
+     */
+    work_days?: Array<number>;
+    /**
+     * Work Start
+     */
+    work_start?: string;
+    /**
+     * Work End
+     */
+    work_end?: string;
+    /**
+     * Daily Capacity Minutes
+     */
+    daily_capacity_minutes?: number;
+    /**
+     * Energy Peak
+     */
+    energy_peak?: string;
+    /**
+     * Session Minutes
+     */
+    session_minutes?: number;
+    /**
+     * Coaching Tone
+     */
+    coaching_tone?: string;
+    /**
+     * Focus Categories
+     */
+    focus_categories?: Array<string>;
+    /**
+     * Onboarding Completed
+     */
+    onboarding_completed?: boolean;
+    /**
+     * Created At
+     */
+    created_at?: string | null;
+    /**
+     * Updated At
+     */
+    updated_at?: string | null;
+};
+
+/**
+ * ProfileUpdate
+ */
+export type ProfileUpdate = {
+    /**
+     * Role
+     */
+    role?: string | null;
+    /**
+     * About Text
+     */
+    about_text?: string | null;
+    /**
+     * Goals
+     */
+    goals?: Array<string> | null;
+    /**
+     * Work Days
+     */
+    work_days?: Array<number> | null;
+    /**
+     * Work Start
+     */
+    work_start?: string | null;
+    /**
+     * Work End
+     */
+    work_end?: string | null;
+    /**
+     * Daily Capacity Minutes
+     */
+    daily_capacity_minutes?: number | null;
+    /**
+     * Energy Peak
+     */
+    energy_peak?: 'morning' | 'afternoon' | 'evening' | null;
+    /**
+     * Session Minutes
+     */
+    session_minutes?: number | null;
+    /**
+     * Coaching Tone
+     */
+    coaching_tone?: 'calm' | 'direct' | 'encouraging' | null;
+    /**
+     * Focus Categories
+     */
+    focus_categories?: Array<string> | null;
+    /**
+     * Onboarding Completed
+     */
+    onboarding_completed?: boolean | null;
 };
 
 /**
@@ -187,6 +752,92 @@ export type ProjectsPublic = {
 };
 
 /**
+ * ResetDataRequest
+ */
+export type ResetDataRequest = {
+    /**
+     * Confirm
+     */
+    confirm: boolean;
+};
+
+/**
+ * SuggestedTaskItem
+ */
+export type SuggestedTaskItem = {
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Estimated Minutes
+     */
+    estimated_minutes?: number;
+    /**
+     * Priority
+     */
+    priority?: 'low' | 'medium' | 'high' | 'urgent';
+    /**
+     * Reason
+     */
+    reason: string;
+};
+
+/**
+ * SuggestionsResponse
+ */
+export type SuggestionsResponse = {
+    /**
+     * Summary Note
+     */
+    summary_note: string;
+    /**
+     * Suggestions
+     */
+    suggestions: Array<SuggestedTaskItem>;
+    /**
+     * Source
+     */
+    source: 'ai' | 'rules';
+};
+
+/**
+ * SummaryRequest
+ */
+export type SummaryRequest = {
+    /**
+     * Period
+     */
+    period?: 'day' | 'week';
+};
+
+/**
+ * SummaryResponse
+ */
+export type SummaryResponse = {
+    /**
+     * Period
+     */
+    period: 'day' | 'week';
+    /**
+     * Headline
+     */
+    headline: string;
+    /**
+     * Highlights
+     */
+    highlights: Array<string>;
+    /**
+     * Next Steps
+     */
+    next_steps: Array<string>;
+    /**
+     * Source
+     */
+    source: 'ai' | 'rules';
+};
+
+/**
  * TaskCreate
  */
 export type TaskCreate = {
@@ -205,7 +856,7 @@ export type TaskCreate = {
     /**
      * Priority
      */
-    priority?: 'low' | 'medium' | 'high' | 'urgent';
+    priority?: 'low' | 'medium' | 'high' | 'urgent' | null;
     /**
      * Estimated Minutes
      */
@@ -218,6 +869,42 @@ export type TaskCreate = {
      * Project Id
      */
     project_id?: string | null;
+};
+
+/**
+ * TaskParseRequest
+ */
+export type TaskParseRequest = {
+    /**
+     * Text
+     */
+    text: string;
+};
+
+/**
+ * TaskParseResponse
+ */
+export type TaskParseResponse = {
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Estimated Minutes
+     */
+    estimated_minutes?: number | null;
+    /**
+     * Priority
+     */
+    priority?: 'low' | 'medium' | 'high' | 'urgent';
+    /**
+     * Due Date
+     */
+    due_date?: string | null;
+    /**
+     * Source
+     */
+    source: 'ai' | 'rules';
 };
 
 /**
@@ -270,6 +957,18 @@ export type TaskPublic = {
      * Owner Id
      */
     owner_id: string;
+    /**
+     * Predicted Priority
+     */
+    predicted_priority?: string | null;
+    /**
+     * Priority Confidence
+     */
+    priority_confidence?: number | null;
+    /**
+     * Priority Reasons
+     */
+    priority_reasons?: Array<string>;
     /**
      * Started At
      */
@@ -337,61 +1036,21 @@ export type TasksPublic = {
 };
 
 /**
- * Token
+ * TrendPoint
  */
-export type Token = {
+export type TrendPoint = {
     /**
-     * Access Token
+     * Date
      */
-    access_token: string;
+    date: string;
     /**
-     * Token Type
+     * Completed
      */
-    token_type?: string;
-};
-
-/**
- * UpdatePassword
- */
-export type UpdatePassword = {
+    completed: number;
     /**
-     * Current Password
+     * Created
      */
-    current_password: string;
-    /**
-     * New Password
-     */
-    new_password: string;
-};
-
-/**
- * UserCreate
- */
-export type UserCreate = {
-    /**
-     * Email
-     */
-    email: string;
-    /**
-     * Is Active
-     */
-    is_active?: boolean;
-    /**
-     * Is Superuser
-     */
-    is_superuser?: boolean;
-    /**
-     * Full Name
-     */
-    full_name?: string | null;
-    /**
-     * Onboarding Completed
-     */
-    onboarding_completed?: boolean;
-    /**
-     * Password
-     */
-    password: string;
+    created: number;
 };
 
 /**
@@ -429,54 +1088,6 @@ export type UserPublic = {
 };
 
 /**
- * UserRegister
- */
-export type UserRegister = {
-    /**
-     * Email
-     */
-    email: string;
-    /**
-     * Password
-     */
-    password: string;
-    /**
-     * Full Name
-     */
-    full_name?: string | null;
-};
-
-/**
- * UserUpdate
- */
-export type UserUpdate = {
-    /**
-     * Email
-     */
-    email?: string | null;
-    /**
-     * Is Active
-     */
-    is_active?: boolean | null;
-    /**
-     * Is Superuser
-     */
-    is_superuser?: boolean | null;
-    /**
-     * Full Name
-     */
-    full_name?: string | null;
-    /**
-     * Onboarding Completed
-     */
-    onboarding_completed?: boolean | null;
-    /**
-     * Password
-     */
-    password?: string | null;
-};
-
-/**
  * UserUpdateMe
  */
 export type UserUpdateMe = {
@@ -492,20 +1103,6 @@ export type UserUpdateMe = {
      * Onboarding Completed
      */
     onboarding_completed?: boolean | null;
-};
-
-/**
- * UsersPublic
- */
-export type UsersPublic = {
-    /**
-     * Data
-     */
-    data: Array<UserPublic>;
-    /**
-     * Count
-     */
-    count: number;
 };
 
 /**
@@ -536,206 +1133,117 @@ export type ValidationError = {
     };
 };
 
-export type loginLoginAccessTokenData = {
-    body: Body_login_login_access_token;
-    path?: never;
-    query?: never;
-    url: '/api/v1/login/access-token';
+/**
+ * VoiceCommandRequest
+ */
+export type VoiceCommandRequest = {
+    /**
+     * Transcript
+     */
+    transcript: string;
+    /**
+     * Lang
+     */
+    lang?: string;
 };
 
-export type loginLoginAccessTokenErrors = {
+/**
+ * VoiceCommandResponse
+ */
+export type VoiceCommandResponse = {
+    /**
+     * Reply Text
+     */
+    reply_text: string;
+    /**
+     * Source
+     */
+    source: 'ai' | 'rules';
+    /**
+     * Actions
+     */
+    actions?: Array<{
+        [key: string]: unknown;
+    }>;
+    /**
+     * Created Tasks
+     */
+    created_tasks?: Array<TaskPublic>;
+    /**
+     * Updated Tasks
+     */
+    updated_tasks?: Array<TaskPublic>;
+    /**
+     * Tasks
+     */
+    tasks?: Array<TaskPublic>;
+    plan?: PlannerTodayResponse | null;
+    summary?: SummaryResponse | null;
+    /**
+     * Confirmation Required
+     */
+    confirmation_required?: boolean;
+};
+
+export type guestEndGuestSessionData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/guest/session';
+};
+
+export type guestEndGuestSessionResponses = {
+    /**
+     * Successful Response
+     */
+    200: Message;
+};
+
+export type guestEndGuestSessionResponse = guestEndGuestSessionResponses[keyof guestEndGuestSessionResponses];
+
+export type guestReadGuestSessionData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/guest/session';
+};
+
+export type guestReadGuestSessionResponses = {
+    /**
+     * Successful Response
+     */
+    200: GuestSessionStatus;
+};
+
+export type guestReadGuestSessionResponse = guestReadGuestSessionResponses[keyof guestReadGuestSessionResponses];
+
+export type guestCreateOrRenewGuestSessionData = {
+    /**
+     * Body
+     */
+    body?: GuestSessionCreate | null;
+    path?: never;
+    query?: never;
+    url: '/api/v1/guest/session';
+};
+
+export type guestCreateOrRenewGuestSessionErrors = {
     /**
      * Validation Error
      */
     422: HTTPValidationError;
 };
 
-export type loginLoginAccessTokenError = loginLoginAccessTokenErrors[keyof loginLoginAccessTokenErrors];
+export type guestCreateOrRenewGuestSessionError = guestCreateOrRenewGuestSessionErrors[keyof guestCreateOrRenewGuestSessionErrors];
 
-export type loginLoginAccessTokenResponses = {
-    /**
-     * Successful Response
-     */
-    200: Token;
-};
-
-export type loginLoginAccessTokenResponse = loginLoginAccessTokenResponses[keyof loginLoginAccessTokenResponses];
-
-export type loginTestTokenData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/api/v1/login/test-token';
-};
-
-export type loginTestTokenResponses = {
+export type guestCreateOrRenewGuestSessionResponses = {
     /**
      * Successful Response
      */
     200: UserPublic;
 };
 
-export type loginTestTokenResponse = loginTestTokenResponses[keyof loginTestTokenResponses];
-
-export type loginRecoverPasswordData = {
-    body?: never;
-    path: {
-        /**
-         * Email
-         */
-        email: string;
-    };
-    query?: never;
-    url: '/api/v1/password-recovery/{email}';
-};
-
-export type loginRecoverPasswordErrors = {
-    /**
-     * Validation Error
-     */
-    422: HTTPValidationError;
-};
-
-export type loginRecoverPasswordError = loginRecoverPasswordErrors[keyof loginRecoverPasswordErrors];
-
-export type loginRecoverPasswordResponses = {
-    /**
-     * Successful Response
-     */
-    200: Message;
-};
-
-export type loginRecoverPasswordResponse = loginRecoverPasswordResponses[keyof loginRecoverPasswordResponses];
-
-export type loginResetPasswordData = {
-    body: NewPassword;
-    path?: never;
-    query?: never;
-    url: '/api/v1/reset-password/';
-};
-
-export type loginResetPasswordErrors = {
-    /**
-     * Validation Error
-     */
-    422: HTTPValidationError;
-};
-
-export type loginResetPasswordError = loginResetPasswordErrors[keyof loginResetPasswordErrors];
-
-export type loginResetPasswordResponses = {
-    /**
-     * Successful Response
-     */
-    200: Message;
-};
-
-export type loginResetPasswordResponse = loginResetPasswordResponses[keyof loginResetPasswordResponses];
-
-export type loginRecoverPasswordHtmlContentData = {
-    body?: never;
-    path: {
-        /**
-         * Email
-         */
-        email: string;
-    };
-    query?: never;
-    url: '/api/v1/password-recovery-html-content/{email}';
-};
-
-export type loginRecoverPasswordHtmlContentErrors = {
-    /**
-     * Validation Error
-     */
-    422: HTTPValidationError;
-};
-
-export type loginRecoverPasswordHtmlContentError = loginRecoverPasswordHtmlContentErrors[keyof loginRecoverPasswordHtmlContentErrors];
-
-export type loginRecoverPasswordHtmlContentResponses = {
-    /**
-     * Successful Response
-     */
-    200: string;
-};
-
-export type loginRecoverPasswordHtmlContentResponse = loginRecoverPasswordHtmlContentResponses[keyof loginRecoverPasswordHtmlContentResponses];
-
-export type usersReadUsersData = {
-    body?: never;
-    path?: never;
-    query?: {
-        /**
-         * Skip
-         */
-        skip?: number;
-        /**
-         * Limit
-         */
-        limit?: number;
-    };
-    url: '/api/v1/users/';
-};
-
-export type usersReadUsersErrors = {
-    /**
-     * Validation Error
-     */
-    422: HTTPValidationError;
-};
-
-export type usersReadUsersError = usersReadUsersErrors[keyof usersReadUsersErrors];
-
-export type usersReadUsersResponses = {
-    /**
-     * Successful Response
-     */
-    200: UsersPublic;
-};
-
-export type usersReadUsersResponse = usersReadUsersResponses[keyof usersReadUsersResponses];
-
-export type usersCreateUserData = {
-    body: UserCreate;
-    path?: never;
-    query?: never;
-    url: '/api/v1/users/';
-};
-
-export type usersCreateUserErrors = {
-    /**
-     * Validation Error
-     */
-    422: HTTPValidationError;
-};
-
-export type usersCreateUserError = usersCreateUserErrors[keyof usersCreateUserErrors];
-
-export type usersCreateUserResponses = {
-    /**
-     * Successful Response
-     */
-    200: UserPublic;
-};
-
-export type usersCreateUserResponse = usersCreateUserResponses[keyof usersCreateUserResponses];
-
-export type usersDeleteUserMeData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/api/v1/users/me';
-};
-
-export type usersDeleteUserMeResponses = {
-    /**
-     * Successful Response
-     */
-    200: Message;
-};
-
-export type usersDeleteUserMeResponse = usersDeleteUserMeResponses[keyof usersDeleteUserMeResponses];
+export type guestCreateOrRenewGuestSessionResponse = guestCreateOrRenewGuestSessionResponses[keyof guestCreateOrRenewGuestSessionResponses];
 
 export type usersReadUserMeData = {
     body?: never;
@@ -777,176 +1285,6 @@ export type usersUpdateUserMeResponses = {
 };
 
 export type usersUpdateUserMeResponse = usersUpdateUserMeResponses[keyof usersUpdateUserMeResponses];
-
-export type usersUpdatePasswordMeData = {
-    body: UpdatePassword;
-    path?: never;
-    query?: never;
-    url: '/api/v1/users/me/password';
-};
-
-export type usersUpdatePasswordMeErrors = {
-    /**
-     * Validation Error
-     */
-    422: HTTPValidationError;
-};
-
-export type usersUpdatePasswordMeError = usersUpdatePasswordMeErrors[keyof usersUpdatePasswordMeErrors];
-
-export type usersUpdatePasswordMeResponses = {
-    /**
-     * Successful Response
-     */
-    200: Message;
-};
-
-export type usersUpdatePasswordMeResponse = usersUpdatePasswordMeResponses[keyof usersUpdatePasswordMeResponses];
-
-export type usersRegisterUserData = {
-    body: UserRegister;
-    path?: never;
-    query?: never;
-    url: '/api/v1/users/signup';
-};
-
-export type usersRegisterUserErrors = {
-    /**
-     * Validation Error
-     */
-    422: HTTPValidationError;
-};
-
-export type usersRegisterUserError = usersRegisterUserErrors[keyof usersRegisterUserErrors];
-
-export type usersRegisterUserResponses = {
-    /**
-     * Successful Response
-     */
-    200: UserPublic;
-};
-
-export type usersRegisterUserResponse = usersRegisterUserResponses[keyof usersRegisterUserResponses];
-
-export type usersDeleteUserData = {
-    body?: never;
-    path: {
-        /**
-         * User Id
-         */
-        user_id: string;
-    };
-    query?: never;
-    url: '/api/v1/users/{user_id}';
-};
-
-export type usersDeleteUserErrors = {
-    /**
-     * Validation Error
-     */
-    422: HTTPValidationError;
-};
-
-export type usersDeleteUserError = usersDeleteUserErrors[keyof usersDeleteUserErrors];
-
-export type usersDeleteUserResponses = {
-    /**
-     * Successful Response
-     */
-    200: Message;
-};
-
-export type usersDeleteUserResponse = usersDeleteUserResponses[keyof usersDeleteUserResponses];
-
-export type usersReadUserByIdData = {
-    body?: never;
-    path: {
-        /**
-         * User Id
-         */
-        user_id: string;
-    };
-    query?: never;
-    url: '/api/v1/users/{user_id}';
-};
-
-export type usersReadUserByIdErrors = {
-    /**
-     * Validation Error
-     */
-    422: HTTPValidationError;
-};
-
-export type usersReadUserByIdError = usersReadUserByIdErrors[keyof usersReadUserByIdErrors];
-
-export type usersReadUserByIdResponses = {
-    /**
-     * Successful Response
-     */
-    200: UserPublic;
-};
-
-export type usersReadUserByIdResponse = usersReadUserByIdResponses[keyof usersReadUserByIdResponses];
-
-export type usersUpdateUserData = {
-    body: UserUpdate;
-    path: {
-        /**
-         * User Id
-         */
-        user_id: string;
-    };
-    query?: never;
-    url: '/api/v1/users/{user_id}';
-};
-
-export type usersUpdateUserErrors = {
-    /**
-     * Validation Error
-     */
-    422: HTTPValidationError;
-};
-
-export type usersUpdateUserError = usersUpdateUserErrors[keyof usersUpdateUserErrors];
-
-export type usersUpdateUserResponses = {
-    /**
-     * Successful Response
-     */
-    200: UserPublic;
-};
-
-export type usersUpdateUserResponse = usersUpdateUserResponses[keyof usersUpdateUserResponses];
-
-export type utilsTestEmailData = {
-    body?: never;
-    path?: never;
-    query: {
-        /**
-         * Email To
-         */
-        email_to: string;
-    };
-    url: '/api/v1/utils/test-email/';
-};
-
-export type utilsTestEmailErrors = {
-    /**
-     * Validation Error
-     */
-    422: HTTPValidationError;
-};
-
-export type utilsTestEmailError = utilsTestEmailErrors[keyof utilsTestEmailErrors];
-
-export type utilsTestEmailResponses = {
-    /**
-     * Successful Response
-     */
-    201: Message;
-};
-
-export type utilsTestEmailResponse = utilsTestEmailResponses[keyof utilsTestEmailResponses];
 
 export type utilsHealthCheckData = {
     body?: never;
@@ -1378,27 +1716,541 @@ export type tasksUpdateTaskPriorityResponses = {
 
 export type tasksUpdateTaskPriorityResponse = tasksUpdateTaskPriorityResponses[keyof tasksUpdateTaskPriorityResponses];
 
-export type privateCreateUserData = {
-    body: PrivateUserCreate;
+export type timerResetTimerData = {
+    body?: never;
     path?: never;
     query?: never;
-    url: '/api/v1/private/users/';
+    url: '/api/v1/timer/active';
 };
 
-export type privateCreateUserErrors = {
+export type timerResetTimerResponses = {
+    /**
+     * Successful Response
+     */
+    200: Message;
+};
+
+export type timerResetTimerResponse = timerResetTimerResponses[keyof timerResetTimerResponses];
+
+export type timerReadActiveTimerData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/timer/active';
+};
+
+export type timerReadActiveTimerResponses = {
+    /**
+     * Response Timer-Read Active Timer
+     *
+     * Successful Response
+     */
+    200: FocusSessionPublic | null;
+};
+
+export type timerReadActiveTimerResponse = timerReadActiveTimerResponses[keyof timerReadActiveTimerResponses];
+
+export type timerReadTimerSessionsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/timer/sessions';
+};
+
+export type timerReadTimerSessionsErrors = {
     /**
      * Validation Error
      */
     422: HTTPValidationError;
 };
 
-export type privateCreateUserError = privateCreateUserErrors[keyof privateCreateUserErrors];
+export type timerReadTimerSessionsError = timerReadTimerSessionsErrors[keyof timerReadTimerSessionsErrors];
 
-export type privateCreateUserResponses = {
+export type timerReadTimerSessionsResponses = {
+    /**
+     * Response Timer-Read Timer Sessions
+     *
+     * Successful Response
+     */
+    200: Array<FocusSessionPublic>;
+};
+
+export type timerReadTimerSessionsResponse = timerReadTimerSessionsResponses[keyof timerReadTimerSessionsResponses];
+
+export type timerStartTimerData = {
+    body: FocusSessionCreate;
+    path?: never;
+    query?: never;
+    url: '/api/v1/timer/sessions';
+};
+
+export type timerStartTimerErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type timerStartTimerError = timerStartTimerErrors[keyof timerStartTimerErrors];
+
+export type timerStartTimerResponses = {
     /**
      * Successful Response
      */
-    200: UserPublic;
+    201: FocusSessionPublic;
 };
 
-export type privateCreateUserResponse = privateCreateUserResponses[keyof privateCreateUserResponses];
+export type timerStartTimerResponse = timerStartTimerResponses[keyof timerStartTimerResponses];
+
+export type timerPauseTimerData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/timer/active/pause';
+};
+
+export type timerPauseTimerResponses = {
+    /**
+     * Successful Response
+     */
+    200: FocusSessionPublic;
+};
+
+export type timerPauseTimerResponse = timerPauseTimerResponses[keyof timerPauseTimerResponses];
+
+export type timerResumeTimerData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/timer/active/resume';
+};
+
+export type timerResumeTimerResponses = {
+    /**
+     * Successful Response
+     */
+    200: FocusSessionPublic;
+};
+
+export type timerResumeTimerResponse = timerResumeTimerResponses[keyof timerResumeTimerResponses];
+
+export type timerCompleteTimerData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/timer/active/complete';
+};
+
+export type timerCompleteTimerResponses = {
+    /**
+     * Successful Response
+     */
+    200: FocusSessionPublic;
+};
+
+export type timerCompleteTimerResponse = timerCompleteTimerResponses[keyof timerCompleteTimerResponses];
+
+export type backupImportBackupData = {
+    body: BackupImportRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/backup/import';
+};
+
+export type backupImportBackupErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type backupImportBackupError = backupImportBackupErrors[keyof backupImportBackupErrors];
+
+export type backupImportBackupResponses = {
+    /**
+     * Successful Response
+     */
+    200: BackupImportResult;
+};
+
+export type backupImportBackupResponse = backupImportBackupResponses[keyof backupImportBackupResponses];
+
+export type backupResetUserDataData = {
+    body: ResetDataRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/backup/reset';
+};
+
+export type backupResetUserDataErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type backupResetUserDataError = backupResetUserDataErrors[keyof backupResetUserDataErrors];
+
+export type backupResetUserDataResponses = {
+    /**
+     * Successful Response
+     */
+    200: Message;
+};
+
+export type backupResetUserDataResponse = backupResetUserDataResponses[keyof backupResetUserDataResponses];
+
+export type mlReadModelInfoData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/ml/model-info';
+};
+
+export type mlReadModelInfoResponses = {
+    /**
+     * Response Ml-Read Model Info
+     *
+     * Successful Response
+     */
+    200: {
+        [key: string]: unknown;
+    };
+};
+
+export type mlReadModelInfoResponse = mlReadModelInfoResponses[keyof mlReadModelInfoResponses];
+
+export type profileDeleteProfileData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/profile';
+};
+
+export type profileDeleteProfileResponses = {
+    /**
+     * Successful Response
+     */
+    200: Message;
+};
+
+export type profileDeleteProfileResponse = profileDeleteProfileResponses[keyof profileDeleteProfileResponses];
+
+export type profileReadProfileData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/profile';
+};
+
+export type profileReadProfileResponses = {
+    /**
+     * Successful Response
+     */
+    200: ProfilePublic;
+};
+
+export type profileReadProfileResponse = profileReadProfileResponses[keyof profileReadProfileResponses];
+
+export type profileUpdateProfileData = {
+    body: ProfileUpdate;
+    path?: never;
+    query?: never;
+    url: '/api/v1/profile';
+};
+
+export type profileUpdateProfileErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type profileUpdateProfileError = profileUpdateProfileErrors[keyof profileUpdateProfileErrors];
+
+export type profileUpdateProfileResponses = {
+    /**
+     * Successful Response
+     */
+    200: ProfilePublic;
+};
+
+export type profileUpdateProfileResponse = profileUpdateProfileResponses[keyof profileUpdateProfileResponses];
+
+export type profileExtractProfileData = {
+    body: ProfileExtractRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/profile/extract';
+};
+
+export type profileExtractProfileErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type profileExtractProfileError = profileExtractProfileErrors[keyof profileExtractProfileErrors];
+
+export type profileExtractProfileResponses = {
+    /**
+     * Successful Response
+     */
+    200: ProfileExtractResponse;
+};
+
+export type profileExtractProfileResponse = profileExtractProfileResponses[keyof profileExtractProfileResponses];
+
+export type profileExtractProfilePublicPreviewData = {
+    body: ProfileExtractRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/profile/extract-preview';
+};
+
+export type profileExtractProfilePublicPreviewErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type profileExtractProfilePublicPreviewError = profileExtractProfilePublicPreviewErrors[keyof profileExtractProfilePublicPreviewErrors];
+
+export type profileExtractProfilePublicPreviewResponses = {
+    /**
+     * Successful Response
+     */
+    200: ProfileExtractResponse;
+};
+
+export type profileExtractProfilePublicPreviewResponse = profileExtractProfilePublicPreviewResponses[keyof profileExtractProfilePublicPreviewResponses];
+
+export type profileExportProfileDataData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/profile/export';
+};
+
+export type profileExportProfileDataResponses = {
+    /**
+     * Response Profile-Export Profile Data
+     *
+     * Successful Response
+     */
+    200: {
+        [key: string]: unknown;
+    };
+};
+
+export type profileExportProfileDataResponse = profileExportProfileDataResponses[keyof profileExportProfileDataResponses];
+
+export type plannerGetTodayPlanData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Date
+         */
+        date?: string | null;
+        /**
+         * Timezone
+         */
+        timezone?: string;
+    };
+    url: '/api/v1/planner/today';
+};
+
+export type plannerGetTodayPlanErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type plannerGetTodayPlanError = plannerGetTodayPlanErrors[keyof plannerGetTodayPlanErrors];
+
+export type plannerGetTodayPlanResponses = {
+    /**
+     * Successful Response
+     */
+    200: PlannerTodayResponse;
+};
+
+export type plannerGetTodayPlanResponse = plannerGetTodayPlanResponses[keyof plannerGetTodayPlanResponses];
+
+export type aiGetAiSuggestionsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/ai/suggestions';
+};
+
+export type aiGetAiSuggestionsResponses = {
+    /**
+     * Successful Response
+     */
+    200: SuggestionsResponse;
+};
+
+export type aiGetAiSuggestionsResponse = aiGetAiSuggestionsResponses[keyof aiGetAiSuggestionsResponses];
+
+export type aiGetAiSummaryData = {
+    body: SummaryRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/ai/summary';
+};
+
+export type aiGetAiSummaryErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type aiGetAiSummaryError = aiGetAiSummaryErrors[keyof aiGetAiSummaryErrors];
+
+export type aiGetAiSummaryResponses = {
+    /**
+     * Successful Response
+     */
+    200: SummaryResponse;
+};
+
+export type aiGetAiSummaryResponse = aiGetAiSummaryResponses[keyof aiGetAiSummaryResponses];
+
+export type aiExecuteVoiceCommandData = {
+    body: VoiceCommandRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/ai/voice-command';
+};
+
+export type aiExecuteVoiceCommandErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type aiExecuteVoiceCommandError = aiExecuteVoiceCommandErrors[keyof aiExecuteVoiceCommandErrors];
+
+export type aiExecuteVoiceCommandResponses = {
+    /**
+     * Successful Response
+     */
+    200: VoiceCommandResponse;
+};
+
+export type aiExecuteVoiceCommandResponse = aiExecuteVoiceCommandResponses[keyof aiExecuteVoiceCommandResponses];
+
+export type tasksParseNaturalLanguageTaskData = {
+    body: TaskParseRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/tasks/parse';
+};
+
+export type tasksParseNaturalLanguageTaskErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type tasksParseNaturalLanguageTaskError = tasksParseNaturalLanguageTaskErrors[keyof tasksParseNaturalLanguageTaskErrors];
+
+export type tasksParseNaturalLanguageTaskResponses = {
+    /**
+     * Successful Response
+     */
+    200: TaskParseResponse;
+};
+
+export type tasksParseNaturalLanguageTaskResponse = tasksParseNaturalLanguageTaskResponses[keyof tasksParseNaturalLanguageTaskResponses];
+
+export type analyticsGetAnalyticsOverviewData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/analytics/overview';
+};
+
+export type analyticsGetAnalyticsOverviewResponses = {
+    /**
+     * Successful Response
+     */
+    200: AnalyticsOverview;
+};
+
+export type analyticsGetAnalyticsOverviewResponse = analyticsGetAnalyticsOverviewResponses[keyof analyticsGetAnalyticsOverviewResponses];
+
+export type analyticsGetAnalyticsTrendData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Days
+         */
+        days?: number;
+    };
+    url: '/api/v1/analytics/trend';
+};
+
+export type analyticsGetAnalyticsTrendErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type analyticsGetAnalyticsTrendError = analyticsGetAnalyticsTrendErrors[keyof analyticsGetAnalyticsTrendErrors];
+
+export type analyticsGetAnalyticsTrendResponses = {
+    /**
+     * Successful Response
+     */
+    200: AnalyticsTrendResponse;
+};
+
+export type analyticsGetAnalyticsTrendResponse = analyticsGetAnalyticsTrendResponses[keyof analyticsGetAnalyticsTrendResponses];
+
+export type analyticsGetAnalyticsCategoriesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/analytics/categories';
+};
+
+export type analyticsGetAnalyticsCategoriesResponses = {
+    /**
+     * Successful Response
+     */
+    200: AnalyticsCategoriesResponse;
+};
+
+export type analyticsGetAnalyticsCategoriesResponse = analyticsGetAnalyticsCategoriesResponses[keyof analyticsGetAnalyticsCategoriesResponses];
+
+export type analyticsGetAnalyticsAccuracyData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/analytics/accuracy';
+};
+
+export type analyticsGetAnalyticsAccuracyResponses = {
+    /**
+     * Successful Response
+     */
+    200: AnalyticsAccuracyResponse;
+};
+
+export type analyticsGetAnalyticsAccuracyResponse = analyticsGetAnalyticsAccuracyResponses[keyof analyticsGetAnalyticsAccuracyResponses];

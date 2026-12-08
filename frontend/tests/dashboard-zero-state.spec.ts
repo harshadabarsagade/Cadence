@@ -3,32 +3,15 @@ import path from "node:path"
 
 import { expect, test } from "@playwright/test"
 
-import { randomEmail, randomPassword } from "./utils/random"
-
 test.use({ storageState: { cookies: [], origins: [] } })
 
-test("fresh account shows only real zero-state dashboard content", async ({
+test("guest workspace shows only real zero-state dashboard content", async ({
   page,
-  request,
 }) => {
-  const fullName = "Mohit Raj"
-  const email = randomEmail()
-  const password = randomPassword()
-
-  const signup = await request.post("/api/v1/users/signup", {
-    data: { full_name: fullName, email, password },
-  })
-  expect(signup.ok()).toBeTruthy()
-
-  await page.goto("/login")
-  await page.getByTestId("email-input").fill(email)
-  await page.getByTestId("password-input").fill(password)
-  await page.getByRole("button", { name: "Log In" }).click()
-  await page.waitForURL(/\/dashboard$/)
-
+  await page.goto("/dashboard")
   await expect(
     page.getByRole("heading", {
-      name: /Good (morning|afternoon|evening), Mohit/,
+      name: /Good (morning|afternoon|evening), there/,
     }),
   ).toBeVisible()
   await expect(

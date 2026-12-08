@@ -4,21 +4,17 @@ from fastapi.testclient import TestClient
 from sqlmodel import Session
 
 from app.core.config import settings
-from app.crud import create_user
-from app.models import Project, UserCreate
-from tests.utils.user import user_authentication_headers
-from tests.utils.utils import random_email, random_lower_string
+from app.models import Project
+from tests.utils.user import create_guest_session_headers
+from tests.utils.utils import random_lower_string
 
 
-def _create_other_user_headers(client: TestClient, db: Session) -> dict[str, str]:
-    email = random_email()
-    password = random_lower_string()
-    create_user(session=db, user_create=UserCreate(email=email, password=password))
-    return user_authentication_headers(client=client, email=email, password=password)
+def _create_other_user_headers(db: Session) -> dict[str, str]:
+    return create_guest_session_headers(db)
 
 
 def test_create_project(
-    client: TestClient, normal_user_token_headers: dict[str, str]
+    client: TestClient, guest_session_headers: dict[str, str]
 ) -> None:
     data = {
         "name": "Q3 Launch",
@@ -27,7 +23,7 @@ def test_create_project(
     }
     r = client.post(
         f"{settings.API_V1_STR}/projects/",
-        headers=normal_user_token_headers,
+        headers=guest_session_headers,
         json=data,
     )
     assert r.status_code == 201
@@ -41,23 +37,23 @@ def test_create_project(
 
 
 def test_read_projects_filters_and_pagination(
-    client: TestClient, normal_user_token_headers: dict[str, str]
+    client: TestClient, guest_session_headers: dict[str, str]
 ) -> None:
     unique = random_lower_string()[:8]
     p1 = client.post(
         f"{settings.API_V1_STR}/projects/",
-        headers=normal_user_token_headers,
+        headers=guest_session_headers,
         json={"name": f"Alpha {unique}", "description": "First"},
     ).json()
     p2 = client.post(
         f"{settings.API_V1_STR}/projects/",
-        headers=normal_user_token_headers,
+        headers=guest_session_headers,
         json={"name": f"Beta {unique}", "description": "Second", "archived": True},
     ).json()
 
     r = client.get(
         f"{settings.API_V1_STR}/projects/",
-        headers=normal_user_token_headers,
+        headers=guest_session_headers,
         params={"q": unique, "archived": False},
     )
     assert r.status_code == 200
@@ -67,7 +63,7 @@ def test_read_projects_filters_and_pagination(
 
     r_paged = client.get(
         f"{settings.API_V1_STR}/projects/",
-        headers=normal_user_token_headers,
+        headers=guest_session_headers,
         params={"q": unique, "page": 1, "page_size": 1},
     )
     assert r_paged.status_code == 200
@@ -77,20 +73,20 @@ def test_read_projects_filters_and_pagination(
 
 
 def test_read_project_not_found(
-    client: TestClient, normal_user_token_headers: dict[str, str]
+    client: TestClient, guest_session_headers: dict[str, str]
 ) -> None:
     r = client.get(
         f"{settings.API_V1_STR}/projects/{uuid.uuid4()}",
-        headers=normal_user_token_headers,
+        headers=guest_session_headers,
     )
     assert r.status_code == 404
     assert r.json()["detail"] == "Project not found"
 
 
 def test_project_user_isolation(
-    client: TestClient, normal_user_token_headers: dict[str, str], db: Session
+    client: TestClient, guest_session_headers: dict[str, str], db: Session
 ) -> None:
-    other_headers = _create_other_user_headers(client, db)
+    other_headers = _create_other_user_headers(db)
     created = client.post(
         f"{settings.API_V1_STR}/projects/",
         headers=other_headers,
@@ -101,20 +97,20 @@ def test_project_user_isolation(
     # Another user (and even a superuser? strict per-user isolation) gets 404
     r_get = client.get(
         f"{settings.API_V1_STR}/projects/{project_id}",
-        headers=normal_user_token_headers,
+        headers=guest_session_headers,
     )
     assert r_get.status_code == 404
 
     r_patch = client.patch(
         f"{settings.API_V1_STR}/projects/{project_id}",
-        headers=normal_user_token_headers,
+        headers=guest_session_headers,
         json={"name": "Hijacked"},
     )
     assert r_patch.status_code == 404
 
     r_delete = client.delete(
         f"{settings.API_V1_STR}/projects/{project_id}",
-        headers=normal_user_token_headers,
+        headers=guest_session_headers,
     )
     assert r_delete.status_code == 404
 
@@ -128,18 +124,18 @@ def test_project_user_isolation(
 
 
 def test_update_and_delete_project(
-    client: TestClient, normal_user_token_headers: dict[str, str]
+    client: TestClient, guest_session_headers: dict[str, str]
 ) -> None:
     created = client.post(
         f"{settings.API_V1_STR}/projects/",
-        headers=normal_user_token_headers,
+        headers=guest_session_headers,
         json={"name": "Initial Name"},
     ).json()
     project_id = created["id"]
 
     r_patch = client.patch(
         f"{settings.API_V1_STR}/projects/{project_id}",
-        headers=normal_user_token_headers,
+        headers=guest_session_headers,
         json={"name": "Updated Name", "archived": True},
     )
     assert r_patch.status_code == 200
@@ -148,13 +144,13 @@ def test_update_and_delete_project(
 
     r_del = client.delete(
         f"{settings.API_V1_STR}/projects/{project_id}",
-        headers=normal_user_token_headers,
+        headers=guest_session_headers,
     )
     assert r_del.status_code == 200
     assert r_del.json()["message"] == "Project deleted successfully"
 
     r_after = client.get(
         f"{settings.API_V1_STR}/projects/{project_id}",
-        headers=normal_user_token_headers,
+        headers=guest_session_headers,
     )
     assert r_after.status_code == 404

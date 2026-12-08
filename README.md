@@ -1,6 +1,44 @@
-# Cadence
+<div align="center">
+  <img src="frontend/public/favicon.png" alt="Cadence Logo" width="72" height="72" />
+  <h1>Cadence</h1>
+  <p><strong>Calm, capacity-aware daily planning with live voice AI</strong></p>
+
+  [![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+  [![React](https://img.shields.io/badge/React%2019-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://react.dev/)
+  [![Sarvam AI](https://img.shields.io/badge/Sarvam%20AI-Voice%20%26%20LLM-6366F1?style=for-the-badge)](https://www.sarvam.ai/)
+</div>
 
 Cadence is a personal productivity and capacity-aware daily planning application. It combines deterministic capacity scheduling, explainable ML priority scoring, a voice-to-dashboard agent, and optional Sarvam AI with deterministic rules fallback.
+
+## Screenshots
+
+### Landing Page
+![Cadence Landing Page](img/landing-preview.png)
+
+![Assistant Categories](img/landing-categories.jpg)
+
+![Always Learning From You](img/landing-learning.png)
+
+![Connected Apps](img/landing-integrations.jpg)
+
+![Instant Intelligence](img/landing-intelligence.png)
+
+![Get Familiar CTA](img/landing-cta.jpg)
+
+### Dashboard
+![Cadence Dashboard](img/dashboard-preview.png)
+
+### Planner
+![Cadence Planner](img/planner-preview.png)
+
+### Insights
+![Cadence Insights](img/insights-preview.png)
+
+### Cadence AI Assistant
+![Cadence AI Assistant](img/assistant-preview.png)
+
+### Tasks
+![Cadence Tasks](img/tasks-preview.png)
 
 ## Architecture
 
@@ -8,7 +46,7 @@ Cadence is a personal productivity and capacity-aware daily planning application
 flowchart LR
     U[Browser / React + TypeScript] -->|"HttpOnly guest cookie / REST"| API[FastAPI /api/v1]
     U -->|"Microphone / text"| API
-    API --> AUTH[Auth & Users]
+    API --> GUEST[Guest Sessions & Users]
     API --> PROF[Profile & Extract]
     API --> TASK[Projects, Tasks & Events]
     API --> PLAN[Capacity Planner]
@@ -24,7 +62,7 @@ flowchart LR
 
 ## Built On
 
-- **Backend & Auth Scaffold:** [`fastapi/full-stack-fastapi-template`](https://github.com/fastapi/full-stack-fastapi-template) (MIT License) — FastAPI, SQLModel, Alembic, PostgreSQL 16, JWT authentication, pytest, ruff, mypy, and ty.
+- **Backend Scaffold:** [`fastapi/full-stack-fastapi-template`](https://github.com/fastapi/full-stack-fastapi-template) (MIT License) — FastAPI, SQLModel, Alembic, PostgreSQL, pytest, ruff, mypy, and ty.
 - **Frontend Foundation:** React 19, TypeScript, Vite, TanStack Router, TanStack Query, Tailwind CSS v4, Radix UI, and Recharts.
 - **Landing Visual Source:** Ported from `frontend/landing-source/` (SmartAssistant Webflow export) into a clean React `LandingPage` component with Webflow/BRIX promo badges removed.
 
@@ -38,10 +76,10 @@ All Cadence domain logic—profile & onboarding extraction, capacity-aware plann
 - PostgreSQL (or `docker compose up -d db`)
 
 ### 1. Environment
-Copy `.env.example` to `.env` and set `DATABASE_URL`, `SECRET_KEY`, `FIRST_SUPERUSER`, and `FIRST_SUPERUSER_PASSWORD`. The default local database configuration targets the persistent `app-db-data` Docker volume.
+Copy `.env.example` to `.env` and set `DATABASE_URL` and `POSTGRES_PASSWORD`. The default local database configuration targets the persistent `app-db-data` Docker volume.
 Optionally set `SARVAM_API_KEY` to enable Sarvam AI. Without a key or when Sarvam is unavailable, the app uses deterministic rules.
 
-Cadence currently uses persistent guest sessions; account authentication and login are not yet built into the UI. Guest access is stored in a 400-day HttpOnly cookie. Export a backup from Settings before clearing browser data, because clearing it removes access to that guest workspace.
+Cadence uses persistent guest sessions; there is no email/password login or signup. Guest access is stored in a 400-day HttpOnly cookie. Export a backup from Settings before clearing browser data, because clearing it removes access to that guest workspace.
 
 ### 2. Backend
 ```bash
@@ -52,7 +90,7 @@ uv run python -m app.seed_demo   # optional: creates demo@cadence.app (sample da
 uv run fastapi dev app/main.py
 ```
 
-> **Sample Demo Account:** Running `python -m app.seed_demo` creates `demo@cadence.app` (`demo-password-123`) populated with clearly labelled `[Sample]` projects, tasks, and completion history.
+> **Sample Demo Data:** Running `python -m app.seed_demo` creates a clearly labelled sample workspace in the database. It has no usable password or login.
 
 ### 3. Frontend
 ```bash

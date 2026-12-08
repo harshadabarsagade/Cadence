@@ -1,8 +1,4 @@
-import {
-  createFileRoute,
-  Outlet,
-  useRouterState,
-} from "@tanstack/react-router"
+import { createFileRoute, Outlet, useRouterState } from "@tanstack/react-router"
 
 import { StitchAppShell } from "@/components/StitchAppShell"
 import { isLoggedIn } from "@/hooks/useAuth"
@@ -17,17 +13,24 @@ export const Route = createFileRoute("/_layout")({
 })
 
 function Layout() {
-  const isDashboardRoute = useRouterState({
-    select: (state) => state.location.pathname === "/dashboard",
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
   })
+  const isDashboardRoute = pathname === "/dashboard"
 
   if (isDashboardRoute) {
-    return <Outlet />
+    return (
+      <div key={pathname} className="cadence-tab-enter">
+        <Outlet />
+      </div>
+    )
   }
 
   return (
     <StitchAppShell>
-      <Outlet />
+      <div key={pathname} className="cadence-tab-enter">
+        <Outlet />
+      </div>
     </StitchAppShell>
   )
 }

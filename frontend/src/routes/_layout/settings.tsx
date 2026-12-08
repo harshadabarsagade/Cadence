@@ -1,6 +1,12 @@
-import { createFileRoute } from "@tanstack/react-router"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react"
+import { createFileRoute } from "@tanstack/react-router"
+import {
+  type ChangeEvent,
+  type FormEvent,
+  useEffect,
+  useRef,
+  useState,
+} from "react"
 import { toast } from "sonner"
 
 import { UsersService, type UserUpdateMe } from "@/client"
@@ -166,7 +172,9 @@ function UserSettings() {
       setFeedback("Backup merged into your workspace.")
     } catch (error) {
       setFeedback(
-        error instanceof Error ? error.message : "Could not import that backup.",
+        error instanceof Error
+          ? error.message
+          : "Could not import that backup.",
       )
     } finally {
       if (fileInput.current) fileInput.current.value = ""

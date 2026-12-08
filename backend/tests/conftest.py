@@ -5,17 +5,15 @@ from fastapi.testclient import TestClient
 from sqlmodel import Session, delete
 
 from app.core.config import settings
-from app.core.db import engine, init_db
+from app.core.db import engine
 from app.main import app
 from app.models import Project, Task, TaskEvent, User
-from tests.utils.user import authentication_token_from_email
-from tests.utils.utils import get_superuser_token_headers
+from tests.utils.user import create_guest_session_headers
 
 
 @pytest.fixture(scope="session", autouse=True)
 def db() -> Generator[Session]:
     with Session(engine) as session:
-        init_db(session)
         yield session
         session.execute(delete(TaskEvent))
         session.execute(delete(Task))
@@ -31,19 +29,12 @@ def disable_external_sarvam_by_default(
     monkeypatch.setattr(settings, "SARVAM_API_KEY", None)
 
 
-@pytest.fixture(scope="module")
+@pytest.fixture
 def client() -> Generator[TestClient]:
     with TestClient(app) as c:
         yield c
 
 
-@pytest.fixture(scope="module")
-def superuser_token_headers(client: TestClient) -> dict[str, str]:
-    return get_superuser_token_headers(client)
-
-
-@pytest.fixture(scope="module")
-def normal_user_token_headers(client: TestClient, db: Session) -> dict[str, str]:
-    return authentication_token_from_email(
-        client=client, email=settings.EMAIL_TEST_USER, db=db
-    )
+@pytest.fixture
+def guest_session_headers(db: Session) -> dict[str, str]:
+    return create_guest_session_headers(db)

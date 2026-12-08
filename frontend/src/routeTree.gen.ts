@@ -12,15 +12,12 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as LayoutRouteImport } from './routes/_layout'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
-import { Route as RecoverPasswordRouteImport } from './routes/recover-password'
-import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as LayoutAssistantRouteImport } from './routes/_layout/assistant'
 import { Route as LayoutDashboardRouteImport } from './routes/_layout/dashboard'
 import { Route as LayoutInsightsRouteImport } from './routes/_layout/insights'
 import { Route as LayoutPlannerRouteImport } from './routes/_layout/planner'
 import { Route as LayoutSettingsRouteImport } from './routes/_layout/settings'
 import { Route as LayoutTasksRouteImport } from './routes/_layout/tasks'
-import { Route as LayoutTodayRouteImport } from './routes/_layout/today'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -34,16 +31,6 @@ const LayoutRoute = LayoutRouteImport.update({
 const OnboardingRoute = OnboardingRouteImport.update({
   id: '/onboarding',
   path: '/onboarding',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RecoverPasswordRoute = RecoverPasswordRouteImport.update({
-  id: '/recover-password',
-  path: '/recover-password',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ResetPasswordRoute = ResetPasswordRouteImport.update({
-  id: '/reset-password',
-  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LayoutAssistantRoute = LayoutAssistantRouteImport.update({
@@ -76,102 +63,77 @@ const LayoutTasksRoute = LayoutTasksRouteImport.update({
   path: '/tasks',
   getParentRoute: () => LayoutRoute,
 } as any)
-const LayoutTodayRoute = LayoutTodayRouteImport.update({
-  id: '/today',
-  path: '/today',
-  getParentRoute: () => LayoutRoute,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/onboarding': typeof OnboardingRoute
-  '/recover-password': typeof RecoverPasswordRoute
-  '/reset-password': typeof ResetPasswordRoute
   '/assistant': typeof LayoutAssistantRoute
   '/dashboard': typeof LayoutDashboardRoute
   '/insights': typeof LayoutInsightsRoute
   '/planner': typeof LayoutPlannerRoute
   '/settings': typeof LayoutSettingsRoute
   '/tasks': typeof LayoutTasksRoute
-  '/today': typeof LayoutTodayRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/onboarding': typeof OnboardingRoute
-  '/recover-password': typeof RecoverPasswordRoute
-  '/reset-password': typeof ResetPasswordRoute
   '/assistant': typeof LayoutAssistantRoute
   '/dashboard': typeof LayoutDashboardRoute
   '/insights': typeof LayoutInsightsRoute
   '/planner': typeof LayoutPlannerRoute
   '/settings': typeof LayoutSettingsRoute
   '/tasks': typeof LayoutTasksRoute
-  '/today': typeof LayoutTodayRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_layout': typeof LayoutRouteWithChildren
   '/onboarding': typeof OnboardingRoute
-  '/recover-password': typeof RecoverPasswordRoute
-  '/reset-password': typeof ResetPasswordRoute
   '/_layout/assistant': typeof LayoutAssistantRoute
   '/_layout/dashboard': typeof LayoutDashboardRoute
   '/_layout/insights': typeof LayoutInsightsRoute
   '/_layout/planner': typeof LayoutPlannerRoute
   '/_layout/settings': typeof LayoutSettingsRoute
   '/_layout/tasks': typeof LayoutTasksRoute
-  '/_layout/today': typeof LayoutTodayRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/onboarding'
-    | '/recover-password'
-    | '/reset-password'
     | '/assistant'
     | '/dashboard'
     | '/insights'
     | '/planner'
     | '/settings'
     | '/tasks'
-    | '/today'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/onboarding'
-    | '/recover-password'
-    | '/reset-password'
     | '/assistant'
     | '/dashboard'
     | '/insights'
     | '/planner'
     | '/settings'
     | '/tasks'
-    | '/today'
   id:
     | '__root__'
     | '/'
     | '/_layout'
     | '/onboarding'
-    | '/recover-password'
-    | '/reset-password'
     | '/_layout/assistant'
     | '/_layout/dashboard'
     | '/_layout/insights'
     | '/_layout/planner'
     | '/_layout/settings'
     | '/_layout/tasks'
-    | '/_layout/today'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   LayoutRoute: typeof LayoutRouteWithChildren
   OnboardingRoute: typeof OnboardingRoute
-  RecoverPasswordRoute: typeof RecoverPasswordRoute
-  ResetPasswordRoute: typeof ResetPasswordRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -195,20 +157,6 @@ declare module '@tanstack/react-router' {
       path: '/onboarding'
       fullPath: '/onboarding'
       preLoaderRoute: typeof OnboardingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/recover-password': {
-      id: '/recover-password'
-      path: '/recover-password'
-      fullPath: '/recover-password'
-      preLoaderRoute: typeof RecoverPasswordRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/reset-password': {
-      id: '/reset-password'
-      path: '/reset-password'
-      fullPath: '/reset-password'
-      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_layout/assistant': {
@@ -253,13 +201,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutTasksRouteImport
       parentRoute: typeof LayoutRoute
     }
-    '/_layout/today': {
-      id: '/_layout/today'
-      path: '/today'
-      fullPath: '/today'
-      preLoaderRoute: typeof LayoutTodayRouteImport
-      parentRoute: typeof LayoutRoute
-    }
   }
 }
 
@@ -270,7 +211,6 @@ interface LayoutRouteChildren {
   LayoutPlannerRoute: typeof LayoutPlannerRoute
   LayoutSettingsRoute: typeof LayoutSettingsRoute
   LayoutTasksRoute: typeof LayoutTasksRoute
-  LayoutTodayRoute: typeof LayoutTodayRoute
 }
 
 const LayoutRouteChildren: LayoutRouteChildren = {
@@ -280,7 +220,6 @@ const LayoutRouteChildren: LayoutRouteChildren = {
   LayoutPlannerRoute: LayoutPlannerRoute,
   LayoutSettingsRoute: LayoutSettingsRoute,
   LayoutTasksRoute: LayoutTasksRoute,
-  LayoutTodayRoute: LayoutTodayRoute,
 }
 
 const LayoutRouteWithChildren =
@@ -290,8 +229,6 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   LayoutRoute: LayoutRouteWithChildren,
   OnboardingRoute: OnboardingRoute,
-  RecoverPasswordRoute: RecoverPasswordRoute,
-  ResetPasswordRoute: ResetPasswordRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -183,7 +183,7 @@ function OnboardingPage() {
 
       clearOnboardingDraft()
       toast.success("Workspace personalised!")
-      navigate({ to: "/today" })
+      navigate({ to: "/dashboard" })
     } catch {
       toast.error("Could not complete onboarding")
     } finally {

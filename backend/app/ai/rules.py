@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 import re
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, time, timedelta
+from typing import Any
 
 from app.ai.provider import (
     SuggestedTaskItem,
@@ -10,7 +11,9 @@ from app.ai.provider import (
     SummaryResponse,
     TaskParseResponse,
 )
-from app.models import Profile, Task, TaskPriority
+from app.ml.predictor import predict_task_priority
+from app.models import Profile, Project, Task, TaskPriority
+from app.services.planner import build_daily_plan, resolve_timezone
 
 TONE_PREFIX: dict[str, str] = {
     "calm": "Keep your pace steady today.",
@@ -237,12 +240,7 @@ class RulesProvider:
         del profile
         raw = transcript.strip()
         lowered = raw.lower()
-        is_hi = lang.startswith("hi") or bool(
-            re.search(
-                r"\b(?:hai|hain|kar|karo|kare|mera|meri|mujhe|aaj|kal|kaam|dikha|bana)\b",
-                lowered,
-            )
-        )
+        is_hi = lang.strip().lower().startswith("hi")
         active = [t for t in tasks if t.status != "done"]
 
         def result(
@@ -332,6 +330,92 @@ class RulesProvider:
                 if not is_hi
                 else "बिना पुष्टि के मैं कुछ नहीं हटाऊँगा। कोई बदलाव नहीं किया गया।",
                 confirmation_required=True,
+            )
+
+        if any(
+            phrase in lowered
+            for phrase in (
+                "help me complete",
+                "help me finish",
+                "help me make progress",
+                "how to complete",
+                "how do i complete",
+                "how should i",
+                "madad",
+            )
+        ):
+            target = match_task(active)
+            if target is not None:
+                est = target.estimated_minutes or profile.session_minutes or 25
+                block_len = min(est, profile.session_minutes or 25)
+                reply = (
+                    f"'{target.title}' ({target.priority}, ~{est}m) ko {block_len}m ke pehle focus block se shuru karein."
+                    if is_hi
+                    else f"Start '{target.title}' ({target.priority}, ~{est}m) with a focused {block_len}m first step during your {profile.energy_peak} peak."
+                )
+                return result(reply)
+            return result(
+                "Pick your highest-priority active task and run one focused block first."
+                if not is_hi
+                else "सबसे ज़रूरी सक्रिय काम चुनकर एक छोटा फोकस ब्लॉक शुरू करें।",
+            )
+
+        if any(
+            phrase in lowered
+            for phrase in (
+                "auto-allot",
+                "auto allot",
+                "auto-schedule",
+                "auto schedule",
+                "allot",
+                "allocate",
+                "assign task",
+                "assign my task",
+                "prioritize",
+                "prioritise",
+                "schedule my",
+                "organize my",
+                "plan my afternoon",
+                "kaam allot",
+                "task allot",
+                "khud se",
+                "baant",
+            )
+        ):
+            return result(
+                "I'll analyze your capacity and auto-allot your tasks."
+                if not is_hi
+                else "मैं आपकी क्षमता के अनुसार आपके काम खुद से आवंटित कर रहा हूँ।",
+                [{"type": "auto_allot", "instruction": raw}],
+            )
+
+        if "protect" in lowered and any(
+            word in lowered for word in ("deep work", "focus", "block")
+        ):
+            parsed_focus = self.parse_task(text=raw)
+            est = parsed_focus.estimated_minutes or max(
+                60, (profile.session_minutes or 25) * 2
+            )
+            due_dt = parsed_focus.due_date or datetime.now(UTC).replace(
+                hour=17, minute=0, second=0, microsecond=0
+            )
+            title = "Protected deep work block"
+            if is_hi:
+                reply = f"मैंने {est} मिनट का डीप वर्क ब्लॉक सुरक्षित कर दिया है।"
+            else:
+                reply = f"Protected a {est}m deep work block and updated your plan."
+            return result(
+                reply,
+                [
+                    {
+                        "type": "create_task",
+                        "title": title,
+                        "priority": "high",
+                        "estimated_minutes": est,
+                        "due_date": due_dt.isoformat(),
+                    },
+                    {"type": "plan_day"},
+                ],
             )
 
         if any(
@@ -482,7 +566,7 @@ class RulesProvider:
 
         explicit_create = re.search(
             r"\b(?:add|create|make)\s+(?:a\s+)?(?:new\s+)?task\b"
-            r"|\bnew task\b|\btask add\b|\btask bana\b|\bremind me to\b|काम जोड़|कार्य जोड़|काम बनाओ|कार्य बनाओ",
+            r"|\bnew task\b|\btask add\b|\btask bana\b|\bremind me to\b|\bi\s+(?:have|need)\s+to\b|\bgotta\b|काम जोड़|कार्य जोड़|काम बनाओ|कार्य बनाओ",
             lowered,
         )
         if explicit_create:
@@ -504,8 +588,15 @@ class RulesProvider:
                 ],
             )
 
+        if re.fullmatch(r"(?:hi+|hello+|hey+|namaste|good\s*(?:morning|afternoon|evening))(?:\s+ji)?[!.?]*", lowered):
+            return result(
+                "At your service. Want me to check your tasks, plan your day, or add something new?"
+                if not is_hi
+                else "जी, बताइए। क्या मैं आपके टास्क देखूँ, दिन का प्लान बनाऊँ, या कोई नया काम जोड़ूँ?",
+            )
+
         return result(
-            "I didn't change anything. Ask me to add, list, update, or complete one task, plan your day, or summarize your tasks."
+            "I'm ready whenever you are — you can ask me to add, list, update, or complete a task, or plan your day."
             if not is_hi
-            else "मैंने कोई बदलाव नहीं किया। मुझसे एक काम जोड़ने, देखने, बदलने, पूरा करने, दिन का प्लान बनाने या सारांश देने को कहें।",
+            else "मैं समझ नहीं पाया। कोई बदलाव नहीं किया गया। आप मुझसे कोई काम जोड़ने, देखने, अपडेट करने, पूरा करने या दिन का प्लान बनाने को कह सकते हैं।",
         )

@@ -1,33 +1,33 @@
 from __future__ import annotations
 
 import logging
+import secrets
 from datetime import UTC, datetime, timedelta
 
 from sqlmodel import Session, select
 
-from app import crud
 from app.core.db import engine
-from app.models import Profile, Project, Task, TaskEvent, User, UserCreate
+from app.core.security import get_password_hash
+from app.models import Profile, Project, Task, TaskEvent, User
 
 logger = logging.getLogger(__name__)
 
 DEMO_EMAIL = "demo@cadence.app"
-DEMO_PASSWORD = "demo-password-123"
 
 
 def seed_demo_account(session: Session) -> User:
     """Create or return an idempotent sample demo account with realistic sample data."""
-    user = crud.get_user_by_email(session=session, email=DEMO_EMAIL)
+    user = session.exec(select(User).where(User.email == DEMO_EMAIL)).first()
     if user is None:
-        user = crud.create_user(
-            session=session,
-            user_create=UserCreate(
-                email=DEMO_EMAIL,
-                password=DEMO_PASSWORD,
-                full_name="Aarav Sharma (Sample Demo)",
-                onboarding_completed=True,
-            ),
+        user = User(
+            email=DEMO_EMAIL,
+            hashed_password=get_password_hash(secrets.token_urlsafe(48)),
+            full_name="Aarav Sharma (Sample Demo)",
+            onboarding_completed=True,
         )
+        session.add(user)
+        session.commit()
+        session.refresh(user)
 
     profile = session.exec(
         select(Profile).where(Profile.user_id == user.id)
